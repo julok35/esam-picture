@@ -23,6 +23,7 @@ Projet : préparation des photos d'intervention de l'ESAM (secours animalier en 
 - Un objet déjà sélectionné garde la main s'il est sous le doigt (sinon on prend l'objet du dessus) : indispensable quand plusieurs calques se superposent au centre.
 - Le cache de rendu (`p.cache.base`, `p.cache.blur`) est par taille : l'export rend dans un cache à part pour ne pas écraser celui de l'aperçu.
 - Hors ligne : `sw.js` sert l'appli depuis son cache (cache d'abord). Pendant le développement, une page déjà visitée garde l'ancien `index.html` : rechargement forcé (Maj + recharger) ou outils du navigateur (Application, Service workers). Le service worker ne doit jamais faire de requête vers un autre domaine, et ne supprime que ses propres caches (`esam-picture-v...`), l'origine `julok35.github.io` étant partagée avec `esam-rush`.
+- Accessibilité (0.22) : sur téléphone (`pointer:coarse`), toute nouvelle cible fait 44 px au moins, à 8 px de ses voisines, et réagit à l'appui ; un nouveau champ du panneau se pose dans un `.grp` dont le premier enfant est son `span.lbl` (`a11yPanel` en fait un `label for`), un curseur porte `data-unit` (valeur annoncée et piste remplie par `fillRange`) ; couleurs de focus, de bordure de champ et de rouge de texte : variables dérivées `--focus`, `--fline`, `--redtxt`. La section `accessibilite` du test le vérifie.
 - Vidéos : le décodage est celui du navigateur ; les `.mov` HEVC d'iPhone ne se lisent pas partout (message à l'utilisateur, pas de conversion).
 
 ## Tester

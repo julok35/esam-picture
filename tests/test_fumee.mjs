@@ -382,7 +382,8 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
 
   // Annuler / rétablir (un glissement entier = une entrée), dupliquer, monter / descendre, raccourcis clavier
   const hb = await page.locator("header.top").boundingBox(), vb = await page.locator("#verBadge").boundingBox();
-  check(await page.isVisible("#undoBtn") && await page.isEnabled("#undoBtn") && await page.isVisible("#redoBtn") && vb.x + vb.width <= vp.width && vb.y + vb.height <= hb.y + hb.height, "en-tête : Annuler, Rétablir et version sur une ligne");
+  // sur téléphone, la version laisse sa place aux cibles de 44 px pendant l'édition (0.22) ; elle reste sur l'accueil
+  check(await page.isVisible("#undoBtn") && await page.isEnabled("#undoBtn") && await page.isVisible("#redoBtn") && (label === "telephone" ? !vb : vb && vb.x + vb.width <= vp.width && vb.y + vb.height <= hb.y + hb.height), label === "telephone" ? "en-tête : Annuler et Rétablir sur une ligne, version masquée pendant l'édition" : "en-tête : Annuler, Rétablir et version sur une ligne");
   await page.click('button.sel:has-text("Cercle")');
   await page.waitForTimeout(200);
   cf = await cfgOf();
@@ -405,7 +406,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   const dup = cf.calques[ci + 1];
   check(cf.calques.length === 13 && dup.type === "cercle" && dup.id !== cer1.id && Math.abs(dup.x - cer1.x - 0.03) < 1e-9 && Math.abs(dup.y - cer1.y - 0.03) < 1e-9 && dup.ar === cer1.ar && dup.ey === cer1.ey, "dupliquer : copie décalée posée juste au-dessus");
   // la liste suit l'ordre de l'empilement (0.21) : le calque du dessus en tête
-  check(await page.$$eval("#panel .list li", lis => lis.length - 1 - lis.findIndex(li => li.getAttribute("aria-selected") === "true")) === ci + 1, "la copie devient le calque choisi");
+  check(await page.$$eval("#panel .list li", lis => lis.length - 1 - lis.findIndex(li => li.getAttribute("aria-current") === "true")) === ci + 1, "la copie devient le calque choisi");
   await page.click('[data-act="ldescendre"]'); await page.waitForTimeout(200);
   cf = await cfgOf();
   check(cf.calques[ci].id === dup.id && cf.calques[ci + 1].id === cer1.id, "descendre : la copie passe sous l'original");
@@ -1474,7 +1475,7 @@ await section("interface 390x844", async () => {
 
   // Calques sans calque : les modèles d'abord ; quatre ajouts visibles, les autres repliés ; grille repliée avec sa valeur
   await pg.click('[data-tab="calques"]'); await pg.waitForTimeout(150);
-  const first = await pg.$eval("#panel", el => el.firstElementChild && el.firstElementChild.id);
+  const first = await pg.$eval("#panel", el => { const f = el.querySelector(":scope > :not(.sr)"); return f && f.id; });
   const vis = async t => pg.isVisible(`[data-addl="${t}"]`);
   check(first === "modeles" && await pg.isVisible('#modeles [data-modact="apply"][data-mid="@standard"]'), "photo sans calque : le panneau s'ouvre par les modèles");
   check((await vis("logo")) && (await vis("titre")) && (await vis("legende")) && (await vis("fleche")) && !(await vis("texte")) && !(await vis("biais")) && !(await pg.isVisible('[data-grille="0"]')) && (await pg.textContent('details[data-x="grille"] .sv')).length > 0, "ajouts : logo, titre, légende, flèche visibles ; le reste et la grille repliés");
@@ -1545,6 +1546,7 @@ await section("interface 390x844", async () => {
   const vide = await vpg.evaluate(() => ({ cls: document.getElementById("main").classList.contains("vide"), tabs: Array.from(document.querySelectorAll("#tabs .tab")).every(t => t.disabled), orig: document.getElementById("origBtn").hidden }));
   check(vide.cls && vide.tabs && vide.orig && !(await vpg.isVisible("#stage")) && await vpg.isVisible("[data-vopen]") && await vpg.isVisible("[data-addph]") && (await vpg.textContent("#panel")).includes("Capturer cette image"), "vidéo fermée sans capture : état vide (rouvrir la vidéo ou ajouter des photos), onglets inactifs, ni aperçu ni « Original »");
   await vpg.screenshot({ path: path.join(caps, "telephone_video_vide.png") });
+  check(await vpg.evaluate(() => { const d = document.getElementById("vdlg"), t = document.getElementById(d.getAttribute("aria-labelledby")); return !!(t && t.tagName === "H2" && /Extraire/.test(t.textContent)); }) && await vpg.evaluate(() => document.activeElement && document.activeElement.matches('[data-vid],[data-vopen]')), "dialogue vidéo nommé par son titre (h2) ; à la fermeture, le focus revient à la vidéo");
   await vpg.click("[data-vopen]"); await vpg.waitForSelector("#vdlg[open]");
   await vpg.waitForFunction(() => document.getElementById("vel").readyState >= 2);
   check(!(await vpg.$eval("#vburst", d => d.open)) && await vpg.isVisible('[data-vact="capture"]'), "dialogue vidéo : lecture et capture d'abord, rafale repliée");
@@ -1554,6 +1556,188 @@ await section("interface 390x844", async () => {
   check(!(await vpg.evaluate(() => document.getElementById("main").classList.contains("vide"))) && await vpg.isVisible("#stage") && await vpg.isEnabled('[data-tab="calques"]'), "image capturée : l'écran d'édition revient, onglets actifs");
   check(errs.length === 0, `aucune erreur de page (${errs.join(" | ")})`);
   await ctx.close();
+});
+
+/* accessibilité et toucher (0.22) : cibles de 44 px sur téléphone, 8 px entre cibles voisines, champs à 16 px reliés à
+   leur libellé, curseurs annoncés avec leur unité, focus visible (3:1), onglets aux flèches, contrastes, 320 px sans
+   défilement horizontal, téléphone en paysage, captures dans les deux thèmes */
+await section("accessibilite 390x844", async () => {
+  const lum = c => { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(c); const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return m ? 0.2126 * f(+m[1]) + 0.7152 * f(+m[2]) + 0.0722 * f(+m[3]) : NaN; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const ouvrir = async (ctx, pg, n) => {
+    await pg.goto(base);
+    await pg.setInputFiles("#fileIn", [await fakePhoto(ctx, 1600, 1200, "ACC_A.jpg"), await fakePhoto(ctx, 1600, 1200, "ACC_B.jpg")].slice(0, n || 2));
+    await pg.waitForFunction(n => document.querySelectorAll("#film .th:not(.add)").length === n, n || 2);
+    await pg.click('#film .th[title^="ACC_A.jpg"]'); await pg.waitForTimeout(200);
+  };
+  // relevé des cibles visibles (en-tête, pellicule, onglets, panneau) : tailles et voisines à moins de 8 px
+  const releve = pg => pg.evaluate(() => {
+    const sel = 'button, a[href], input:not([type=file]):not([type=checkbox]), textarea, select, summary, label.btn, label.chip, label.ckl';
+    const els = [...document.querySelectorAll(sel)].filter(el => el.closest(".top, .film, .tabs, #panel") && !el.closest("[hidden]"));
+    const zone = el => el.closest(".top, .film, .tabs, #panel");
+    const r = els.map(el => ({ el, b: el.getBoundingClientRect(), z: zone(el) })).filter(x => x.b.width && x.b.height && getComputedStyle(x.el).visibility !== "hidden" && (!x.el.checkVisibility || x.el.checkVisibility({ contentVisibilityAuto: true })));
+    const nom = el => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")} « ${(el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 20)} »`;
+    const petits = r.filter(x => x.b.height < 43.5 || x.b.width < 24 || (x.el.matches(".ib, .sw") && x.b.width < 43.5)).map(x => `${nom(x.el)} ${Math.round(x.b.width)}x${Math.round(x.b.height)}`);
+    const proches = [];
+    for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+      const a = r[i], b = r[j];
+      if (a.z !== b.z || a.el.contains(b.el) || b.el.contains(a.el)) continue;   // zones collantes (en-tête, pellicule, onglets) et panneau défilent l'une sous l'autre
+      if (a.el.parentNode === b.el.parentNode && a.el.parentNode.matches(".tabs, .seg")) continue;   // barre d'onglets et commande segmentée : cibles jointives de 44 px
+      const dx = Math.max(0, Math.max(a.b.left, b.b.left) - Math.min(a.b.right, b.b.right)), dy = Math.max(0, Math.max(a.b.top, b.b.top) - Math.min(a.b.bottom, b.b.bottom));
+      if (Math.hypot(dx, dy) < 7.5) proches.push(`${nom(a.el)} / ${nom(b.el)} (${Math.round(Math.hypot(dx, dy))} px)`);
+    }
+    return { n: r.length, petits, proches };
+  });
+  for (const scheme of ["light", "dark"]) {
+    const vp = { width: 390, height: 844 };
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: true, colorScheme: scheme, deviceScaleFactor: 2 });
+    const pg = await ctx.newPage();
+    const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+    const th = scheme === "light" ? "clair" : "sombre";
+    if (scheme === "light") {
+      // accueil : un seul arrêt par bouton de fichier (champ caché hors tabulation), Entrée ouvre le sélecteur
+      await pg.goto(base);
+      const fi = await pg.evaluate(() => [...document.querySelectorAll("input[type=file]")].every(i => i.tabIndex === -1));
+      await pg.focus("#filesLbl");
+      const [fc] = await Promise.all([pg.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null), pg.keyboard.press("Enter")]);
+      check(fi && !!fc, "accueil : champs fichier hors de la tabulation, Entrée sur « Choisir des photos » ouvre le sélecteur");
+      const pc = await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 || document.documentElement.scrollHeight - document.getElementById("home").getBoundingClientRect().bottom - scrollY < 2);
+      check(pc, "accueil : pas de défilement parasite sous la page (champs fichier hors du flux)");
+    }
+    await ouvrir(ctx, pg);
+    const vus = new Set(), petits = new Set(), proches = new Set(), hauteurs = {};
+    const prendre = async etat => { const m = await releve(pg); m.petits.forEach(x => petits.add(`${etat} : ${x}`)); m.proches.forEach(x => proches.add(`${etat} : ${x}`)); vus.add(etat); return m; };
+    for (const t of ["cadre", "montage", "couleur", "flous", "calques", "export"]) {
+      await pg.click(`[data-tab="${t}"]`); await pg.waitForTimeout(150);
+      if (t === "flous") { await pg.click('[data-act="addZone"]'); await pg.waitForTimeout(150); }
+      if (t === "calques") { await pg.click('[data-modact="apply"][data-mid="@standard"]'); await pg.waitForTimeout(150); await pg.click("#panel .list li button.sel"); await pg.waitForTimeout(150); }
+      if (t === "export") await pg.evaluate(() => document.querySelectorAll("details[data-x]").forEach(d => { d.open = true; }));
+      if (t === "montage") { await pg.click('[data-mmode="fusion"]'); await pg.waitForTimeout(150); }
+      await pg.waitForTimeout(100);
+      await prendre(t);
+      hauteurs[t] = Math.round(await pg.$eval("#panel", el => el.getBoundingClientRect().height));
+      if (t === "montage") { await pg.click('[data-mmode="aucun"]').catch(() => {}); await pg.waitForTimeout(100); }
+    }
+    if (scheme === "light") {
+      check(petits.size === 0, `cibles de 44 px au moins (onglets, pastilles, curseurs, en-tête, nuancier, liste) sur ${vus.size} états${petits.size ? " : " + [...petits].slice(0, 8).join(" ; ") : ""}`);
+      check(proches.size === 0, `8 px au moins entre cibles voisines${proches.size ? " : " + [...proches].slice(0, 8).join(" ; ") : ""}`);
+      const st = await pg.$eval("#stage", el => el.getBoundingClientRect().height);
+      check(st <= vp.height * 0.46 + 1, `aperçu toujours visible : scène de ${Math.round(st)} px (46 % de la hauteur au plus)`);
+      console.log(`       hauteur des panneaux (px) : ${JSON.stringify(hauteurs)}`);
+      // calque choisi dans la liste : contour en plus du fond
+      await pg.click('[data-tab="calques"]'); await pg.waitForTimeout(150);
+      const cur = await pg.evaluate(() => { const b = document.querySelector('#panel .list li[aria-current="true"] button.sel'); return b ? getComputedStyle(b).boxShadow : ""; });
+      check(/inset/.test(cur) && !(await pg.$("#panel .list li[aria-selected]")), "liste des calques : calque choisi marqué aria-current et cerclé (pas la couleur de fond seule)");
+      // champs : 16 px (pas de zoom d'iOS), tous nommés, curseurs annoncés avec leur unité
+      for (const t of ["cadre", "couleur", "calques", "export"]) {
+        await pg.click(`[data-tab="${t}"]`); await pg.waitForTimeout(150);
+        if (t === "export") await pg.evaluate(() => document.querySelectorAll("details[data-x]").forEach(d => { d.open = true; }));
+        const ch = await pg.evaluate(() => {
+          const fs = [...document.querySelectorAll("#panel input:not([type=file]), #panel textarea")].filter(el => el.getBoundingClientRect().width);
+          const nomme = el => el.getAttribute("aria-label") || (el.getAttribute("aria-labelledby") && document.getElementById(el.getAttribute("aria-labelledby"))) || (el.labels && el.labels.length && el.labels[0].textContent.trim()) || el.closest("label");
+          return { n: fs.length, sans: fs.filter(el => !nomme(el)).map(el => `${el.type} ${Object.keys(el.dataset).join(",")}`), petits: fs.filter(el => el.matches(".field") && parseFloat(getComputedStyle(el).fontSize) < 16).length,
+            ranges: fs.filter(el => el.type === "range" && el.dataset.unit).map(el => ({ u: el.dataset.unit, vt: el.getAttribute("aria-valuetext") || "", v: el.value, p: el.style.getPropertyValue("--p") })) };
+        });
+        check(ch.n > 0 && ch.sans.length === 0 && ch.petits === 0 && ch.ranges.every(r => r.vt.startsWith(r.v) && r.vt.includes(r.u.trim()) && r.p), `${t} : ${ch.n} champs, tous reliés à un libellé, champs à 16 px, curseurs avec valeur et unité lues (${ch.ranges.map(r => r.vt).slice(0, 3).join(", ")})${ch.sans.length ? " ; sans libellé : " + ch.sans.join(", ") : ""}`);
+      }
+      // la valeur lue suit le curseur
+      await pg.click('[data-tab="couleur"]'); await pg.waitForTimeout(150);
+      const vt = await pg.evaluate(() => { const r = document.querySelector('#panel input[type=range][data-unit]'); r.value = String(+r.min + 7); r.dispatchEvent(new Event("input", { bubbles: true })); r.dispatchEvent(new Event("change", { bubbles: true })); const n = document.querySelector('#panel input[type=range][data-unit]'); return { vt: n.getAttribute("aria-valuetext"), v: n.value, lab: n.labels && n.labels[0] && n.labels[0].textContent }; });
+      check(vt.vt && vt.vt.startsWith(vt.v), `curseur déplacé : valeur lue « ${vt.vt} » (libellé « ${vt.lab && vt.lab.trim()} »)`);
+      // structure : titre de panneau, rubriques en titres, groupes de pastilles nommés, aperçu nommé
+      const st2 = await pg.evaluate(() => ({ h2: !!document.querySelector("#panel h2"), h3: document.querySelectorAll('#panel [role=heading][aria-level="3"]').length, grp: [...document.querySelectorAll("#panel .chips[role=group]")].every(g => document.getElementById(g.getAttribute("aria-labelledby"))), cv: document.getElementById("cv").getAttribute("role") === "img" && /^Aperçu de ACC_A\.jpg : .+ x .+ pixels/.test(document.getElementById("cv").getAttribute("aria-label") || "") }));
+      check(st2.h2 && st2.h3 > 0 && st2.grp && st2.cv, `structure : titre de panneau (h2), ${st2.h3} rubriques en titres, groupes de pastilles nommés, aperçu nommé (role img)`);
+      // focus visible : anneau de 3 px à 3:1 au moins, sur un bouton, un curseur et un champ (clavier)
+      const foc = {};
+      for (const [t, l] of [["cadre", [["bouton", "#panel .chip"], ["curseur", "#panel input[type=range]"], ["onglet", '#tabs [aria-selected="true"]']]], ["export", [["champ", "#panel .field"]]]]) {
+        await pg.click(`[data-tab="${t}"]`); await pg.waitForTimeout(150); await pg.keyboard.press("Shift");   // modalité clavier pour :focus-visible
+        Object.assign(foc, await pg.evaluate(l => {
+          const bg = getComputedStyle(document.body).backgroundColor, out = {};
+          for (const [k, s] of l) {
+            const el = document.querySelector(s); if (!el) { out[k] = null; continue; }
+            el.focus(); const cs = getComputedStyle(el);
+            out[k] = { fv: el.matches(":focus-visible"), w: parseFloat(cs.outlineWidth) || 0, os: cs.outlineStyle, oc: cs.outlineColor, bc: cs.borderTopColor, sh: cs.boxShadow, bg };
+          }
+          return out;
+        }, l));
+      }
+      const okF = f => f && ((f.os !== "none" && f.w >= 2 && ratio(f.oc, f.bg) >= 3) || (/rgb/.test(f.sh) && ratio(f.bc, f.bg) >= 3));
+      check(["bouton", "curseur", "champ", "onglet"].every(k => okF(foc[k])), `focus visible à 3:1 au moins : ${["bouton", "curseur", "champ", "onglet"].map(k => `${k} ${foc[k] ? (foc[k].os !== "none" ? ratio(foc[k].oc, foc[k].bg) : ratio(foc[k].bc, foc[k].bg)).toFixed(2) : "?"}`).join(", ")}`);
+      // onglets : un seul arrêt de tabulation, flèches (en boucle), Début, Fin ; panneau nommé par l'onglet
+      await pg.click('[data-tab="cadre"]'); await pg.focus('[data-tab="cadre"]');
+      const ong = async () => pg.evaluate(() => ({ f: document.activeElement.dataset.tab, s: document.querySelector('#tabs [aria-selected="true"]').dataset.tab, z: [...document.querySelectorAll("#tabs .tab")].filter(t => t.tabIndex === 0).length, lb: document.getElementById("panel").getAttribute("aria-labelledby"), role: document.getElementById("panel").getAttribute("role") }));
+      await pg.keyboard.press("ArrowRight"); const o1 = await ong();
+      await pg.keyboard.press("End"); const o2 = await ong();
+      await pg.keyboard.press("ArrowRight"); const o3 = await ong();
+      await pg.keyboard.press("ArrowLeft"); const o4 = await ong();
+      await pg.keyboard.press("Home"); const o5 = await ong();
+      check(o1.f === "montage" && o1.s === "montage" && o1.z === 1 && o1.lb === "tab-montage" && o1.role === "tabpanel" && o2.s === "export" && o3.s === "cadre" && o4.s === "export" && o5.f === "cadre" && o5.s === "cadre", `onglets au clavier : flèche droite ${o1.s}, Fin ${o2.s}, puis ${o3.s} (en boucle), flèche gauche ${o4.s}, Début ${o5.s} ; un seul onglet dans la tabulation`);
+      await pg.keyboard.press("3"); const o6 = await ong();
+      check(o6.s === "couleur" && o6.f === "couleur", "touche 3 depuis un onglet : onglet Couleur, le focus suit");
+      // aide « ? » : non concernée sur téléphone ; voile de calcul lisible et annoncé
+      const busy = await pg.evaluate(() => { const b = document.getElementById("busy"), sp = b.firstElementChild; return { span: !!sp, bg: getComputedStyle(sp).backgroundColor }; });
+      check(busy.span && ratio("rgb(255,255,255)", busy.bg) >= 4.5, `« Calcul... » sur fond sombre (${busy.bg}) : lisible même sur une photo claire`);
+      // contrastes du thème clair : bordure de champ, rouge de texte, texte de remplacement
+      const cc = await pg.evaluate(() => { const r = getComputedStyle(document.documentElement); const tmp = document.createElement("span"); document.body.appendChild(tmp); const col = v => { tmp.style.color = r.getPropertyValue(v).trim(); return getComputedStyle(tmp).color; }; const o = { fline: col("--fline"), red: col("--redtxt"), muted: col("--muted"), bg: getComputedStyle(document.body).backgroundColor }; tmp.remove(); return o; });
+      check(ratio(cc.fline, cc.bg) >= 3 && ratio(cc.red, cc.bg) >= 4.5 && ratio(cc.muted, cc.bg) >= 4.5, `thème clair : bordure de champ ${ratio(cc.fline, cc.bg).toFixed(2)}:1, rouge ${ratio(cc.red, cc.bg).toFixed(2)}:1, texte secondaire et remplacement ${ratio(cc.muted, cc.bg).toFixed(2)}:1`);
+      // pas de texte utile sous 12 px (pellicule, pastilles, étiquettes de la scène)
+      const mini = await pg.evaluate(() => [...document.querySelectorAll(".top *, .film *, .stage .tag, #panel *")].filter(el => el.childNodes.length && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && el.getBoundingClientRect().width && !el.closest(".sr") && parseFloat(getComputedStyle(el).fontSize) < 12).map(el => `${el.className || el.tagName} ${getComputedStyle(el).fontSize}`));
+      check(mini.length === 0, `aucun texte sous 12 px${mini.length ? " : " + mini.slice(0, 6).join(", ") : ""}`);
+    } else {
+      check(petits.size === 0, `thème sombre : cibles de 44 px au moins (${petits.size})`);
+      const cc = await pg.evaluate(() => { const r = getComputedStyle(document.documentElement); const tmp = document.createElement("span"); document.body.appendChild(tmp); const col = v => { tmp.style.color = r.getPropertyValue(v).trim(); return getComputedStyle(tmp).color; }; const o = { fline: col("--fline"), red: col("--redtxt"), muted: col("--muted"), focus: col("--focus"), bg: getComputedStyle(document.body).backgroundColor, theme: [...document.querySelectorAll('meta[name="theme-color"]')].find(m => matchMedia(m.media || "all").matches).content }; tmp.remove(); return o; });
+      check(ratio(cc.fline, cc.bg) >= 3 && ratio(cc.red, cc.bg) >= 4.5 && ratio(cc.muted, cc.bg) >= 4.5 && ratio(cc.focus, cc.bg) >= 3 && cc.theme.toLowerCase() === "#141316", `thème sombre : bordure ${ratio(cc.fline, cc.bg).toFixed(2)}:1, rouge éclairci ${ratio(cc.red, cc.bg).toFixed(2)}:1, remplacement ${ratio(cc.muted, cc.bg).toFixed(2)}:1, focus ${ratio(cc.focus, cc.bg).toFixed(2)}:1, barre du navigateur ${cc.theme}`);
+    }
+    // captures des panneaux les plus chargés dans le thème courant
+    await pg.click('[data-tab="calques"]'); await pg.waitForTimeout(200);
+    await pg.screenshot({ path: path.join(caps, `telephone_a11y_calques_${th}.png`) });
+    await pg.click('[data-tab="couleur"]'); await pg.waitForTimeout(200);
+    await pg.screenshot({ path: path.join(caps, `telephone_a11y_couleur_${th}.png`) });
+    await pg.click('[data-tab="export"]'); await pg.waitForTimeout(200);
+    await pg.screenshot({ path: path.join(caps, `telephone_a11y_export_${th}.png`), fullPage: true });
+    check(errs.length === 0, `thème ${th} : aucune erreur de page (${errs.join(" | ")})`);
+    await ctx.close();
+  }
+
+  // 320 px : les six onglets tiennent, aucun défilement horizontal de la page
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, deviceScaleFactor: 2 });
+    const pg = await ctx.newPage(); await ouvrir(ctx, pg);
+    const r = await pg.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, tabs: document.getElementById("tabs").scrollWidth <= document.getElementById("tabs").clientWidth + 1, ttl: document.querySelector(".top .ttl").scrollWidth <= document.querySelector(".top .ttl").clientWidth + 1 }));
+    await pg.click('[data-tab="calques"]'); await pg.waitForTimeout(150);
+    const r2 = await pg.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+    check(r.sw <= r.cw && r.tabs && r2, `320 px : pas de défilement horizontal (${r.sw} / ${r.cw}), onglets entiers${r.ttl ? "" : " (titre raccourci)"}`);
+    await pg.screenshot({ path: path.join(caps, "telephone_320.png") });
+    await ctx.close();
+  }
+  // téléphone en paysage : aperçu à gauche, panneau défilant à droite, chacun avec de la place
+  {
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, deviceScaleFactor: 2 });
+    const pg = await ctx.newPage(); await ouvrir(ctx, pg);
+    await pg.click('[data-tab="couleur"]'); await pg.waitForTimeout(200);
+    const r = await pg.evaluate(() => { const s = document.getElementById("stage").getBoundingClientRect(), p = document.getElementById("panel").getBoundingClientRect(); return { sh: s.height, sw: s.width, px: p.left, sr: s.right, ph: Math.min(p.bottom, innerHeight) - Math.max(p.top, 0), scroll: getComputedStyle(document.getElementById("panel")).overflowY, hs: document.documentElement.scrollWidth <= document.documentElement.clientWidth }; });
+    check(r.px >= r.sr - 1 && r.sh >= 200 && r.ph >= 150 && r.scroll === "auto" && r.hs, `paysage 844x390 : aperçu de ${Math.round(r.sw)} x ${Math.round(r.sh)} à gauche, panneau défilant de ${Math.round(r.ph)} px à droite`);
+    await pg.screenshot({ path: path.join(caps, "telephone_paysage.png") });
+    await ctx.close();
+  }
+  // PC : densité d'origine à la souris, survol visible, aide clavier qui prend et rend le focus
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, colorScheme: "dark" });
+    const pg = await ctx.newPage(); await ouvrir(ctx, pg);
+    await pg.click('[data-tab="couleur"]'); await pg.waitForTimeout(150);
+    const chip = await pg.$eval("#panel [data-filtre]", el => el.getBoundingClientRect().height);
+    await pg.hover('#panel [data-filtre][aria-pressed="false"]');
+    const hov = await pg.$eval('#panel [data-filtre][aria-pressed="false"]', el => getComputedStyle(el).backgroundImage);
+    await pg.focus("#keysBtn"); await pg.keyboard.press("Enter"); await pg.waitForTimeout(100);
+    const k1 = await pg.evaluate(() => document.activeElement && document.activeElement.id);
+    await pg.keyboard.press("Escape"); await pg.waitForTimeout(100);
+    const k2 = await pg.evaluate(() => ({ id: document.activeElement && document.activeElement.id, hidden: document.getElementById("keysHelp").hidden }));
+    const sc = await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight);
+    check(chip < 44 && /gradient/.test(hov) && k1 === "keysTtl" && k2.id === "keysBtn" && k2.hidden && sc, `PC : pastilles de ${Math.round(chip)} px à la souris, survol visible (${/gradient/.test(hov)}), aide clavier qui prend le focus (${k1}) puis le rend au bouton « ? » par Échap (${k2.id}), pas de défilement de la page (${sc})`);
+    await pg.click('[data-tab="calques"]'); await pg.click('[data-modact="apply"][data-mid="@standard"]'); await pg.waitForTimeout(200);
+    await pg.screenshot({ path: path.join(caps, "pc_a11y_sombre.png") });
+    await ctx.close();
+  }
 });
 
 await section("fiches anciennes", async () => {

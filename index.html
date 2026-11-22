@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#A8C8FB">
+<meta name="theme-color" content="#A8C8FB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141316" media="(prefers-color-scheme: dark)">
 <title>Photos ESAM</title>
 <!-- appli installable et hors ligne : manifest, icônes (icons/), service worker sw.js enregistré au démarrage -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,6 +23,9 @@
 :root{
   --ink:#171618; --onblue:#171618; --bg:#FFFFFF; --blue:#A8C8FB; --yellow:#F9DD10; --paleyellow:#FEF6C8;
   --red:#E20C0F; --line:#E2E6EC; --soft:#F3F4F6; --muted:#55575d; --band:rgba(168,200,251,.42);
+  /* dérivées de la charte pour le contraste (0.22) : focus 5,5:1 sur blanc, bordure de champ et contour de pastille 3,4:1,
+     rouge de texte (4,9:1 en clair, éclairci en sombre), piste non remplie des curseurs allégée */
+  --focus:#2B66C9; --fline:#868b94; --redtxt:#E20C0F; --track:#c9ccd2;
   --top:52px;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -31,33 +35,36 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --soft:#1e1d21; --muted:#a6a8ae; --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
+    --focus:#A8C8FB; --fline:#76787f; --redtxt:#ff7a7c; --track:#4a4b52;
   }
 }
 :root[data-theme="dark"]{
   --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --soft:#1e1d21; --muted:#a6a8ae; --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
+  --focus:#A8C8FB; --fline:#76787f; --redtxt:#ff7a7c; --track:#4a4b52;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,label.btn:focus-visible,label.btn:focus-within,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+::selection{background:var(--band);color:var(--ink)}
 [hidden]{display:none!important}
 .hint{font-size:13px;color:var(--muted)}
-.miss{color:var(--red);font-weight:700}
+.miss{color:var(--redtxt);font-weight:700}
 
 /* ---------- en-tête ---------- */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;height:var(--top);padding:0 10px;border-bottom:2px solid var(--blue)}
 .top .logo{width:32px;height:32px;border-radius:50%;flex:none}
 .top .ttl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0;white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .top .ttl small{font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;color:var(--muted);margin-left:8px}
-.ver{flex:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;white-space:nowrap;min-height:24px}
+.ver{flex:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;min-height:24px}
 .top #addBtn{margin-left:auto}
-.top .ib[disabled]{opacity:.35;cursor:not-allowed}
-.top .ib[disabled]:hover{background:none}
 .top .kb{font-weight:700;font-size:18px;line-height:1}
 /* aide des raccourcis clavier (PC) : bouton « ? » de l'en-tête, masqué sur écran tactile ou étroit */
 .keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--bg);color:var(--ink);border:2px solid var(--blue);border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px;width:min(92vw,400px)}
 .keys-help h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:18px;margin:0 0 8px}
+.keys-help h2:focus{outline:none}
 .keys-help dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}
 .keys-help dt{white-space:nowrap}
 .keys-help dd{margin:0}
@@ -70,20 +77,24 @@ kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--
 /* téléphone : un seul « + » (celui de la pellicule, toujours visible au bord droit) */
 @media (max-width:599px){.top #addBtn{display:none}}
 @media (max-width:420px){.top{gap:6px;padding:0 8px}.top .ib{min-width:36px;padding:4px}.top .orig svg{display:none}}
+/* téléphone, photo ouverte : cibles de 44 px espacées de 8 px ; la place vient du numéro de version, masqué pendant
+   l'édition (visible sur l'accueil et sur PC ; « Mise à jour » reste affiché quand une version attend) */
+@media (pointer:coarse) and (max-width:420px){.top{gap:8px}.top .ib{min-width:44px;padding:6px}body.edit .ver:not(.maj){display:none}}
 
 /* ---------- boutons, champs, puces ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
 .btn.primary{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
 .btn.ghost{border-color:var(--line)}
 .btn.small{min-height:36px;padding:6px 10px;font-size:13px;border-width:1.5px}
-.btn.danger{color:var(--red)}
+.btn.danger{color:var(--redtxt)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .ib{border:0;background:none;padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px}
-.ib:hover{background:var(--soft)}
+.ib[disabled]{opacity:.35;cursor:not-allowed}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.field{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
-.field:focus{border-color:var(--blue);outline:none}
+#dirIn,#modeleIn{position:fixed;top:0;left:0}   /* hors du flux : pas de défilement parasite en bas de page */
+.field{width:100%;border:2px solid var(--fline);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.field:focus{border-color:var(--focus);outline:none;box-shadow:0 0 0 1px var(--focus)}
 textarea.field{min-height:64px;resize:vertical}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .grp{margin:14px 0}
@@ -92,6 +103,7 @@ textarea.field{min-height:64px;resize:vertical}
 .grp>.lbl .val{font-weight:600;color:var(--muted);float:right;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:600;min-height:38px}
+.chip[disabled]{opacity:.45;cursor:not-allowed}
 .chip[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
 .chip.s[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
 .chip.add{border-style:dashed}
@@ -104,7 +116,7 @@ textarea.field{min-height:64px;resize:vertical}
 /* mise en garde courte (intensité « Légère ») : fond jaune pâle, bordure complète */
 .hint.warn{color:var(--ink);background:var(--paleyellow);border:1.5px solid var(--yellow);border-radius:8px;padding:6px 10px;margin:8px 0 0}
 .chip .pastille{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
-.chip small{display:block;font-weight:500;font-size:11px;color:inherit;opacity:.8}
+.chip small{display:block;font-weight:500;font-size:12px;color:inherit;opacity:.8}
 .chip.ck{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 .chip.ck input,.ckl input{width:18px;height:18px;margin:0;accent-color:var(--blue);flex:none}
 .chip.ck:has(input:checked){border-color:var(--ink)}
@@ -112,12 +124,18 @@ textarea.field{min-height:64px;resize:vertical}
 .chip.pic{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px}
 .chip.pic img{width:32px;height:32px;border-radius:16px;object-fit:cover;display:block;background:var(--soft)}
 .chip.pic span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--fline);padding:0}
 .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1;min-width:0}
-input[type=range]{width:100%;accent-color:var(--blue);min-height:36px;margin:0}
-input[type=range]:focus-visible{outline:none}
+/* curseurs dessinés : piste fine et claire, partie remplie en bleu ESAM (--p, posée par fillRange), bouton bleu cerclé */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;min-height:36px;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--blue) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 /* retours (toast) : posé en haut de l'aperçu, sous ses étiquettes, quand une photo est ouverte (il ne couvre ni le panneau, ni « Original »,
    ni les boutons d'export), en bas de l'écran sur l'accueil, dans le dialogue vidéo quand il est ouvert ; information sur
    fond sombre, qui part seule (durée selon la longueur) ; erreur sur fond clair bordé de rouge, qui reste jusqu'à « Fermer » */
@@ -175,19 +193,19 @@ input[type=range]:focus-visible{outline:none}
 .film .th .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--yellow);border:1.5px solid #171618}
 .film .th .ok{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#2fa75a;border:1.5px solid #fff}
 .film .th.vid .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-shadow:0 1px 4px rgba(0,0,0,.8);background:rgba(0,0,0,.25)}
-.film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--yellow);color:#171618;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px}
-.film .th .role{position:absolute;left:0;right:0;bottom:0;background:rgba(23,22,24,.82);color:var(--yellow);font-size:10px;font-weight:700;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--yellow);color:#171618;font-size:12px;font-weight:700;border-radius:8px;padding:0 5px}
+.film .th .role{position:absolute;left:0;right:0;bottom:0;background:rgba(23,22,24,.82);color:var(--yellow);font-size:12px;font-weight:700;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .pair{display:flex;gap:8px;flex-wrap:wrap}
 .slot{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:6px 10px}
 .slot>div{min-width:0}
 .slot img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--soft);flex:none}
-.slot b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.slot b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .slot span{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot small{display:block;font-size:11px;color:var(--muted)}
+.slot small{display:block;font-size:12px;color:var(--muted)}
 .slot.dessus{border-color:var(--yellow);background:var(--paleyellow)}
 .film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--muted);border-style:dashed;position:sticky;right:0;z-index:1;background:var(--bg);box-shadow:-8px 0 0 var(--bg)}
 /* légende des pastilles (jaune : modifiée, verte : exportée), en fin de bande */
-.film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
+.film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
 .film .flg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .film .flg .dot{background:var(--yellow);border:1.5px solid #171618}
 .film .flg .ok{background:#2fa75a;border:1.5px solid var(--bg)}
@@ -200,13 +218,17 @@ input[type=range]:focus-visible{outline:none}
 .stage .tag{position:absolute;left:8px;top:8px;background:rgba(23,22,24,.72);color:#fff;font-size:12px;font-weight:700;line-height:1.35;padding:3px 8px;border-radius:6px;pointer-events:none;max-width:calc(50% - 12px)}
 .stage .tag.r{left:auto;right:8px;text-align:right}
 /* téléphone : étiquettes plus petites, dimensions sous le nom du format, consigne sur deux lignes (sans chevauchement) */
-@media (max-width:599px){.stage .tag{font-size:11px;padding:2px 6px}.stage .tag .sep{display:none}.stage .tag .dim{display:block;font-weight:600;opacity:.85}}
-.stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.35);pointer-events:none}
+@media (max-width:599px){.stage .tag{font-size:12px;padding:2px 6px}.stage .tag .sep{display:none}.stage .tag .dim{display:block;font-weight:600;opacity:.85}}
+.stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.45);pointer-events:none}
+.stage .busy span{background:rgba(16,16,18,.9);border-radius:10px;padding:8px 16px}   /* texte lisible sur une photo claire */
 .pname{padding:8px 12px 0;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- onglets et panneaux ---------- */
-.tabs{display:flex;border-bottom:2px solid var(--line);background:var(--bg)}
-.tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted)}
+.tabs{display:flex;border-bottom:2px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted);min-height:44px}
+.tab:focus-visible{outline-offset:-3px}
+@media (max-width:359px){.tab{font-size:12px;padding:10px 2px}}   /* 320 px : les six onglets tiennent sans défilement */
 .tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
 .tab[disabled]{opacity:.4;cursor:not-allowed}
 /* écran principal sans photo (vidéo fermée sans capture) : ni aperçu ni nom, le panneau dit quoi faire */
@@ -215,13 +237,13 @@ input[type=range]:focus-visible{outline:none}
 .vempty{max-width:560px;padding:18px 0 10px}
 .vempty p{margin:0 0 16px}
 .panel{padding:8px 14px 120px}
-.panel h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:10px 0 4px}
+.panel h2,.panel h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:10px 0 4px}
 .sub{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin:10px 0}
 .sub>.lbl,.sub>.row>.lbl{font-weight:700;font-size:13px;margin:8px 0}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
+.list li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
 .list li button.sel{flex:1;text-align:left;border:0;background:none;padding:8px 4px;font-weight:600;border-radius:8px}
-.list li[aria-selected="true"] button.sel{background:var(--band)}
+.list li[aria-current="true"] button.sel{background:var(--band);box-shadow:inset 0 0 0 2px var(--ink)}   /* choisi : fond et contour, lisible sans la couleur seule */
 .list li .meta{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
 .card{border:2px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
 .card.ok{border-color:#2fa75a}
@@ -230,7 +252,8 @@ input[type=range]:focus-visible{outline:none}
 /* bloc repliable (Carrousel de l'onglet Export) et modèles de mise en page (onglet Calques) */
 details.sub>summary{font-weight:700;font-size:13px;margin:6px 0;min-height:36px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
 details.sub>summary::-webkit-details-marker{display:none}
-details.sub>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+details.sub>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+@media (prefers-reduced-motion:no-preference){details.sub>summary::before{transition:transform .15s}}
 details.sub[open]>summary::before{transform:rotate(90deg)}
 details.sub>summary::before{flex:none}
 details.sub>summary>span:first-child{flex:none;white-space:nowrap}
@@ -274,16 +297,14 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 .mod{border-top:1px solid var(--line);padding:8px 0 2px}
 .mod .mhead b{display:block;font-size:14px}
 .mod .mhead small{display:block;font-size:12px;color:var(--muted)}
-.mod .actions{margin-top:6px;gap:6px}
-.mod .ckl{margin-top:4px}
+.mod .actions{margin-top:8px;gap:8px}
+.mod .ckl{margin-top:8px}
 /* saisie du nom et confirmation de suppression, dans le bloc Modèles (à la place des dialogues du navigateur) */
 .modform{margin:10px 0 4px;padding:10px 12px;border:2px solid var(--blue);border-radius:10px}
 .modform .lbl{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
 .modform .hint{margin:4px 0 8px}
 .modform .field[aria-invalid="true"]{border-color:var(--red)}
-.ferr{color:var(--red);font-size:13px;font-weight:600;margin:4px 0 8px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ferr{color:#ff7a7c}}
-:root[data-theme="dark"] .ferr{color:#ff7a7c}   /* rouge éclairci sur fond sombre (contraste 4,5:1 au moins) */
+.ferr{color:var(--redtxt);font-size:13px;font-weight:600;margin:4px 0 8px}   /* rouge éclairci sur fond sombre (--redtxt, 4,5:1 au moins) */
 .modconf{margin:6px 0 2px;padding:10px 12px;border:2px solid var(--red);border-radius:10px}
 .modconf p{margin:0 0 8px;font-size:13px}
 
@@ -291,18 +312,18 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(96vw,760px);max-height:94vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .vd{padding:12px 14px 14px}
-.vd h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
+.vd h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
 .vd .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .vd .vht{min-width:0}
 .vd .vmain{margin-top:10px}
 .vd .vn{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
 .vd video{width:100%;max-height:42vh;background:#000;border-radius:8px;display:block}
 .vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);margin:6px 0 2px}
-.vd .steps{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.vd .steps{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
 .vd .steps .btn{flex:1;min-width:0;padding:6px 4px}
 .vd .actions{margin-top:10px}
 .vd .actions .btn{flex:1}
-.vd .err{color:var(--red);font-size:13px;font-weight:600;margin:8px 0 0}
+.vd .err{color:var(--redtxt);font-size:13px;font-weight:600;margin:8px 0 0}
 /* rafale : début, fin, pas, progression */
 .vd .burst{margin:12px 0 0}
 .vd .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -313,8 +334,36 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .vd .vbprog{font-weight:700;font-size:14px;margin:8px 0 0;font-variant-numeric:tabular-nums}
 @media (min-width:700px){.vd video{max-height:36vh}.vd .bgrid>div{flex-direction:row;align-items:center;justify-content:space-between}.vd .bgrid .btn{flex:none}}
 
+/* ---------- toucher, survol, appui (0.22) ----------
+   doigt (pointer:coarse) : 44 px de zone de toucher au moins pour tout ce qui se touche, 8 px entre cibles voisines,
+   champs à 16 px (pas de zoom d'iOS au focus) ; souris : densité d'origine. Appui : retour immédiat (voile et léger
+   enfoncement) ; survol seulement là où il existe (hover:hover). */
+@media (pointer:coarse){
+  .chip,.chip.pic,.ckl,.btn.small,.list li button.sel,details.sub>summary,input[type=range]{min-height:44px}
+  details.sub>summary{margin:6px 0 8px}
+  .grp>.lbl:has(+input[type=range]){margin-bottom:0}   /* la cible du curseur (44 px) porte déjà l'espace au-dessus de la piste */
+  .chk li{padding:4px 0}
+  .ib,.top .ib{min-width:44px;min-height:44px}
+  .top .orig,.ver.maj{min-height:44px}
+  .toast button{min-height:44px}
+  .toast .tclose{width:44px}
+  .field{font-size:16px}
+  /* pastille de couleur : disque de 32 px dans une cible de 44 px, contour à 3:1 sur le fond (jaune et bleu sur blanc, noir sur sombre) */
+  .sw{width:44px;height:44px;padding:6px;border:0;background-clip:content-box;box-shadow:inset 0 0 0 6px var(--bg),inset 0 0 0 8px var(--fline)}
+  .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 6px var(--bg),inset 0 0 0 8px var(--ink),0 0 0 2px var(--ink)}
+}
+@media (hover:hover){
+  .btn:not([disabled]):hover,.chip:not([disabled]):hover,.tab:not([disabled]):hover,.list li button.sel:hover,details.sub>summary:hover,.ver.maj:hover,.top .orig:hover,.toast button:hover{background-image:linear-gradient(rgba(127,127,127,.12),rgba(127,127,127,.12))}
+  .ib:not([disabled]):hover{background:var(--soft)}
+  .film .th:hover{border-color:var(--fline)}
+  .sw:not([disabled]):hover{transform:scale(1.08)}
+}
+.btn:not([disabled]):active,.chip:not([disabled]):active,.tab:not([disabled]):active,.list li button.sel:active,details.sub>summary:active,.ver.maj:active,.toast button:active{background-image:linear-gradient(rgba(127,127,127,.26),rgba(127,127,127,.26))}
+.btn:not([disabled]):active,.chip:not([disabled]):active,.ib:not([disabled]):active,.sw:not([disabled]):active,.film .th:active,.toast button:active{transform:scale(.96)}
+.ib:not([disabled]):active{background:var(--line)}
+
 /* ---------- écran large ---------- */
-@media (min-width:1100px){
+@media (min-width:1100px),(orientation:landscape) and (max-height:520px) and (min-width:640px){
   .main{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"film film" "stage name" "stage tabs" "stage panel";height:calc(100vh - var(--top) - env(safe-area-inset-top,0px))}
   .left,.right{display:contents}
   .film{grid-area:film;border-bottom:2px solid var(--line)}
@@ -329,6 +378,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   .empty{padding-top:70px}
   .empty .actions{flex-direction:row}
   .empty .actions .btn{width:auto}
+}
+/* téléphone en paysage : pellicule basse, panneau plus étroit, accueil sans grande marge */
+@media (orientation:landscape) and (max-height:520px) and (min-width:640px) and (max-width:1099px){
+  .main{grid-template-columns:minmax(0,1fr) minmax(300px,46%)}
+  .film{padding:4px 10px}
+  .film .th{width:56px;height:56px}
+  .empty{padding-top:20px}
 }
 </style>
 </head>
@@ -350,8 +406,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <p id="majTxt"></p>
   <div class="actions"><button type="button" class="btn primary" id="majGo">Recharger maintenant</button><button type="button" class="btn ghost" id="majLater">Plus tard</button></div>
 </div>
-<div class="keys-help" id="keysHelp" role="dialog" aria-label="Raccourcis clavier" hidden>
-  <h2>Raccourcis clavier</h2>
+<div class="keys-help" id="keysHelp" role="dialog" aria-labelledby="keysTtl" hidden>
+  <h2 id="keysTtl" tabindex="-1">Raccourcis clavier</h2>
   <dl>
     <dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Annuler</dd>
     <dt><kbd>Ctrl</kbd> + <kbd>Y</kbd></dt><dd>Rétablir (ou <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd>)</dd>
@@ -371,7 +427,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <p class="lead">Recadrer, flouter visages et plaques, poser le logo et la légende, puis exporter.</p>
   <p class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5-4-1.2-7-5-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Tout se fait dans cet appareil : rien n'est envoyé sur Internet.</span></p>
   <div class="actions">
-    <label class="btn primary" id="filesLbl" tabindex="0">Choisir des photos ou vidéos<input type="file" id="fileIn" accept="image/*,video/*" multiple></label>
+    <label class="btn primary" id="filesLbl" tabindex="0">Choisir des photos ou vidéos<input type="file" id="fileIn" accept="image/*,video/*" multiple tabindex="-1"></label>
   </div>
   <p class="hint">Vos réglages restent dans ce navigateur : en rechoisissant le même fichier, vous les retrouvez.</p>
   <div class="install"><button type="button" class="btn small" id="installBtn" hidden>Installer l'appli</button><p class="hint" id="iosHint" hidden>Sur iPhone : Partager puis Sur l'écran d'accueil.</p></div>
@@ -379,7 +435,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <!-- second plan : dossier de travail et fiche importée, une ligne chacun ; le détail à la demande -->
   <div class="alt">
     <div class="altl" id="dirRow" hidden><div class="actions"><button type="button" class="btn small ghost" id="dirOpen">Ouvrir un dossier de travail</button><button type="button" class="btn small" id="dirResume" hidden>Reprendre</button></div><p class="hint" id="dirHint">Chrome ou Edge sur ordinateur : la fiche de chaque photo est écrite à côté d'elle, les exports dans « publication ».</p></div>
-    <div class="altl"><div class="actions"><label class="btn small ghost" tabindex="0">Importer une fiche de réglages<input type="file" id="ficheIn" accept=".json,application/json" multiple></label></div><p class="hint">Pour reprendre une photo préparée sur un autre appareil.</p></div>
+    <div class="altl"><div class="actions"><label class="btn small ghost" tabindex="0">Importer une fiche de réglages<input type="file" id="ficheIn" accept=".json,application/json" multiple tabindex="-1"></label></div><p class="hint">Pour reprendre une photo préparée sur un autre appareil.</p></div>
     <details class="sub"><summary><span>Où sont gardés les réglages ?</span></summary>
       <p class="hint">Chaque photo a sa fiche de réglages (format, cadre, couleurs, flous, calques). Elle est gardée dans ce navigateur pendant 90 jours et revient quand vous rechoisissez la même photo : même nom, même taille, même date de fichier. Une copie renommée ou modifiée repart de zéro, comme une photo que la galerie du téléphone recopie à chaque choix.</p>
       <p class="hint">Pour continuer sur un autre appareil : onglet Export, bloc « Fiche de réglages », puis « Importer une fiche de réglages » ici, avant de choisir la photo. Avec un dossier de travail, la fiche (.esam.json) est enregistrée à côté de chaque photo et reprise à l'ouverture suivante.</p>
@@ -391,30 +447,31 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="film" id="film"></div>
   <div class="left">
     <div class="stage" id="stage">
-      <canvas id="cv"></canvas>
+      <canvas id="cv" role="img" aria-label="Aperçu de la photo"></canvas>
       <span class="tag" id="tagFmt"></span>
       <span class="tag r" id="tagMode"></span>
-      <div class="busy" id="busy" hidden>Calcul...</div>
+      <div class="busy" id="busy" hidden><span>Calcul...</span></div>
     </div>
-    <div class="tabs" role="tablist" id="tabs">
-      <button type="button" class="tab" role="tab" data-tab="cadre" aria-selected="true">Cadre</button>
-      <button type="button" class="tab" role="tab" data-tab="montage">Montage</button>
-      <button type="button" class="tab" role="tab" data-tab="couleur">Couleur</button>
-      <button type="button" class="tab" role="tab" data-tab="flous">Flous</button>
-      <button type="button" class="tab" role="tab" data-tab="calques">Calques</button>
-      <button type="button" class="tab" role="tab" data-tab="export">Export</button>
+    <!-- onglets : motif standard (un seul arrêt de tabulation, flèches gauche et droite, Début et Fin) ; touches 1 à 6 en plus -->
+    <div class="tabs" role="tablist" id="tabs" aria-label="Réglages de la photo">
+      <button type="button" class="tab" role="tab" id="tab-cadre" data-tab="cadre" aria-controls="panel" aria-selected="true" tabindex="0">Cadre</button>
+      <button type="button" class="tab" role="tab" id="tab-montage" data-tab="montage" aria-controls="panel" aria-selected="false" tabindex="-1">Montage</button>
+      <button type="button" class="tab" role="tab" id="tab-couleur" data-tab="couleur" aria-controls="panel" aria-selected="false" tabindex="-1">Couleur</button>
+      <button type="button" class="tab" role="tab" id="tab-flous" data-tab="flous" aria-controls="panel" aria-selected="false" tabindex="-1">Flous</button>
+      <button type="button" class="tab" role="tab" id="tab-calques" data-tab="calques" aria-controls="panel" aria-selected="false" tabindex="-1">Calques</button>
+      <button type="button" class="tab" role="tab" id="tab-export" data-tab="export" aria-controls="panel" aria-selected="false" tabindex="-1">Export</button>
     </div>
   </div>
   <div class="right">
     <div class="pname" id="pname"></div>
-    <div class="panel" id="panel"></div>
+    <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-cadre"></div>
   </div>
 </div>
 
-<dialog id="vdlg">
+<dialog id="vdlg" aria-labelledby="vttl">
   <div class="vd">
     <!-- hiérarchie : lecture et capture d'abord, réglage fin ensuite, rafale repliée -->
-    <div class="vhead"><div class="vht"><h3>Extraire une image de la vidéo</h3><div class="vn" id="vname"></div></div><button type="button" class="btn small ghost" data-vact="close">Fermer</button></div>
+    <div class="vhead"><div class="vht"><h2 id="vttl">Extraire une image de la vidéo</h2><div class="vn" id="vname"></div></div><button type="button" class="btn small ghost" data-vact="close">Fermer</button></div>
     <video id="vel" playsinline muted preload="auto"></video>
     <div class="vt"><span id="vtime">0:00.00</span><span id="vres"></span><span id="vdur">0:00.00</span></div>
     <input type="range" id="vrange" min="0" max="0" step="0.04" value="0" aria-label="Position dans la vidéo">
@@ -440,8 +497,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </details>
   </div>
 </dialog>
-<input type="file" id="dirIn" webkitdirectory multiple>
-<input type="file" id="modeleIn" accept=".json,application/json" multiple>
+<input type="file" id="dirIn" webkitdirectory multiple tabindex="-1" aria-hidden="true">
+<input type="file" id="modeleIn" accept=".json,application/json" multiple tabindex="-1" aria-hidden="true">
 <div class="toast" id="toast" hidden></div>
 <div class="sr" id="srStatus" role="status"></div>
 <div class="sr" id="srAlert" role="alert"></div>
@@ -453,7 +510,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Photos ESAM : préparation d'images pour les réseaux sociaux. Un seul fichier, pas de build, ES2017.
    Sections : utils, modèle, formats, chargement, dossier de travail, rendu (base, couleur, flous, calques),
    aperçu et interactions, panneaux, export, démarrage. Voir docs/ARCHITECTURE.md. */
-const APP_VERSION = "0.21";   // à garder égale à VERSION de sw.js (vérifié par le test)
+const APP_VERSION = "0.22";   // à garder égale à VERSION de sw.js (vérifié par le test)
 /* pied standard du texte de publication proposé (onglet Export, bouton « Proposer ») : à modifier ici */
 const PUB_PIED = "Équipe de Secours Animalier en Montagne\n#ESAM #SecoursAnimalier #Montagne";
 const $ = id => document.getElementById(id);
@@ -756,6 +813,7 @@ function histTarget(){ const p = selected(); return p && S.tab === "couleur" ? c
 function updateHistUI(){
   const p = selected(), q = histTarget(), h = q && q.hist;
   ["undoBtn", "redoBtn", "keysBtn", "origBtn"].forEach(id => { $(id).hidden = !p; });
+  document.body.classList.toggle("edit", !!p);
   $("undoBtn").disabled = !(h && h.undo.length); $("redoBtn").disabled = !(h && h.redo.length);
 }
 /* annuler (redo faux) ou rétablir : la fiche est restaurée par applyCfg, le cache vidé, puis tout est redessiné */
@@ -980,6 +1038,7 @@ function makeThumb(img){
 /* items : [{path, file}] ; fiches : {basename -> objet JSON} trouvées dans le dossier */
 async function addPhotos(items, fiches){
   const prog = $("prog"); prog.hidden = false;
+  announce("srStatus", items.length > 1 ? `Ouverture de ${items.length} fichiers...` : "Ouverture de la photo...");
   let n = 0, first = null, lastErr = null;
   const bad = [];
   for(const it of items){
@@ -1016,6 +1075,14 @@ $("fileIn").addEventListener("change", e => {
   else toast("Aucune photo ni vidéo reconnue.");
 });
 $("addBtn").onclick = () => { $("fileIn").click(); };
+/* boutons-libellés de choix de fichier (accueil, onglet Export) : seuls arrêts de tabulation (le champ fichier caché a
+   tabindex -1) ; Entrée et Espace ouvrent le sélecteur comme un clic */
+document.addEventListener("keydown", e => {
+  const l = e.target; if(!l || l.tagName !== "LABEL" || !l.classList.contains("btn") || (e.key !== "Enter" && e.key !== " ")) return;
+  const f = l.htmlFor ? $(l.htmlFor) : l.querySelector("input[type=file]"); if(!f) return;
+  e.preventDefault(); f.click();
+});
+document.addEventListener("touchstart", () => {}, {passive:true});   // Safari iOS n'applique :active qu'avec un écouteur tactile
 
 /* ---------- dossier de travail ----------
    Chrome / Edge sur ordinateur (showDirectoryPicker) : les photos du dossier (sous-dossiers compris, sauf « publication »)
@@ -2004,6 +2071,14 @@ function draw(){ if(drawReq) return; drawReq = requestAnimationFrame(() => { dra
 function drawNow(){
   const p = selected(); if(!p) return;
   if(S.tab === "cadre" && !isBandes(p) && !S.original) drawCropView(p); else drawOutView(p);   // en bandeaux, le cadrage se fait bande par bande sur la sortie
+  cvLabel(p);
+}
+/* nom accessible de l'aperçu (canvas, role img) : ce qu'il montre, sans promettre de manipulation au lecteur d'écran
+   (calques et zones se choisissent dans le panneau) */
+function cvLabel(p){
+  const o = outSize(p), c = p.cfg, nl = c.calques.length, nf = (c.flous || []).length;
+  const t = `Aperçu${S.original ? " de l'original" : ""} de ${p.name} : ${fmtOf(c).nom}, ${o.W} x ${o.H} pixels, ${nl ? plur(nl, "calque") : "aucun calque"}, ${nf ? `${nf} zone${nf > 1 ? "s floutées" : " floutée"}` : "aucune zone floutée"}`;
+  if(cv.getAttribute("aria-label") !== t) cv.setAttribute("aria-label", t);
 }
 function hx(px){ return px/V.k; }   // taille en espace pour px pixels de canvas
 function handleStyle(ctx){
@@ -2516,7 +2591,12 @@ ob.addEventListener("keyup", e => { if(e.key === " " || e.key === "Enter") setOr
 /* en-tête : annuler, rétablir, aide des raccourcis */
 $("undoBtn").onclick = () => { histStep(false); };
 $("redoBtn").onclick = () => { histStep(true); };
-function showKeys(on){ $("keysHelp").hidden = !on; $("keysBtn").setAttribute("aria-expanded", String(on)); }
+function showKeys(on){
+  const was = !$("keysHelp").hidden;
+  $("keysHelp").hidden = !on; $("keysBtn").setAttribute("aria-expanded", String(on));
+  if(on && !was) $("keysTtl").focus();                                   // la note est lue à l'ouverture
+  else if(!on && was){ const ae = document.activeElement; if($("keysHelp").contains(ae) || ae === document.body) $("keysBtn").focus(); }   // Échap : retour au bouton « ? »
+}
 $("keysBtn").onclick = e => { e.stopPropagation(); showKeys($("keysHelp").hidden); };
 document.addEventListener("click", e => { if(!$("keysHelp").hidden && !e.target.closest("#keysHelp")) showKeys(false); });
 window.addEventListener("resize", () => { draw(); });
@@ -2639,10 +2719,25 @@ function select(id){
 function goTab(name){
   S.hint = null; S.modEdit = null;
   S.tab = name; S.lasso = false; S.pinceau = false;
-  Array.prototype.forEach.call($("tabs").children, t => t.setAttribute("aria-selected", t.dataset.tab === name));
+  tabsUI();
   renderPanel(); draw();
 }
+/* onglets : aria-selected, un seul onglet dans l'ordre de tabulation (tabindex itinérant), panneau nommé par l'onglet */
+function tabsUI(){
+  const ae = document.activeElement, focus = ae && ae.parentNode === $("tabs");
+  Array.prototype.forEach.call($("tabs").children, t => { const on = t.dataset.tab === S.tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; if(on && focus && ae !== t) t.focus(); });
+  $("panel").setAttribute("aria-labelledby", `tab-${S.tab}`);
+}
 $("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if(b) goTab(b.dataset.tab); });
+/* flèches gauche et droite (en boucle), Début et Fin : focus et onglet suivent ; onglets désactivés (état vide) ignorés */
+$("tabs").addEventListener("keydown", e => {
+  const ts = Array.prototype.filter.call($("tabs").children, t => !t.disabled), i = ts.indexOf(document.activeElement);
+  if(i < 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+  const j = {ArrowLeft:i - 1, ArrowRight:i + 1, Home:0, End:ts.length - 1}[e.key];
+  if(j === undefined) return;
+  e.preventDefault(); e.stopPropagation();
+  const t = ts[(j + ts.length) % ts.length]; t.focus(); if(t.dataset.tab !== S.tab) goTab(t.dataset.tab);
+});
 
 /* ---------- panneaux ----------
    renderPanel() reconstruit le panneau de l'onglet courant ; les gestionnaires sont posés une fois sur #panel
@@ -2782,7 +2877,7 @@ function renderPanel(){
       + `<div class="grp"><span class="lbl">Éléments de cadre</span><div class="chips">${DECOR_T.map(add).join("")}</div></div>`);
     if(ls.length){
       const ico = up => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up ? "M12 19V5M5 12l7-7 7 7" : "M12 5v14M5 12l7 7 7-7"}"/></svg>`;
-      h += `<div class="grp"><span class="lbl">Calques de cette photo<span class="val">en haut : au-dessus</span></span><ul class="list" aria-label="Éléments, du dessus au dessous">${ls.map((x, i) => ({x:x, i:i})).reverse().map(e => { const x = e.x, i = e.i, nm = esc(layerName(x)); return `<li aria-selected="${x === l}"><button type="button" class="sel" data-csel="${x.id}">${nm}</button>`
+      h += `<div class="grp"><span class="lbl">Calques de cette photo<span class="val">en haut : au-dessus</span></span><ul class="list" aria-label="Éléments, du dessus au dessous">${ls.map((x, i) => ({x:x, i:i})).reverse().map(e => { const x = e.x, i = e.i, nm = esc(layerName(x)); return `<li${x === l ? ' aria-current="true"' : ""}><button type="button" class="sel" data-csel="${x.id}">${nm}</button>`
         + `<button type="button" class="ib" data-lup="${x.id}" aria-label="Monter : ${nm}" title="Monter (passer au-dessus)"${i < ls.length - 1 ? "" : " disabled"}>${ico(true)}</button>`
         + `<button type="button" class="ib" data-ldown="${x.id}" aria-label="Descendre : ${nm}" title="Descendre (passer en dessous)"${i ? "" : " disabled"}>${ico(false)}</button>`
         + `<button type="button" class="ib" data-ldel="${x.id}" aria-label="Supprimer : ${nm}" title="Supprimer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("")}</ul></div>`;
@@ -2792,9 +2887,46 @@ function renderPanel(){
       + `<p class="hint">Les éléments s'alignent sur la grille et sur le milieu de l'image ; au clavier, une case par appui.</p>`);
     if(ls.length) h += modelesPanel(p, false);
   } else if(S.tab === "export") h += exportPanel(p);
-  box.innerHTML = h;
+  box.innerHTML = `<h2 class="sr">${esc(TAB_NOMS[S.tab] || "")}</h2>` + h;
+  a11yPanel(box);
   updateHistUI();
 }
+const TAB_NOMS = {cadre:"Cadre", montage:"Montage", couleur:"Couleur", flous:"Flous", calques:"Calques", export:"Export"};
+/* structure accessible du panneau, posée après chaque reconstruction sans changer l'aspect :
+   - rubrique (.grp > span.lbl) d'un seul champ : devient son libellé (label for) ; la valeur affichée (.val) est cachée du
+     nom, le curseur l'annonce lui-même (aria-valuetext, avec l'unité) ;
+   - rubrique d'un groupe de boutons (pastilles, nuancier) : titre de niveau 3 qui nomme le groupe (role group) ;
+   - titre d'un sous-bloc (.sub > .lbl) : titre de niveau 3. */
+let A11Y_N = 0;
+function a11yPanel(root){
+  Array.prototype.forEach.call(root.querySelectorAll(".grp"), g => {
+    const l = g.firstElementChild; if(!l || !l.classList.contains("lbl") || l.tagName !== "SPAN") return;
+    const champs = Array.prototype.filter.call(g.querySelectorAll("input:not([type=file]):not([type=checkbox]),textarea,select"), x => x.closest(".grp") === g);
+    if(champs.length === 1){
+      const f = champs[0];
+      if(f.hasAttribute("aria-label") || f.hasAttribute("aria-labelledby")) return;
+      if(!f.id) f.id = `chp${++A11Y_N}`;
+      const lab = document.createElement("label"); lab.className = l.className; lab.htmlFor = f.id;
+      while(l.firstChild) lab.appendChild(l.firstChild);
+      l.parentNode.replaceChild(lab, l);
+      const v = lab.querySelector(".val"); if(v && f.type === "range") v.setAttribute("aria-hidden", "true");
+      return;
+    }
+    if(!l.id) l.id = `rub${++A11Y_N}`;
+    l.setAttribute("role", "heading"); l.setAttribute("aria-level", "3");
+    const grp = Array.prototype.find.call(g.children, x => x.classList.contains("chips") || x.classList.contains("pair"));
+    if(grp && !grp.hasAttribute("role")){ grp.setAttribute("role", "group"); grp.setAttribute("aria-labelledby", l.id); }
+  });
+  Array.prototype.forEach.call(root.querySelectorAll(".sub > .lbl, .sub > .row > .lbl"), l => { if(l.tagName !== "LABEL" && !l.hasAttribute("role")){ l.setAttribute("role", "heading"); l.setAttribute("aria-level", "3"); } });
+  Array.prototype.forEach.call(root.querySelectorAll("input[type=range]"), fillRange);
+}
+/* curseur : partie remplie (--p, pour la piste dessinée) et valeur lue avec son unité */
+function fillRange(t){
+  const lo = +t.min || 0, hi = +t.max || 0, v = +t.value || 0;
+  t.style.setProperty("--p", `${hi > lo ? ((v - lo)/(hi - lo)*100).toFixed(2) : 0}%`);
+  const u = t.dataset.unit; if(u !== undefined) t.setAttribute("aria-valuetext", `${t.value}${u === "%" ? " %" : u}`);
+}
+document.addEventListener("input", e => { if(e.target && e.target.type === "range") fillRange(e.target); }, true);
 /* ---------- onglet Export ----------
    Ordre : carte récapitulative (format, nom du fichier, contrôles avant publication), actions (Partager, Exporter),
    confirmation du dernier export (S.done), texte de publication, puis les réglages dans des blocs repliables
@@ -2911,8 +3043,10 @@ function revealIn(el){
   if(r.top < top || r.bottom > window.innerHeight) window.scrollBy(0, r.top - top - 8);
 }
 /* export en cours (S.busy) : boutons d'export et de partage désactivés, « Calcul... » sur l'aperçu */
-function busyOn(txt){ S.busy = true; const b = $("busy"); b.textContent = txt || "Calcul..."; b.hidden = false; Array.prototype.forEach.call($("panel").querySelectorAll(EXPORT_BTNS), x => { x.disabled = true; }); }
-function busyOff(){ S.busy = false; const b = $("busy"); b.textContent = "Calcul..."; b.hidden = true; Array.prototype.forEach.call($("panel").querySelectorAll(EXPORT_BTNS), x => { x.disabled = false; }); }
+function busyOn(txt){ S.busy = true; busyTxt(txt || "Calcul..."); $("busy").hidden = false; announce("srStatus", txt || "Calcul en cours..."); Array.prototype.forEach.call($("panel").querySelectorAll(EXPORT_BTNS), x => { x.disabled = true; }); }
+function busyOff(){ S.busy = false; busyTxt("Calcul..."); $("busy").hidden = true; Array.prototype.forEach.call($("panel").querySelectorAll(EXPORT_BTNS), x => { x.disabled = false; }); }
+/* texte du voile « Calcul... » (dans un span, sur fond sombre) ; la progression n'est pas annoncée à chaque pas */
+function busyTxt(t){ $("busy").firstElementChild.textContent = t; }
 /* clic sur un bouton d'export d'une photo : retenu si la légende afficherait « ANIMAL » (sauf « quand même ») */
 function startExport(p, a, force){
   if(S.busy) return;
@@ -3392,7 +3526,7 @@ function emptyMain(){
   if(!on) return;
   const v = S.videos[S.videos.length - 1];
   $("pname").textContent = "";
-  $("panel").innerHTML = `<div class="vempty"><h3>Aucune image pour l'instant</h3><p>${v ? "Rouvrez la vidéo et touchez « Capturer cette image » pour en faire une photo, ou ajoutez des photos." : "Ajoutez des photos."}</p>`
+  $("panel").innerHTML = `<div class="vempty"><h2>Aucune image pour l'instant</h2><p>${v ? "Rouvrez la vidéo et touchez « Capturer cette image » pour en faire une photo, ou ajoutez des photos." : "Ajoutez des photos."}</p>`
     + `<div class="actions">${v ? `<button type="button" class="btn primary" data-vopen="${v.id}">Rouvrir la vidéo</button>` : ""}<button type="button" class="btn${v ? "" : " primary"}" data-addph="1">Ajouter des photos</button></div></div>`;
   updateHistUI();
 }
@@ -3855,7 +3989,7 @@ async function exportAll(zip){
   if(S.dirWritable && !zip){
     try {
       let ko = 0;
-      for(let i = 0; i < list.length; i++){ $("busy").textContent = `Export ${i + 1}/${list.length}...`; if((await savePhoto(list[i])).dirErr) ko++; }
+      for(let i = 0; i < list.length; i++){ busyTxt(`Export ${i + 1}/${list.length}...`); if((await savePhoto(list[i])).dirErr) ko++; }
       if(cur) exportDone(cur, titre, "publication/", ko ? `${DIR_KO} (${plur(ko, "photo")})` : "Dans publication/ du dossier de travail.", {contenu:`${plur(list.length, "photo")} et leurs textes (.txt)`, groupe:true});
     } catch(e){ toastErr(XMSG, e); }
     finally { renderFilm(); busyOff(); }
@@ -3864,11 +3998,11 @@ async function exportAll(zip){
   try {
     let entries = [];
     for(let i = 0; i < list.length; i++){
-      $("busy").textContent = `Export ${i + 1}/${list.length}...`;
+      busyTxt(`Export ${i + 1}/${list.length}...`);
       const p = list[i];
       entries = entries.concat(photoEntries(p, await renderExport(p), exportName(p), S.zipFiches));
     }
-    $("busy").textContent = "ZIP...";
+    busyTxt("ZIP...");
     const name = `${today().replace(/-/g, "")}_photos-Com-ESAM.zip`;
     download(await zipBlob(entries), name);
     list.forEach(p => { p.exported = true; }); renderFilm();
@@ -3888,7 +4022,7 @@ async function exportDecl(p){
   try {
     let entries = [], dirErr = null;
     for(let i = 0; i < fmts.length; i++){
-      $("busy").textContent = `Format ${i + 1}/${fmts.length}...`;
+      busyTxt(`Format ${i + 1}/${fmts.length}...`);
       entries = entries.concat(photoEntries(p, await renderExport(p, fmts[i]), exportName(p, fmts[i]), false));
     }
     const titre = `${fmts.length} formats exportés`, noms = fmts.map(id => fmtById(id, p.cfg).nom).join(", ");
@@ -3898,7 +4032,7 @@ async function exportDecl(p){
     }
     const stem = stemOfJpg(exportName(p));
     if(S.zipFiches) entries.push({name:`${stem}.esam.json`, blob:new Blob([ficheJson(p)], {type:"application/json"})});
-    $("busy").textContent = "ZIP...";
+    busyTxt("ZIP...");
     download(await zipBlob(entries), `${stem}_declinaisons.zip`);
     p.exported = true;
     exportDone(p, titre, `${stem}_declinaisons.zip`, dirErr ? DIR_KO : "Un fichier ZIP, dans les téléchargements de l'appareil.", {contenu:`${contenu(entries)} : ${noms}`});
@@ -3926,7 +4060,7 @@ async function exportCarrousel(p){
       catch(e){ dirErr = e; }
     }
     if(S.zipFiches) entries.push({name:`${stemOfJpg(outName(p))}.esam.json`, blob:new Blob([ficheJson(p)], {type:"application/json"})});
-    $("busy").textContent = "ZIP...";
+    busyTxt("ZIP...");
     download(await zipBlob(entries), `${stem}.zip`);
     p.exported = true;
     exportDone(p, titre, `${stem}.zip`, `${dirErr ? DIR_KO : "Un fichier ZIP, dans les téléchargements de l'appareil."} ${ordre}`, {contenu:`${contenu(entries)}, ${SLIDE_W} x ${h} px`});
@@ -4004,13 +4138,13 @@ let VCUR = null;
 function openVideo(id){
   const v = S.videos.find(x => x.id === id); if(!v) return;
   VCUR = v; $("vname").textContent = v.path; $("vcount").textContent = v.n ? `${v.n} image(s) capturée(s)` : "";
-  vel.src = v.url; vel.currentTime = 0; vrange.value = 0; $("vtime").textContent = "0:00.00";
+  vel.src = v.url; vel.currentTime = 0; vrange.value = 0; fillRange(vrange); $("vtime").textContent = "0:00.00";
   $("verr").hidden = true;
   VB.a = VB.b = null; VB.stop = false; $("vbProg").hidden = true; burstUI();
   if(typeof vd.showModal === "function"){ if(!vd.open) vd.showModal(); } else vd.setAttribute("open", "");
 }
-vel.addEventListener("loadedmetadata", () => { vrange.max = vel.duration || 0; vrange.step = 1/FPS; $("vdur").textContent = tshow(vel.duration || 0); $("vres").textContent = `${vel.videoWidth} x ${vel.videoHeight}`; burstUI(); });
-vel.addEventListener("timeupdate", () => { if(!vel.seeking) vrange.value = vel.currentTime; $("vtime").textContent = tshow(vel.currentTime); burstUI(); });
+vel.addEventListener("loadedmetadata", () => { vrange.max = vel.duration || 0; fillRange(vrange); vrange.step = 1/FPS; $("vdur").textContent = tshow(vel.duration || 0); $("vres").textContent = `${vel.videoWidth} x ${vel.videoHeight}`; burstUI(); });
+vel.addEventListener("timeupdate", () => { if(!vel.seeking) vrange.value = vel.currentTime; $("vtime").textContent = tshow(vel.currentTime); vrange.setAttribute("aria-valuetext", tshow(vel.currentTime)); fillRange(vrange); burstUI(); });
 vel.addEventListener("seeked", () => { $("vtime").textContent = tshow(vel.currentTime); burstUI(); });
 vel.addEventListener("error", () => { $("verr").hidden = false; $("verr").textContent = "Ce navigateur ne sait pas lire cette vidéo (format ou codec). Essayez Chrome ou Edge, ou convertissez-la en MP4 H.264."; });
 vrange.addEventListener("input", () => { vel.pause(); vel.currentTime = +vrange.value; });
@@ -4089,7 +4223,7 @@ vd.addEventListener("click", async e => {
   if(a === "bstep"){ VB.step = VB_STEPS.indexOf(+b.dataset.s) >= 0 ? +b.dataset.s : 2; burstUI(); return; }
   if(a === "burst"){ runBurst(); return; }
   if(a === "bstop"){ VB.stop = true; return; }
-  if(a === "close"){ VB.stop = true; vel.pause(); vel.removeAttribute("src"); vel.load(); vd.close(); if(S.photos.length){ renderFilm(); if(!selected()) select(S.photos[0].id); } else if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; } else emptyMain(); return; }
+  if(a === "close"){ VB.stop = true; vel.pause(); vel.removeAttribute("src"); vel.load(); vd.close(); if(S.photos.length){ renderFilm(); if(!selected()) select(S.photos[0].id); } else if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; } else emptyMain(); vReturn(); return; }
   if(a === "play"){ if(vel.paused) vel.play(); else vel.pause(); return; }
   if(a === "step") { vstep(+b.dataset.dt); return; }
   if(a === "capture"){
@@ -4102,6 +4236,12 @@ vd.addEventListener("click", async e => {
   }
 });
 vd.addEventListener("cancel", e => { e.preventDefault(); vd.querySelector('[data-vact="close"]').click(); });
+/* fermeture du dialogue : le focus revient à la vignette de la vidéo (la pellicule a pu être reconstruite), sinon à
+   « Rouvrir la vidéo » de l'état vide, sinon au bouton principal de l'accueil */
+function vReturn(){
+  const id = VCUR && VCUR.id, el = (id && ($("film").querySelector(`[data-vid="${id}"]`) || $("panel").querySelector(`[data-vopen="${id}"]`))) || (!$("home").hidden && $("filesLbl"));
+  if(el && el.offsetParent !== null) el.focus({preventScroll:true});
+}
 
 /* ---------- hors ligne et installation (PWA) ----------
    sw.js (cache « esam-picture-v<version> », même version que APP_VERSION) garde l'appli pour l'ouvrir sans réseau.
