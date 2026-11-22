@@ -104,9 +104,25 @@ textarea.field{min-height:64px;resize:vertical}
 .row>*{flex:1;min-width:0}
 input[type=range]{width:100%;accent-color:var(--blue);min-height:36px;margin:0}
 input[type=range]:focus-visible{outline:none}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:50;max-width:90vw;display:flex;align-items:center;gap:12px}
-.toast button{background:var(--blue);color:#171618;border:0;border-radius:6px;padding:5px 10px;font-weight:700;font-size:13px}
-@media (prefers-reduced-motion:no-preference){.toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}}
+/* retours (toast) : posé en haut de l'aperçu, sous ses étiquettes, quand une photo est ouverte (il ne couvre ni le panneau, ni « Original »,
+   ni les boutons d'export), en bas de l'écran sur l'accueil, dans le dialogue vidéo quand il est ouvert ; information sur
+   fond sombre, qui part seule (durée selon la longueur) ; erreur sur fond clair bordé de rouge, qui reste jusqu'à « Fermer » */
+.toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:min(calc(100% - 24px),560px);background:var(--ink);color:var(--bg);padding:9px 10px 9px 14px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.4;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.stage>.toast,.vd>.toast{position:absolute;top:48px;bottom:auto;left:8px;right:8px;max-width:calc(100% - 16px);z-index:3}
+@media (min-width:600px){.stage>.toast{top:40px}}   /* sous les étiquettes de la scène (format, consigne), qui restent lisibles */
+.vd>.toast{position:sticky;top:0;margin-bottom:8px}
+.toast .tm{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.toast .td{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
+.toast button{flex:none;background:var(--blue);color:#171618;border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:32px}
+.toast .tclose{background:none;color:inherit;padding:0;width:32px;display:inline-flex;align-items:center;justify-content:center}
+.toast .tclose:hover{background:rgba(127,127,127,.22)}
+.toast svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.toast.err{background:var(--bg);color:var(--ink);border:2px solid var(--red);align-items:flex-start;padding-top:8px;padding-bottom:8px}
+.toast.err>svg{color:var(--red);margin-top:1px}
+.toast.err .td{color:var(--muted);opacity:1}
+@media (prefers-reduced-motion:no-preference){.toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-6px)}}}
+/* sr : texte lu par les lecteurs d'écran seulement (annonce des retours, role status ou alert) */
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- accueil ---------- */
 .empty{padding:36px 20px 60px;max-width:560px;margin:0 auto}
@@ -119,10 +135,12 @@ input[type=range]:focus-visible{outline:none}
 .progress{margin-top:16px;font-weight:600}
 .empty .install{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 16px}
 .empty .install .hint{margin:0}
-/* nouvelle version de l'appli prête (service worker en attente) : bouton en forme de toast, en bas, qui reste jusqu'au clic ;
-   les toasts ordinaires passent alors au-dessus de lui */
-.toast.maj{width:max-content;border:2px solid var(--yellow);cursor:pointer;font:inherit;font-weight:700;font-size:14px;text-align:center}
-.toast.maj:not([hidden])~.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+/* nouvelle version de l'appli prête (service worker en attente) : « Mise à jour » à la place du numéro de version dans
+   l'en-tête ; un appui ouvre la note (#majPop) qui dit ce que le rechargement garde, avant de recharger */
+.ver.maj{background:var(--yellow);color:#171618;border:1.5px solid #171618;font-size:12px;padding:4px 10px;min-height:32px;cursor:pointer}
+.ver.maj[aria-expanded="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #171618}
+.keys-help p{margin:0 0 10px}
+.keys-help .actions .btn{flex:1 1 140px}
 
 /* ---------- pellicule (vignettes) ---------- */
 .film{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);scrollbar-width:thin;scroll-snap-type:x proximity}
@@ -211,6 +229,16 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 .mod .mhead small{display:block;font-size:12px;color:var(--muted)}
 .mod .actions{margin-top:6px;gap:6px}
 .mod .ckl{margin-top:4px}
+/* saisie du nom et confirmation de suppression, dans le bloc Modèles (à la place des dialogues du navigateur) */
+.modform{margin:10px 0 4px;padding:10px 12px;border:2px solid var(--blue);border-radius:10px}
+.modform .lbl{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
+.modform .hint{margin:4px 0 8px}
+.modform .field[aria-invalid="true"]{border-color:var(--red)}
+.ferr{color:var(--red);font-size:13px;font-weight:600;margin:4px 0 8px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ferr{color:#ff7a7c}}
+:root[data-theme="dark"] .ferr{color:#ff7a7c}   /* rouge éclairci sur fond sombre (contraste 4,5:1 au moins) */
+.modconf{margin:6px 0 2px;padding:10px 12px;border:2px solid var(--red);border-radius:10px}
+.modconf p{margin:0 0 8px;font-size:13px}
 
 /* ---------- dialogue vidéo (extraction d'images) ---------- */
 dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(96vw,760px);max-height:94vh;overflow:auto}
@@ -263,7 +291,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <button type="button" class="ib" id="redoBtn" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou Ctrl+Maj+Z)" hidden disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
   <button type="button" class="ib kb" id="keysBtn" aria-label="Raccourcis clavier" aria-expanded="false" aria-controls="keysHelp" title="Raccourcis clavier" hidden>?</button>
   <span class="ver" id="verBadge"></span>
+  <button type="button" class="ver maj" id="majBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="majPop" title="Nouvelle version disponible" hidden>Mise à jour</button>
 </header>
+<div class="keys-help" id="majPop" role="dialog" aria-labelledby="majTtl" hidden>
+  <h2 id="majTtl">Nouvelle version disponible</h2>
+  <p id="majTxt"></p>
+  <div class="actions"><button type="button" class="btn primary" id="majGo">Recharger maintenant</button><button type="button" class="btn ghost" id="majLater">Plus tard</button></div>
+</div>
 <div class="keys-help" id="keysHelp" role="dialog" aria-label="Raccourcis clavier" hidden>
   <h2>Raccourcis clavier</h2>
   <dl>
@@ -352,8 +386,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </dialog>
 <input type="file" id="dirIn" webkitdirectory multiple>
 <input type="file" id="modeleIn" accept=".json,application/json" multiple>
-<button type="button" class="toast maj" id="majBtn" hidden>Nouvelle version disponible : recharger</button>
-<div class="toast" id="toast" hidden role="status"></div>
+<div class="toast" id="toast" hidden></div>
+<div class="sr" id="srStatus" role="status"></div>
+<div class="sr" id="srAlert" role="alert"></div>
 <img id="logoImg" alt="" hidden>
 
 <script>
@@ -362,7 +397,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Photos ESAM : préparation d'images pour les réseaux sociaux. Un seul fichier, pas de build, ES2017.
    Sections : utils, modèle, formats, chargement, dossier de travail, rendu (base, couleur, flous, calques),
    aperçu et interactions, panneaux, export, démarrage. Voir docs/ARCHITECTURE.md. */
-const APP_VERSION = "0.19";   // à garder égale à VERSION de sw.js (vérifié par le test)
+const APP_VERSION = "0.20";   // à garder égale à VERSION de sw.js (vérifié par le test)
 /* pied standard du texte de publication proposé (onglet Export, bouton « Proposer ») : à modifier ici */
 const PUB_PIED = "Équipe de Secours Animalier en Montagne\n#ESAM #SecoursAnimalier #Montagne";
 const $ = id => document.getElementById(id);
@@ -378,12 +413,45 @@ function rng(seed){ let a = seed || 1; return function(){ a |= 0; a = a + 0x6D2B
 function dateFr(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : clean(iso); }
 function today(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function baseName(n){ return clean(n).replace(/\.[^.]+$/, ""); }
-let toastT = 0;
-function toast(msg, actLabel, actFn){
-  const t = $("toast"); t.textContent = ""; t.appendChild(document.createTextNode(msg));
-  if(actLabel){ const b = document.createElement("button"); b.type = "button"; b.textContent = actLabel; b.onclick = () => { t.hidden = true; actFn(); }; t.appendChild(b); }
-  t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, actLabel ? 6000 : 2600);
+/* retours à l'utilisateur
+   toast(msg, actLabel, actFn) : information ; durée selon la longueur (60 ms par caractère, 2,6 s au moins), 6 s au moins
+     avec un bouton d'action (« Annuler »...) ; ne part pas tant qu'il est survolé ou qu'il a le focus.
+   toastErr(msg, e) : erreur ; msg dit en français ce qui s'est passé et quoi faire, le détail technique (e.message) vient
+     en second, plus petit ; reste jusqu'à « Fermer » (ou un toucher sur le message), annoncée en role="alert".
+   Un seul message à la fois (le suivant remplace le précédent). Le toast se pose en haut de l'aperçu quand une photo est
+   ouverte, dans le dialogue vidéo quand il est ouvert, sinon en bas de l'écran ; les lecteurs d'écran le reçoivent par
+   #srStatus ou #srAlert (régions live permanentes, le toast lui-même change de place). */
+const ICO_ERR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L22 20.5H2z"/><path d="M12 10v4.5M12 17.5v.01"/></svg>';
+const ICO_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const TOAST_MIN = 2600, TOAST_ACT = 6000, TOAST_CAR = 60;
+let toastT = 0, toastMs = 0;
+function toastHost(){ const d = $("vdlg"); if(d && d.open) return d.querySelector(".vd"); return $("main").hidden ? document.body : $("stage"); }
+function toastHide(){ clearTimeout(toastT); toastT = 0; $("toast").hidden = true; }
+function toastArm(){ clearTimeout(toastT); toastT = toastMs ? setTimeout(toastHide, toastMs) : 0; }
+function announce(id, txt){ const r = $(id); r.textContent = ""; setTimeout(() => { r.textContent = txt; }, 50); }
+function toastShow(msg, o){
+  const t = $("toast"), host = toastHost();
+  if(t.parentNode !== host) host.insertBefore(t, host.firstChild);
+  t.className = o.err ? "toast err" : "toast"; t.textContent = "";
+  if(o.err) t.insertAdjacentHTML("beforeend", ICO_ERR);
+  const m = document.createElement("div"); m.className = "tm"; m.textContent = clean(msg);
+  if(o.detail){ const d = document.createElement("small"); d.className = "td"; d.textContent = `Détail : ${clean(o.detail)}`; m.appendChild(d); }
+  t.appendChild(m);
+  if(o.act){ const b = document.createElement("button"); b.type = "button"; b.className = "tact"; b.textContent = o.act; b.onclick = () => { toastHide(); o.fn(); }; t.appendChild(b); }
+  if(o.err){ const x = document.createElement("button"); x.type = "button"; x.className = "tclose"; x.setAttribute("aria-label", "Fermer le message"); x.title = "Fermer"; x.innerHTML = ICO_X; x.onclick = toastHide; t.appendChild(x); }
+  t.hidden = false;
+  toastMs = o.err ? 0 : Math.max(o.act ? TOAST_ACT : TOAST_MIN, TOAST_CAR*clean(msg).length);
+  toastArm();
+  announce(o.err ? "srAlert" : "srStatus", clean(msg) + (o.detail ? ` (${clean(o.detail)})` : ""));
 }
+function toast(msg, actLabel, actFn){ toastShow(msg, {act:actLabel, fn:actFn}); }
+function errDetail(e){ return !e ? "" : typeof e === "string" ? e : e.message || e.name || String(e); }
+function toastErr(msg, e){ toastShow(msg, {err:true, detail:errDetail(e)}); }
+$("toast").addEventListener("mouseenter", () => { clearTimeout(toastT); });
+$("toast").addEventListener("mouseleave", () => { if(!$("toast").contains(document.activeElement)) toastArm(); });
+$("toast").addEventListener("focusin", () => { clearTimeout(toastT); });
+$("toast").addEventListener("focusout", e => { if(!$("toast").contains(e.relatedTarget)) toastArm(); });
+$("toast").addEventListener("click", e => { if($("toast").classList.contains("err") && !e.target.closest("button")) toastHide(); });
 function download(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -434,7 +502,7 @@ function wrapLines(ctx, txt, maxW){
        n de 2 à 5 (3 par défaut), forme carre|portrait ; voir fmtById et unitOf.
    Les modèles de mise en page (onglet Calques) sont gardés dans localStorage (esam-picture:modeles), pas dans la fiche. */
 const pendingFiches = {};   // fiches importées avant leurs photos, par nom de fichier
-const S = {photos:[], sel:null, tab:"cadre", mode:"calques", dirHandle:null, dirWritable:false, fsel:null, csel:null, lsub:"calque", csrc:null, msel:0, msub:"calque", mview:"deux", zsel:null, lasso:false, pinceau:false, brush:{mode:"doux", force:2, ep:0.08}, original:false, quick:false, secteurs:[], carrousel:false, aaSrc:null, xopen:{}, done:null, guard:null, busy:false};   // pinceau : tracé d'une zone de flou au pinceau en cours (brush : son type, son intensité, son épaisseur) ; original : bouton « Original » maintenu ; quick : aperçu allégé pendant le glissement d'un curseur ; carrousel : bloc Carrousel déplié (lignes de coupe sur l'aperçu) ; aaSrc : photo « Après » choisie ; xopen : blocs dépliés de l'onglet Export ; done : confirmation du dernier export ; guard : export retenu (légende au texte par défaut) ; busy : export en cours (transitoires, jamais dans la fiche)
+const S = {photos:[], sel:null, tab:"cadre", mode:"calques", dirHandle:null, dirWritable:false, fsel:null, csel:null, lsub:"calque", csrc:null, msel:0, msub:"calque", mview:"deux", zsel:null, lasso:false, pinceau:false, brush:{mode:"doux", force:2, ep:0.08}, original:false, quick:false, secteurs:[], carrousel:false, aaSrc:null, xopen:{}, done:null, guard:null, busy:false, hint:null, modEdit:null};   // pinceau : tracé d'une zone de flou au pinceau en cours (brush : son type, son intensité, son épaisseur) ; original : bouton « Original » maintenu ; quick : aperçu allégé pendant le glissement d'un curseur ; carrousel : bloc Carrousel déplié (lignes de coupe sur l'aperçu) ; aaSrc : photo « Après » choisie ; xopen : blocs dépliés de l'onglet Export ; done : confirmation du dernier export ; guard : export retenu (légende au texte par défaut) ; busy : export en cours ; hint : consigne de geste affichée sur la scène (#tagMode) jusqu'au prochain toucher de l'aperçu, au changement d'onglet ou de photo ; modEdit : saisie ou confirmation en cours dans le bloc Modèles ({act: save|rename|del, id, err}) (transitoires, jamais dans la fiche)
 const FORMATS = [
   {id:"carre", nom:"Carré 1:1", res:"Instagram, Facebook, LinkedIn", w:1080, h:1080},
   {id:"portrait", nom:"Portrait 4:5", res:"Instagram, Facebook", w:1080, h:1350},
@@ -850,14 +918,15 @@ function makeThumb(img){
 /* items : [{path, file}] ; fiches : {basename -> objet JSON} trouvées dans le dossier */
 async function addPhotos(items, fiches){
   const prog = $("prog"); prog.hidden = false;
-  let n = 0, first = null;
+  let n = 0, first = null, lastErr = null;
+  const bad = [];
   for(const it of items){
     n++; prog.textContent = `Lecture ${n}/${items.length} : ${it.file.name}`;
     const key = `${it.file.name}|${it.file.size}|${it.file.lastModified}`;
     if(S.photos.some(p => p.key === key)) continue;
     let img, dec;
     try { dec = await decode(it.file); img = dec.img; }
-    catch(e){ toast(`${it.file.name} : ${e.message}`); continue; }
+    catch(e){ bad.push(it.file.name); lastErr = e; continue; }
     const p = {id:uid(), name:it.file.name, path:it.path || it.file.name, file:it.file, key:key, w:img.width, h:img.height, fw:dec.fw, fh:dec.fh, img:img, thumb:makeThumb(img), cfg:newCfg(it.file.name), cache:{}, modified:false, prise:(await readShot(it.file)) || shotOfFile(it.file)};
     fixCadre(p);
     const fiche = (fiches && (fiches[p.path] || fiches[p.name])) || pendingFiches[p.path] || pendingFiches[p.name];
@@ -870,7 +939,8 @@ async function addPhotos(items, fiches){
     if(!first) first = p;
   }
   prog.hidden = true;
-  if(!S.photos.length){ toast("Aucune photo lisible."); return; }
+  if(bad.length) toastErr(`${bad.length === 1 ? `${bad[0]} n'a pas pu être ouverte` : `${bad.length} photos n'ont pas pu être ouvertes (${bad.slice(0, 3).join(", ")}${bad.length > 3 ? "..." : ""})`} : format que ce navigateur ne lit pas (HEIC sur ordinateur, RAW) ou fichier abîmé. Enregistrez-la en JPEG, ou ouvrez-la sur le téléphone qui l'a prise.`, lastErr);
+  if(!S.photos.length){ if(!bad.length) toast("Aucune photo lisible."); return; }
   $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false;
   document.body.classList.add("loaded");
   if(first) select(first.id); else { renderFilm(); draw(); }
@@ -948,7 +1018,7 @@ async function openDir(dir){
   $("prog").hidden = false; $("prog").textContent = `Lecture du dossier « ${dir.name} »...`;
   let items;
   try { items = await walkDir(dir, "", [], 0); }
-  catch(e){ $("prog").hidden = true; toast(`Lecture du dossier impossible : ${e.message}`); return; }
+  catch(e){ $("prog").hidden = true; toastErr("Le dossier n'a pas pu être lu : rouvrez-le, ou choisissez les photos avec « Choisir des photos ou vidéos ».", e); return; }
   $("prog").hidden = true;
   S.dirHandle = dir; S.dirWritable = true;
   if(!(await importFolder(items))){ S.dirHandle = null; S.dirWritable = false; return; }
@@ -960,15 +1030,15 @@ $("dirOpen").onclick = async () => {
   if(canDirIn){ $("dirIn").click(); return; }
   let dir;
   try { dir = await window.showDirectoryPicker({id:"esam-photos", mode:"readwrite"}); }
-  catch(e){ if(e && e.name !== "AbortError") toast(`Ouverture du dossier impossible : ${e.message}`); return; }
+  catch(e){ if(e && e.name !== "AbortError") toastErr("Le dossier n'a pas pu être ouvert : réessayez, ou choisissez les photos avec « Choisir des photos ou vidéos ».", e); return; }
   openDir(dir);
 };
 if(canDir) idb("kv", "readonly", st => st.get("dossier")).then(dir => {
   if(!dir) return;
   const b = $("dirResume"); b.hidden = false; b.textContent = `Reprendre « ${dir.name} »`;
   b.onclick = async () => {
-    try { if((await dir.requestPermission({mode:"readwrite"})) !== "granted"){ toast("Autorisation refusée : rouvrez le dossier."); return; } }
-    catch(e){ toast("Dossier introuvable : rouvrez-le."); b.hidden = true; return; }
+    try { if((await dir.requestPermission({mode:"readwrite"})) !== "granted"){ toastErr("Accès au dossier refusé : appuyez sur « Reprendre » et autorisez la modification, ou rouvrez le dossier."); return; } }
+    catch(e){ toastErr("Dossier introuvable (déplacé ou renommé) : rouvrez-le avec « Ouvrir un dossier de travail ».", e); b.hidden = true; return; }
     openDir(dir);
   };
 }).catch(() => {});
@@ -993,7 +1063,7 @@ function scheduleFicheWrite(p){
   clearTimeout(ficheTimers[p.id]);
   ficheTimers[p.id] = setTimeout(async () => {
     try { await writeInDir(`${p.path}.esam.json`, new Blob([ficheJson(p)], {type:"application/json"})); p.ficheOk = true; }
-    catch(e){ S.dirWritable = false; toast(`Fiche non enregistrée dans le dossier (${e.message}) : utilisez « Exporter la fiche ».`); }
+    catch(e){ S.dirWritable = false; toastErr("La fiche n'a pas pu être enregistrée dans le dossier de travail (elle reste gardée dans ce navigateur) : utilisez « Exporter la fiche » dans l'onglet Export pour en garder une copie.", e); }
     if(S.tab === "export") renderPanel();
   }, 800);
 }
@@ -1002,7 +1072,7 @@ $("ficheIn").addEventListener("change", async e => {
   const fl = Array.prototype.slice.call(e.target.files); e.target.value = "";
   let n = 0, pending = 0;
   for(const f of fl){
-    let d; try { d = JSON.parse(await f.text()); } catch(err){ toast(`${f.name} : JSON illisible`); continue; }
+    let d; try { d = JSON.parse(await f.text()); } catch(err){ toastErr(`${f.name} n'est pas un fichier JSON lisible : vérifiez qu'il s'agit bien du fichier exporté par l'appli.`, err); continue; }
     const list = Array.isArray(d) ? d : [d];
     list.forEach(c => {
       const p = S.photos.find(x => x.name === c.fichier || x.path === c.fichier) || (fl.length === 1 && list.length === 1 && selected());
@@ -1898,6 +1968,8 @@ function drawBox(ctx, b, withRot, withWid, withHgt){
 }
 /* étiquettes de la scène : format et dimensions à gauche (sur téléphone, dimensions sous le nom : voir le CSS de .tag),
    consigne à droite (masquée si vide) ; le texte complet reste « nom · W x H » */
+/* consigne de geste ponctuelle (après un ajout, un tracé trop court) : à droite sur la scène, à la place d'un toast */
+function stageHint(txt){ S.hint = txt || null; }
 function setTags(nom, o, mode){
   $("tagFmt").innerHTML = `<span class="nm">${esc(nom)}</span><span class="sep"> · </span><span class="dim">${o.W} x ${o.H}</span>`;
   const m = $("tagMode"); m.textContent = mode || ""; m.hidden = !mode;
@@ -2002,7 +2074,7 @@ function drawOutView(p){
   }
   const fo = fmtOf(p.cfg);
   if(fo.n && ((S.tab === "export" && S.carrousel) || S.tab === "calques")) drawCuts(ctx, fo.n, {x:0, y:0, w:o.W, h:o.H}, S.tab === "export");
-  setTags(fo.nom, o, S.tab === "flous" ? (S.pinceau ? "Peignez sur ce qu'il faut flouter" : "Flous") : S.tab === "calques" ? "Calques" : S.tab === "montage" ? "Montage" : S.tab === "couleur" && S.lasso ? "Tracez au doigt autour de la zone" : "");
+  setTags(fo.nom, o, S.hint || (S.tab === "flous" ? (S.pinceau ? "Peignez sur ce qu'il faut flouter" : "Flous") : S.tab === "calques" ? "Calques" : S.tab === "montage" ? "Montage" : S.tab === "couleur" && S.lasso ? "Tracez au doigt autour de la zone" : ""));
 }
 /* carrousel : lignes de coupe en pointillé entre les n diapositives d'un rectangle r (espace de la vue), numéros au besoin ;
    aperçu seulement (S.carrousel, onglets Calques et Cadre), jamais dans l'export */
@@ -2023,8 +2095,9 @@ function lassoOn(p){ return S.tab === "couleur" && colorTarget(p) === p && !isBa
 function inPoly(pts, x, y){ let r = false; for(let i = 0, j = pts.length - 1; i < pts.length; j = i++){ const a = pts[i], b = pts[j]; if((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0])*(y - a[1])/(b[1] - a[1]) + a[0]) r = !r; } return r; }
 /* fin d'un tracé au lasso : points (espace de sortie) ramenés en fraction de la source, décimés, zone ajoutée */
 function endLasso(p, pts){
+  // trop court : le lasso reste actif, la consigne de la scène dit comment recommencer
+  if(pts.length < 3){ stageHint("Entourez la zone d'un seul trait, sans lever le doigt"); return; }
   S.lasso = false;
-  if(pts.length < 3){ toast("Tracez un contour autour de la zone, sans lever le doigt."); return; }
   const o = outSize(p), step = Math.max(1, Math.ceil(pts.length/160));
   const z = {id:uid(), sens:S.lassoSens === "exclure" ? "exclure" : "garder", pts:pts.filter((q, i) => i % step === 0).map(q => { const f = fromOut(p, q.x, q.y, o.W, o.H); return [clamp(f[0], -0.5, 1.5), clamp(f[1], -0.5, 1.5)]; })};
   p.cfg.selectif.zones.push(z); S.zsel = z.id;
@@ -2033,7 +2106,7 @@ function endLasso(p, pts){
    lasso, points trop proches écartés, 400 au plus ; nouvelle zone « trace » avec le type, l'intensité et l'épaisseur du
    pinceau ; le mode pinceau se termine (le bouton « Pinceau » le relance) */
 function endPinceau(p, pts){
-  if(pts.length < 2){ toast("Peignez d'un trait, sans lever le doigt, sur ce qu'il faut flouter."); return false; }
+  if(pts.length < 2){ stageHint("Peignez d'un seul trait, sans lever le doigt"); return false; }
   S.pinceau = false;
   const o = outSize(p), gap = Math.max(hx(4), epOut(p, S.brush.ep, o.W, o.H)/8);
   let kept = [pts[0]];
@@ -2225,6 +2298,7 @@ function applyHeight(l, o0, f){
   else l.ey = clamp((o0.ey || 1)*f, 0.2, 5);
 }
 cv.addEventListener("pointerdown", e => {
+  S.hint = null;
   const p = selected(); if(!p) return;
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   const q = ptPos(e); G.ptrs.set(e.pointerId, q);
@@ -2377,8 +2451,35 @@ function showKeys(on){ $("keysHelp").hidden = !on; $("keysBtn").setAttribute("ar
 $("keysBtn").onclick = e => { e.stopPropagation(); showKeys($("keysHelp").hidden); };
 document.addEventListener("click", e => { if(!$("keysHelp").hidden && !e.target.closest("#keysHelp")) showKeys(false); });
 window.addEventListener("resize", () => { draw(); });
-function delZone(p){ p.cfg.flous = (p.cfg.flous || []).filter(z => z.id !== S.fsel); S.fsel = null; persist(p); renderPanel(); draw(); }
-function delLayer(p){ p.cfg.calques = p.cfg.calques.filter(l => l.id !== S.csel); S.csel = null; persist(p); renderPanel(); draw(); }
+/* « Annuler » proposé par un toast après une suppression ou un écrasement : par l'historique (histStep) si la photo n'a
+   pas changé depuis, puis again() (resélection) ; sinon par repli(), qui remet l'objet à sa place comme une modification */
+function undoToast(msg, p, repli, again){
+  const cur = p.hist && p.hist.cur;
+  toast(msg, "Annuler", () => {
+    if(S.photos.indexOf(p) < 0) return;
+    if(selected() === p && histTarget() === p && p.hist && p.hist.cur === cur && p.hist.undo.length){ histStep(false); if(again) again(); }
+    else repli();
+  });
+}
+/* remet l'élément x à la place i d'une liste de la fiche (repli d'une annulation), puis le choisit */
+function putBack(p, list, x, i, pick){
+  const l = list(); if(l.some(y => y.id === x.id)) return;
+  l.splice(Math.min(i, l.length), 0, x); persist(p);
+  if(selected() === p){ pick(); renderPanel(); draw(); }
+}
+const FEM_T = ["legende", "fleche", "signature", "montagne", "carte"];
+function delZone(p){
+  const fl = p.cfg.flous || [], i = fl.findIndex(z => z.id === S.fsel); if(i < 0) return;
+  const z = fl[i]; p.cfg.flous = fl.filter(x => x !== z); S.fsel = null; persist(p); renderPanel(); draw();
+  const pick = () => { S.fsel = z.id; };
+  undoToast(z.forme === "trace" ? "Trait de pinceau supprimé" : "Zone supprimée", p, () => putBack(p, () => (p.cfg.flous = p.cfg.flous || []), z, i, pick), () => { pick(); renderPanel(); draw(); });
+}
+function delLayer(p){
+  const i = p.cfg.calques.findIndex(l => l.id === S.csel); if(i < 0) return;
+  const l = p.cfg.calques[i]; p.cfg.calques = p.cfg.calques.filter(x => x !== l); S.csel = null; S.lsub = "calque"; persist(p); renderPanel(); draw();
+  const pick = () => { S.csel = l.id; S.lsub = "calque"; };
+  undoToast(`${TYPES[l.type]} supprimé${FEM_T.indexOf(l.type) >= 0 ? "e" : ""}`, p, () => putBack(p, () => p.cfg.calques, l, i, pick), () => { pick(); renderPanel(); draw(); });
+}
 /* copie profonde du calque choisi (nouvel id, décalée), posée juste au-dessus de lui ; elle devient le calque choisi */
 function dupLayer(p){
   const ls = p.cfg.calques, i = ls.findIndex(l => l.id === S.csel); if(i < 0) return false;
@@ -2453,6 +2554,7 @@ $("film").addEventListener("click", e => {
   if(b.dataset.sel) select(b.dataset.sel);
 });
 function select(id){
+  S.hint = null; S.modEdit = null;
   S.sel = id; S.fsel = null; S.csel = null; S.lsub = "calque"; S.csrc = null; S.aaSrc = null; S.msel = 0; S.msub = "calque"; S.mview = "deux"; S.zsel = null; S.lasso = false; S.pinceau = false; S.done = null; S.guard = null; setOriginal(false);
   const p = selected(); if(!p) return;
   $("pname").textContent = `${p.path}  ·  ${p.w} x ${p.h}`;
@@ -2460,6 +2562,7 @@ function select(id){
   const th = $("film").querySelector(`[data-sel="${id}"]`); if(th && th.scrollIntoView) th.scrollIntoView({block:"nearest", inline:"nearest"});
 }
 function goTab(name){
+  S.hint = null; S.modEdit = null;
   S.tab = name; S.lasso = false; S.pinceau = false;
   Array.prototype.forEach.call($("tabs").children, t => t.setAttribute("aria-selected", t.dataset.tab === name));
   renderPanel(); draw();
@@ -2663,8 +2766,8 @@ function exportPanel(p){
     + `<p class="hint">${S.dirWritable ? "La photo et son texte vont dans publication/. " : ""}Ni localisation GPS, ni date de prise de vue, ni appareil : le fichier porte seulement les informations ESAM.</p>`;
   const d = S.done && S.done.pid === p.id ? S.done : null;
   if(d){
-    const txt = readPub(c.pub).texte, nx = nextToExport(p);
-    h += `<div class="card ok" id="exportDone" role="status" tabindex="-1"><div class="done-h">${ICO_OK}<span>${esc(d.titre)}</span></div><div class="fname">${esc(d.fichier)}</div><div class="kv">${esc(d.ou)}</div>`
+    const txt = !d.groupe && readPub(c.pub).texte, nx = !d.groupe && nextToExport(p);
+    h += `<div class="card ok" id="exportDone" role="status" tabindex="-1"><div class="done-h">${ICO_OK}<span>${esc(d.titre)}</span></div><div class="fname">${esc(d.fichier)}</div>${d.contenu ? `<div class="kv" data-contenu="1">${esc(d.contenu)}</div>` : ""}<div class="kv">${esc(d.ou)}</div>`
       + (txt || nx ? `<div class="actions">${txt ? `<button type="button" class="btn small" data-act="doneCopy">Copier le texte</button>` : ""}${nx ? `<button type="button" class="btn small" data-act="doneNext" title="${esc(nx.name)}">Photo suivante</button>` : ""}</div>` : "") + `</div>`;
   }
   const pb = readPub(c.pub);
@@ -2737,10 +2840,11 @@ function startExport(p, a, force){
   S.guard = null;
   if(a === "share") sharePhoto(p); else if(a === "exportDecl") exportDecl(p); else if(a === "exportCar") exportCarrousel(p); else exportPhoto(p);
 }
-/* confirmation durable d'un export (S.done) : effacée au changement de photo ou à la prochaine modification (exportStale) */
-function exportDone(p, titre, fichier, ou){
+/* confirmation durable d'un export (S.done : titre, fichier ou dossier, destination, contenu d'un lot, groupe vrai pour
+   l'export de toutes les photos, sans « Copier le texte » ni « Photo suivante ») : effacée au changement de photo ou à la prochaine modification (exportStale) */
+function exportDone(p, titre, fichier, ou, o){
   renderFilm();
-  S.done = {pid:p.id, titre:titre, fichier:fichier, ou:ou};
+  S.done = Object.assign({pid:p.id, titre:titre, fichier:fichier, ou:ou, contenu:"", groupe:false}, o || {});
   if(selected() !== p || S.tab !== "export") return;
   renderPanel();
   const el = $("exportDone"); if(el){ revealIn(el); try { el.focus({preventScroll:true}); } catch(e){} }
@@ -2895,7 +2999,7 @@ try { S.secteurs = JSON.parse(localStorage.getItem("esam-picture:secteurs") || "
 function addZone(p){
   const c = cropRef(p), z = {id:uid(), forme:"ellipse", mode:"doux", force:2, x:c.x + c.w/2, y:c.y + c.h/2, w:c.w*0.22, h:c.h*0.22, angle:0};
   p.cfg.flous = (p.cfg.flous || []).concat([z]); S.fsel = z.id;
-  toast("Zone ajoutée au centre : glissez-la sur ce qu'il faut cacher.");
+  stageHint("Glissez la zone sur ce qu'il faut cacher");
 }
 /* visages trouvés par le navigateur (FaceDetector : Chrome sur Android, Chrome sur PC avec le drapeau ; détection locale,
    rien n'est envoyé) sur l'image de travail p.img. Ses coordonnées sont celles de la source non tournée : elles sont
@@ -2913,7 +3017,7 @@ async function findFaces(p){
   const btn = $("panel").querySelector('[data-act="faces"]'); if(btn){ btn.disabled = true; btn.textContent = "Recherche..."; }
   let faces = null;
   try { faces = await new window.FaceDetector({fastMode:false, maxDetectedFaces:20}).detect(p.img); }
-  catch(e){ toast("Détection des visages impossible dans ce navigateur : floutez-les à la main avec « + Ajouter une zone »."); }
+  catch(e){ toastErr("Détection des visages impossible dans ce navigateur : floutez-les à la main avec « + Ajouter une zone » ou le pinceau.", e); }
   if(faces && selected() === p){
     const zs = faces.filter(f => f && f.boundingBox && f.boundingBox.width > 0 && f.boundingBox.height > 0).map(f => faceZone(p, f.boundingBox));
     if(zs.length){ p.cfg.flous = (p.cfg.flous || []).concat(zs); S.fsel = zs[0].id; S.pinceau = false; persist(p); draw(); }
@@ -2942,6 +3046,7 @@ function addLayer(p, type){
 $("panel").addEventListener("click", e => {
   const b = e.target.closest("button, label"); if(!b || b.tagName === "LABEL") return;
   const p = selected(); if(!p) return;
+  S.hint = null;   // une consigne de geste ne vaut que jusqu'à l'action suivante
   const d = b.dataset, c = p.cfg;
   let redraw = true;
   if(d.fmt){ setFormat(p, d.fmt); }
@@ -2960,6 +3065,7 @@ $("panel").addEventListener("click", e => {
   else if(d.aapick){ S.aaSrc = d.aapick; renderPanel(); return; }
   else if(d.carn || d.carforme){ setCarrousel(p, d.carn ? {n:+d.carn} : {forme:d.carforme}); }
   else if(d.modact){ modAction(p, d.modact, d.mid); return; }
+  else if(d.modcancel){ modEdit(null); return; }
   else if(d.ctarget){ S.csrc = d.ctarget === p.id ? null : d.ctarget; renderPanel(); draw(); return; }
   else if(d.ctab){ S.csrc = d.ctab === p.id ? null : d.ctab; goTab("couleur"); return; }
   else if(d.fsel){ S.fsel = d.fsel; }
@@ -3002,17 +3108,23 @@ $("panel").addEventListener("click", e => {
     else if(a === "maxc"){ c.cadre = null; fixCadre(p); }
     else if(a === "incl0"){ if(!readIncl(c.inclinaison)) return; c.inclinaison = 0; }
     else if(a === "colReset"){ const q = colorTarget(p); copyColor(q.cfg, newCfg()); S.zsel = null; S.lasso = false; if(q !== p){ q.cache = {}; persist(q); } }
-    else if(a === "colAll"){ const q = colorTarget(p); S.photos.forEach(x => { if(x !== q){ copyColor(x.cfg, q.cfg, true); x.cache = {}; if(x !== p) persist(x); } }); toast("Couleurs et filtre appliqués à toutes les photos (sans les zones au lasso)."); }
+    else if(a === "colAll"){ colAll(p); return; }
     else if(a === "colSame"){ const q = colorTarget(p); if(q !== p){ copyColor(q.cfg, c, true); q.cache = {}; persist(q); } }
-    else if(a === "lasso"){ S.lasso = !S.lasso; S.zsel = null; if(S.lasso) toast("Entourez la zone sur l'aperçu, d'un seul trait."); renderPanel(); draw(); return; }
-    else if(a === "delLasso"){ if(!lassoOn(p)) return; c.selectif.zones = c.selectif.zones.filter(x => x.id !== S.zsel); S.zsel = null; }
+    else if(a === "lasso"){ S.lasso = !S.lasso; S.zsel = null; renderPanel(); draw(); return; }
+    else if(a === "delLasso"){
+      if(!lassoOn(p)) return;
+      const zs = c.selectif.zones, i = zs.findIndex(x => x.id === S.zsel); if(i < 0) return;
+      const z = zs[i], pick = () => { S.zsel = z.id; };
+      c.selectif.zones = zs.filter(x => x !== z); S.zsel = null; persist(p); renderPanel(); draw();
+      undoToast("Zone de couleur supprimée", p, () => putBack(p, () => p.cfg.selectif.zones, z, i, pick), () => { pick(); renderPanel(); draw(); });
+      return;
+    }
     else if(a === "addZone"){ S.pinceau = false; addZone(p); }
     else if(a === "pinceau"){
       S.pinceau = !S.pinceau;
       // le pinceau reprend le type, l'intensité (et l'épaisseur d'un trait) de la zone choisie
       const z = S.pinceau && (c.flous || []).find(x => x.id === S.fsel);
       if(z) S.brush = {mode:z.mode, force:z.force, ep:z.forme === "trace" ? z.ep : S.brush.ep};
-      if(S.pinceau) toast("Peignez sur l'aperçu, d'un seul trait, ce qu'il faut flouter.");
       renderPanel(); draw(); return;
     }
     else if(a === "faces"){ findFaces(p); return; }
@@ -3068,7 +3180,7 @@ $("panel").addEventListener("click", e => {
     }
     else if(a === "pubCopy" || a === "altCopy"){ copyField($("panel").querySelector(`[data-pub="${a === "pubCopy" ? "texte" : "alt"}"]`)); return; }
     else if(a === "applyAll"){ applyAll(p); redraw = false; }
-    else if(a === "reset"){ p.cfg = newCfg(p.name); fixCadre(p); S.fsel = null; S.csel = null; p.modified = false; delFiche(p.key); }
+    else if(a === "reset"){ resetPhoto(p); return; }
     else if(a === "remove"){ removePhoto(p); return; }
     else redraw = false;
   } else return;
@@ -3076,7 +3188,7 @@ $("panel").addEventListener("click", e => {
 });
 /* curseurs et champs : mise à jour continue, enregistrement à la fin */
 $("panel").addEventListener("input", e => {
-  const t = e.target, p = selected(); if(!p || !t.dataset) return;
+  const t = e.target, p = selected(); if(!p || !t.dataset || t.closest(".modform")) return;
   const d = t.dataset, c = p.cfg, v = +t.value;
   const g = t.closest && t.closest(".grp"), lbl = g && g.querySelector(".val");
   if(t.type === "range" && (d.col || d.sel || d.incl !== undefined)) quickOn();   // couleurs, couleurs conservées, horizon : aperçu allégé pendant le glissement
@@ -3149,6 +3261,12 @@ $("panel").addEventListener("input", e => {
   draw();
   clearTimeout(S.inputT); S.inputT = setTimeout(() => { S.inputT = 0; persist(p); if(d.ltext !== undefined || d.lfield) refreshLayerList(p); }, 400);
 });
+/* bloc Modèles : saisie du nom validée par Entrée ou « Enregistrer », Échap referme */
+$("panel").addEventListener("submit", e => {
+  const fm = e.target.closest && e.target.closest("form[data-modform]"); if(!fm) return;
+  e.preventDefault(); const p = selected(), f = fm.querySelector("#modNom"); if(p && f) modSubmit(p, f.value);
+});
+$("panel").addEventListener("keydown", e => { if(e.key === "Escape" && S.modEdit && e.target.closest(".modform,.modconf")){ e.preventDefault(); e.stopPropagation(); modEdit(null); } });
 $("panel").addEventListener("change", e => {
   const t = e.target; if(t.dataset && t.dataset.lfield === "secteur"){ rememberSecteur(t.value); }
   if(t.dataset && t.dataset.decl){ S.decl[t.dataset.decl] = t.checked; const p = selected(), sv = $("panel").querySelector("[data-declval]"); if(p && sv) sv.textContent = declVal(p); return; }
@@ -3169,15 +3287,50 @@ document.addEventListener("pointerup", () => { if(S.quick) quickOff(); });
 function refreshLayerList(p){
   Array.prototype.forEach.call($("panel").querySelectorAll("[data-csel]"), b => { const l = p.cfg.calques.find(x => x.id === b.dataset.csel); if(l) b.textContent = layerName(l); });
 }
+/* « Cette photo » de l'onglet Export et copies vers les autres photos : rien n'est perdu sur un appui malheureux,
+   chaque action propose « Annuler » dans un toast (6 s) */
+function showMain(){ $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; document.body.classList.add("loaded"); }
+/* retirer de la liste : la photo (fiche, historique, cache) reste en mémoire le temps du toast ; « Annuler » la remet à
+   sa place dans la pellicule et rend la sélection (calque, zone) */
 function removePhoto(p){
+  const i = S.photos.indexOf(p); if(i < 0) return;
+  const sel = {fsel:S.fsel, csel:S.csel, lsub:S.lsub, zsel:S.zsel};
   S.photos = S.photos.filter(x => x !== p);
-  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; updateHistUI(); if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; } renderFilm(); return; }
-  select(S.photos[0].id);
+  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; updateHistUI(); if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; } renderFilm(); }
+  else select(S.photos[Math.min(i, S.photos.length - 1)].id);
+  toast(`${p.name} retirée de la liste`, "Annuler", () => {
+    if(S.photos.indexOf(p) >= 0) return;
+    S.photos.splice(Math.min(i, S.photos.length), 0, p); showMain();
+    select(p.id); Object.assign(S, sel); renderPanel(); draw();
+  });
+}
+/* tout réinitialiser : une entrée d'historique (Ctrl+Z la défait aussi) ; la fiche gardée est effacée, l'annulation
+   la réécrit (persist) */
+function resetPhoto(p){
+  const avant = JSON.stringify(p.cfg, noPriv);
+  p.cfg = newCfg(p.name); fixCadre(p); p.cache = {}; S.fsel = null; S.csel = null; S.zsel = null; S.lsub = "calque";
+  persist(p); p.modified = false; delFiche(p.key); renderFilm(); renderPanel(); draw();
+  undoToast("Tous les réglages de cette photo effacés", p, () => { applyCfg(p, JSON.parse(avant)); persist(p); if(selected() === p){ renderPanel(); draw(); } });
+}
+/* instantané de plusieurs photos avant une copie de réglages, et sa restauration d'un coup : une photo restée telle que
+   la copie l'a laissée reprend aussi son historique d'avant (comme si rien ne s'était passé) ; une photo modifiée depuis
+   garde son historique et la restauration y devient une étape de plus */
+function snapPhotos(list){ return list.map(x => ({x:x, cfg:JSON.stringify(x.cfg, noPriv), modified:x.modified, hist:x.hist ? {undo:x.hist.undo.slice(), redo:x.hist.redo.slice(), cur:x.hist.cur, t:0, tag:null} : null})); }
+function snapDone(snap){ snap.forEach(o => { o.apres = o.x.hist && o.x.hist.cur; }); }
+function restorePhotos(snap){
+  snap.forEach(o => {
+    const x = o.x; if(S.photos.indexOf(x) < 0) return;
+    const intact = x.hist && x.hist.cur === o.apres;
+    applyCfg(x, JSON.parse(o.cfg)); x.cache = {};
+    if(intact && o.hist){ x.hist = o.hist; persist(x, false); x.modified = o.modified; if(!o.modified) delFiche(x.key); }
+    else persist(x);
+  });
+  const p = selected(); if(p){ S.fsel = null; S.csel = null; S.zsel = null; S.lsub = "calque"; }
+  renderFilm(); updateHistUI(); renderPanel(); draw();
 }
 function applyAll(p){
-  const c = p.cfg;
-  S.photos.forEach(x => {
-    if(x === p) return;
+  const c = p.cfg, autres = S.photos.filter(x => x !== p), snap = snapPhotos(autres);
+  autres.forEach(x => {
     x.cfg.carrousel = readCarrousel(c.carrousel);
     setFormat(x, c.format);
     copyColor(x.cfg, c, true);
@@ -3186,7 +3339,15 @@ function applyAll(p){
     x.cfg.calques = x.cfg.calques.filter(l => l.type !== "logo" && l.type !== "legende").concat(c.calques.filter(l => l.type === "logo" || l.type === "legende").map(l => Object.assign({}, l, {id:uid()})));
     x.cache = {}; persist(x);
   });
-  toast(`Réglages copiés vers ${S.photos.length - 1} photo(s).`);
+  snapDone(snap);
+  toast(`Réglages copiés vers ${plur(autres.length, "photo")}`, "Annuler", () => { restorePhotos(snap); toast("Copie des réglages annulée."); });
+}
+/* onglet Couleur : les couleurs et le filtre de l'image réglée (colorTarget) appliqués à toutes les autres photos */
+function colAll(p){
+  const q = colorTarget(p), autres = S.photos.filter(x => x !== q), snap = snapPhotos(autres);
+  autres.forEach(x => { copyColor(x.cfg, q.cfg, true); x.cache = {}; persist(x); });
+  p.cache = {}; snapDone(snap); renderPanel(); draw();
+  toast(`Couleurs et filtre appliqués à ${plur(autres.length, "photo")} (sans les zones au lasso)`, "Annuler", () => { restorePhotos(snap); toast("Couleurs d'avant rétablies."); });
 }
 
 /* ---------- modèles de mise en page ----------
@@ -3224,7 +3385,7 @@ function modUser(){
 }
 function modStore(list){
   try { localStorage.setItem(MOD_KEY, JSON.stringify(list.slice(0, MOD_MAX))); return true; }
-  catch(e){ toast("Modèle non enregistré : plus de place dans le navigateur."); return false; }
+  catch(e){ toastErr("Modèle non enregistré : plus de place dans ce navigateur. Exportez puis supprimez les modèles inutiles.", e); return false; }
 }
 function modIntegres(){ return MOD_INTEGRES.map(m => Object.assign(readModele(m), {id:m.id, integre:true})); }
 function modDefId(){ return prefGet("modeleDefaut", "") || null; }
@@ -3243,12 +3404,15 @@ function fillLegende(p, l){ const i = legendeInfos(p); ["animal", "date", "secte
 /* calques d'un modèle pour la photo p : copie profonde, ids neufs ; les champs vides d'une légende sont remplis */
 function modCalques(m, p){ return readCalques(JSON.parse(JSON.stringify(m.calques))).map(l => { l.id = uid(); if(l.type === "legende") fillLegende(p, l); return l; }); }
 function modApply(p, m, add){
-  const ls = modCalques(m, p);
+  const ls = modCalques(m, p), avant = JSON.stringify({calques:p.cfg.calques, grille:p.cfg.grille}, noPriv);
   p.cfg.calques = add ? p.cfg.calques.concat(ls) : ls;
   if(!add && m.grille) p.cfg.grille = readGrille(m.grille);
   S.csel = null; S.lsub = "calque";
   persist(p); renderPanel(); draw();
-  toast(`Modèle « ${m.nom} » ${add ? "ajouté" : "appliqué"} (${ls.length} élément${ls.length > 1 ? "s" : ""}) ; Annuler le défait.`);
+  undoToast(`Modèle « ${m.nom} » ${add ? "ajouté" : "appliqué"} (${ls.length} élément${ls.length > 1 ? "s" : ""})`, p, () => {
+    const d = JSON.parse(avant); p.cfg.calques = readCalques(d.calques); if(d.grille) p.cfg.grille = readGrille(d.grille);
+    persist(p); if(selected() === p){ S.csel = null; renderPanel(); draw(); }
+  });
 }
 /* ajoute ou remplace (même nom) un modèle de l'utilisateur ; false si la liste est pleine */
 function modPut(m){
@@ -3258,34 +3422,57 @@ function modPut(m){
   else u.push(m);
   return modStore(u) ? (i >= 0 ? "remplacé" : "enregistré") : false;
 }
+/* saisie du nom (enregistrer, renommer) et confirmation de suppression dans le bloc Modèles, sans dialogue du navigateur :
+   S.modEdit = {act: save|rename|del, id, val, err} (transitoire) ; le champ ou le bouton de confirmation prend le focus,
+   Échap ou « Annuler » referment et rendent le focus au bouton d'origine */
+function modEdit(o){
+  const prev = S.modEdit; S.modEdit = o; renderPanel();
+  if(o){
+    const f = $("panel").querySelector(o.act === "del" ? '[data-modact="delok"]' : "#modNom");
+    if(f){ revealIn(f.closest(".mod") || f.closest("#modeles")); try { f.focus({preventScroll:true}); } catch(e){ f.focus(); } if(f.select) f.select(); }
+  } else if(prev){
+    const b = $("panel").querySelector(prev.act === "save" ? '[data-act="modSave"]' : `[data-modact="${prev.act}"][data-mid="${prev.id}"]`);
+    if(b) try { b.focus({preventScroll:true}); } catch(e){}
+  }
+}
 function modSaveFrom(p){
   if(!p.cfg.calques.length){ toast("Aucun élément à enregistrer : ajoutez d'abord le logo, un titre ou une légende."); return; }
-  const nom = window.prompt(`Nom du modèle (${MOD_NOM} caractères au plus) :`, `Modèle ${modUser().length + 1}`);
-  if(nom == null) return;
-  if(!clean(nom).trim()){ toast("Donnez un nom au modèle."); return; }
-  const m = readModele({nom:nom, calques:JSON.parse(JSON.stringify(p.cfg.calques, noPriv)), grille:p.cfg.grille, t:Date.now()});
-  const r = m && modPut(m);
-  if(r) toast(`Modèle « ${m.nom} » ${r} (${m.calques.length} élément${m.calques.length > 1 ? "s" : ""}).`);
-  renderPanel();
+  modEdit({act:"save", val:`Modèle ${modUser().length + 1}`});
+}
+/* validation du champ de nom (Entrée ou « Enregistrer ») ; une erreur reste affichée sous le champ */
+function modSubmit(p, val){
+  const e = S.modEdit; if(!e) return;
+  const n = clean(val).trim().slice(0, MOD_NOM), err = msg => modEdit(Object.assign({}, e, {val:val, err:msg}));
+  if(!n){ err("Donnez un nom au modèle."); return; }
+  if(e.act === "save"){
+    const u0 = modUser();
+    if(u0.length >= MOD_MAX && !u0.some(x => x.nom.toLowerCase() === n.toLowerCase())){ err(`${MOD_MAX} modèles au plus : supprimez-en un d'abord.`); return; }
+    const m = readModele({nom:n, calques:JSON.parse(JSON.stringify(p.cfg.calques, noPriv)), grille:p.cfg.grille, t:Date.now()});
+    const r = m && modPut(m);
+    if(!r) return;   // plus de place dans le navigateur : message d'erreur (modStore), le champ reste ouvert
+    S.modEdit = null; renderPanel();
+    toast(`Modèle « ${m.nom} » ${r} (${m.calques.length} élément${m.calques.length > 1 ? "s" : ""}).`);
+    return;
+  }
+  const u = modUser(), i = u.findIndex(x => x.id === e.id); if(i < 0){ modEdit(null); return; }
+  if(u.some((x, j) => j !== i && x.nom.toLowerCase() === n.toLowerCase())){ err("Un autre modèle porte déjà ce nom."); return; }
+  u[i].nom = n; modStore(u); modEdit(null);
 }
 function modJson(m){ return JSON.stringify({app:"esam-picture", type:"modele", version:1, nom:m.nom, calques:m.calques, grille:m.grille}, null, 1); }
 function modAction(p, act, id){
-  const m = modFind(id); if(!m){ toast("Modèle introuvable."); renderPanel(); return; }
-  if(act === "apply" || act === "add"){ modApply(p, m, act === "add"); return; }
+  const m = modFind(id); if(!m){ toast("Modèle introuvable."); S.modEdit = null; renderPanel(); return; }
+  if(act === "apply" || act === "add"){ S.modEdit = null; modApply(p, m, act === "add"); return; }
   if(act === "export"){ download(new Blob([modJson(m)], {type:"application/json"}), `${slug(m.nom) || "modele"}.esam-modele.json`); return; }
   if(m.integre) return;   // les modèles intégrés ne se renomment ni ne se suppriment
   const u = modUser(), i = u.findIndex(x => x.id === id); if(i < 0) return;
-  if(act === "rename"){
-    const nom = window.prompt("Nouveau nom du modèle :", m.nom); if(nom == null || !clean(nom).trim()) return;
-    const n = clean(nom).trim().slice(0, MOD_NOM);
-    if(u.some((x, j) => j !== i && x.nom.toLowerCase() === n.toLowerCase())){ toast("Un autre modèle porte déjà ce nom."); return; }
-    u[i].nom = n; modStore(u);
-  } else if(act === "del"){
-    if(!window.confirm(`Supprimer le modèle « ${m.nom} » ?`)) return;
+  if(act === "rename") modEdit({act:"rename", id:id, val:m.nom});
+  else if(act === "del") modEdit({act:"del", id:id});
+  else if(act === "delok"){
     u.splice(i, 1); modStore(u); if(modDefId() === id) modSetDef(null);
+    S.modEdit = null; renderPanel();
+    const b = $("panel").querySelector('[data-act="modSave"]'); if(b && !b.disabled) try { b.focus({preventScroll:true}); } catch(e){}
     toast(`Modèle « ${m.nom} » supprimé.`);
   }
-  renderPanel();
 }
 /* modèle par défaut posé sur une nouvelle photo (sans fiche reprise) ; la photo n'est pas marquée modifiée */
 function applyDefaultModel(p){
@@ -3293,14 +3480,23 @@ function applyDefaultModel(p){
   p.cfg.calques = modCalques(m, p); if(m.grille) p.cfg.grille = readGrille(m.grille);
   return true;
 }
+/* champ de nom en ligne (enregistrer, renommer) ; Entrée valide, Échap referme */
+function modForm(e){
+  return `<form class="modform" data-modform="${e.act}" novalidate><label class="lbl" for="modNom">${e.act === "save" ? "Nom du nouveau modèle" : "Nouveau nom du modèle"}</label>`
+    + `<input class="field" id="modNom" maxlength="${MOD_NOM}" value="${esc(e.val || "")}" autocomplete="off" enterkeyhint="done"${e.err ? ' aria-invalid="true" aria-describedby="modErr"' : ""}>`
+    + (e.err ? `<p class="ferr" id="modErr">${esc(e.err)}</p>` : `<p class="hint">${MOD_NOM} caractères au plus ; un modèle du même nom est remplacé.</p>`)
+    + `<div class="actions"><button type="submit" class="btn small primary">Enregistrer</button><button type="button" class="btn small ghost" data-modcancel="1">Annuler</button></div></form>`;
+}
 function modResume(m){ const n = m.calques.length, t = []; m.calques.forEach(l => { const x = TYPES[l.type].toLowerCase(); if(t.indexOf(x) < 0) t.push(x); }); return `${n} élément${n > 1 ? "s" : ""} : ${t.join(", ")}`; }
 function modelesPanel(p){
-  const list = modAll(), def = modDefId(), user = list.some(m => !m.integre);
+  const list = modAll(), def = modDefId(), user = list.some(m => !m.integre), ed = S.modEdit;
   let h = `<div class="sub" id="modeles"><div class="lbl">Modèles</div>`
     + `<p class="hint">Un modèle garde la mise en page de cette photo (éléments, textes, grille) pour la poser en un geste sur une autre photo. Il reste dans ce navigateur ; « Exporter » en fait un fichier à partager avec l'équipe.</p>`
-    + `<div class="actions"><button type="button" class="btn small" data-act="modSave"${p.cfg.calques.length ? "" : " disabled"}>Enregistrer comme modèle</button><label class="btn small ghost" tabindex="0" for="modeleIn">Importer un modèle</label></div>`;
-  h += `<ul class="mods">${list.map(m => { const id = esc(m.id); return `<li class="mod" data-mod="${id}"><div class="mhead"><b>${esc(m.nom)}</b><small>${esc(modResume(m))}${m.integre ? " · modèle intégré" : ""}</small></div>`
-    + `<div class="actions"><button type="button" class="btn small" data-modact="apply" data-mid="${id}" title="Remplace les éléments de la photo">Appliquer</button><button type="button" class="btn small ghost" data-modact="add" data-mid="${id}" title="Ajoute ses éléments à ceux de la photo">Ajouter</button>`
+    + `<div class="actions"><button type="button" class="btn small" data-act="modSave"${p.cfg.calques.length ? "" : " disabled"}${ed && ed.act === "save" ? ' aria-expanded="true"' : ""}>Enregistrer comme modèle</button><label class="btn small ghost" tabindex="0" for="modeleIn">Importer un modèle</label></div>`
+    + (ed && ed.act === "save" ? modForm(ed) : "");
+  h += `<ul class="mods">${list.map(m => { const id = esc(m.id), me = ed && ed.id === m.id ? ed : null; return `<li class="mod" data-mod="${id}"><div class="mhead"><b>${esc(m.nom)}</b><small>${esc(modResume(m))}${m.integre ? " · modèle intégré" : ""}</small></div>`
+    + (me && me.act === "rename" ? modForm(me) : me && me.act === "del" ? `<div class="modconf" role="group" aria-labelledby="modConfT"><p id="modConfT"><b>Supprimer ce modèle ?</b> Les photos où il est déjà posé ne changent pas.</p><div class="actions"><button type="button" class="btn small danger" data-modact="delok" data-mid="${id}">Supprimer</button><button type="button" class="btn small ghost" data-modcancel="1">Annuler</button></div></div>` : "")
+    + `<div class="actions"${me ? " hidden" : ""}><button type="button" class="btn small" data-modact="apply" data-mid="${id}" title="Remplace les éléments de la photo">Appliquer</button><button type="button" class="btn small ghost" data-modact="add" data-mid="${id}" title="Ajoute ses éléments à ceux de la photo">Ajouter</button>`
     + (m.integre ? "" : `<button type="button" class="btn small ghost" data-modact="rename" data-mid="${id}">Renommer</button><button type="button" class="btn small ghost danger" data-modact="del" data-mid="${id}">Supprimer</button>`)
     + `<button type="button" class="btn small ghost" data-modact="export" data-mid="${id}">Exporter</button></div>`
     + `<label class="ckl"><input type="checkbox" data-moddef="${id}"${m.id === def ? " checked" : ""}> Appliquer aux nouvelles photos</label></li>`; }).join("")}</ul>`;
@@ -3311,7 +3507,7 @@ $("modeleIn").addEventListener("change", async e => {
   const fl = Array.prototype.slice.call(e.target.files); e.target.value = "";
   let n = 0, bad = 0;
   for(const f of fl){
-    let d; try { d = JSON.parse(await f.text()); } catch(err){ toast(`${f.name} : JSON illisible`); continue; }
+    let d; try { d = JSON.parse(await f.text()); } catch(err){ toastErr(`${f.name} n'est pas un fichier JSON lisible : vérifiez qu'il s'agit bien du fichier exporté par l'appli.`, err); continue; }
     const stem = clean(f.name).replace(/\.esam-modele\.json$/i, "").replace(/\.json$/i, "");
     for(const x of Array.isArray(d) ? d : [d]){
       const m = readModele(Object.assign({}, x, {nom:x && typeof x.nom === "string" && x.nom.trim() ? x.nom : stem, id:null, t:Date.now()}));
@@ -3497,6 +3693,15 @@ async function zipBlob(files){
   return new Blob(parts.concat(central, [e]), {type:"application/zip"});
 }
 
+/* message d'un export qui a échoué (le détail technique suit, plus petit) */
+const XMSG = "Export impossible : l'image n'a pas pu être calculée, souvent faute de mémoire sur un téléphone. Réessayez ; si cela se répète, choisissez la qualité Réseaux (bloc Qualité) ou fermez d'autres applis.";
+const DIR_KO = "Le dossier de travail a refusé l'écriture : fichier mis dans les téléchargements de l'appareil à la place.";
+/* contenu d'un lot de fichiers, pour la confirmation : « 3 photos, 3 textes (.txt) et la fiche » */
+function contenu(entries){
+  const n = re => entries.filter(x => re.test(x.name)).length, j = n(/\.jpg$/i), t = n(/\.txt$/i), f = n(/\.json$/i), out = [];
+  if(j) out.push(plur(j, "photo")); if(t) out.push(`${plur(t, "texte")} (.txt)`); if(f) out.push(f > 1 ? `${f} fiches` : "la fiche");
+  return out.length > 1 ? `${out.slice(0, -1).join(", ")} et ${out[out.length - 1]}` : out.join("");
+}
 /* une photo rendue puis enregistrée : dans publication/ avec son texte (.txt) si un dossier de travail est ouvert en
    écriture, sinon téléchargée seule (le texte reste à copier) ; renvoie le titre et le lieu pour la confirmation */
 async function savePhoto(p){
@@ -3504,7 +3709,7 @@ async function savePhoto(p){
   let r = {titre:"Photo téléchargée", fichier:name, ou:"Dans les téléchargements de l'appareil."};
   if(S.dirWritable){
     try { await writeEntries(photoEntries(p, blob, name, false)); r = {titre:"Photo enregistrée", fichier:name, ou:"Dans publication/ du dossier de travail, avec son texte (.txt)."}; }
-    catch(e){ download(blob, name); r.ou = `Écriture dans le dossier impossible (${e.message}) : photo mise dans les téléchargements.`; }
+    catch(e){ download(blob, name); r.ou = DIR_KO; r.dirErr = e; }
   } else download(blob, name);
   p.exported = true;
   return r;
@@ -3513,7 +3718,7 @@ async function exportPhoto(p){
   if(S.busy) return;
   busyOn();
   try { const r = await savePhoto(p); exportDone(p, r.titre, r.fichier, r.ou); }
-  catch(e){ toast(`Export impossible : ${e.message}`); }
+  catch(e){ toastErr(XMSG, e); }
   finally { busyOff(); }
 }
 async function sharePhoto(p){
@@ -3524,22 +3729,25 @@ async function sharePhoto(p){
     if(!navigator.canShare || !navigator.canShare({files:[file]})) throw new Error("ce navigateur ne sait pas partager une image");
     await navigator.share(Object.assign({files:[file], title:"Photo ESAM"}, txt ? {text:txt} : {})); p.exported = true;
     exportDone(p, "Photo partagée", name, "Terminez la publication dans l'appli choisie.");
-  } catch(e){ if(e.name !== "AbortError") toast(`Partage impossible : ${e.message}. Utilisez « Exporter la photo ».`); }
+  } catch(e){ if(e.name !== "AbortError") toastErr("Partage impossible depuis ce navigateur : utilisez « Exporter la photo », puis publiez le fichier depuis la galerie.", e); }
   finally { busyOff(); }
 }
 /* toutes les photos modifiées : un ZIP téléchargé (JPEG, texte et fiche de chaque photo) ; avec un dossier de travail
-   ouvert en écriture, chaque photo va dans publication/ (zip vrai : le ZIP est téléchargé quand même) */
+   ouvert en écriture, chaque photo va dans publication/ (zip vrai : le ZIP est téléchargé quand même) ; confirmation
+   durable dans l'onglet Export de la photo choisie */
 async function exportAll(zip){
-  const list = S.photos.filter(p => p.modified);
+  const list = S.photos.filter(p => p.modified), cur = selected();
   if(!list.length){ toast("Aucune photo modifiée : réglez au moins une photo, ou exportez-la depuis son onglet Export."); return; }
   if(S.busy) return;
   const nw = list.filter(p => alertes(p).length).length, aw = nw ? `, dont ${nw} avec avertissement (voir Toutes les photos)` : "";
+  const titre = `${plur(list.length, "photo")} exportée${list.length > 1 ? "s" : ""}${aw}`;
   busyOn();
   if(S.dirWritable && !zip){
     try {
-      for(let i = 0; i < list.length; i++){ $("busy").textContent = `Export ${i + 1}/${list.length}...`; await savePhoto(list[i]); }
-      toast(`${list.length} photo(s) exportée(s) dans publication/${aw}.`);
-    } catch(e){ toast(`Export impossible : ${e.message}`); }
+      let ko = 0;
+      for(let i = 0; i < list.length; i++){ $("busy").textContent = `Export ${i + 1}/${list.length}...`; if((await savePhoto(list[i])).dirErr) ko++; }
+      if(cur) exportDone(cur, titre, "publication/", ko ? `${DIR_KO} (${plur(ko, "photo")})` : "Dans publication/ du dossier de travail.", {contenu:`${plur(list.length, "photo")} et leurs textes (.txt)`, groupe:true});
+    } catch(e){ toastErr(XMSG, e); }
     finally { renderFilm(); busyOff(); }
     return;
   }
@@ -3554,8 +3762,8 @@ async function exportAll(zip){
     const name = `${today().replace(/-/g, "")}_photos-Com-ESAM.zip`;
     download(await zipBlob(entries), name);
     list.forEach(p => { p.exported = true; }); renderFilm();
-    toast(`${list.length} photo(s) dans ${name}${aw}.`);
-  } catch(e){ toast(`Export impossible : ${e.message}`); }
+    if(cur) exportDone(cur, titre, name, "Un seul fichier ZIP, dans les téléchargements de l'appareil.", {contenu:contenu(entries), groupe:true});
+  } catch(e){ toastErr(XMSG, e); }
   finally { busyOff(); }
 }
 /* déclinaisons : la photo rendue dans chaque format coché (le format courant toujours), nom suffixé du format ;
@@ -3568,22 +3776,23 @@ async function exportDecl(p){
   if(S.busy) return;
   busyOn();
   try {
-    let entries = [];
+    let entries = [], dirErr = null;
     for(let i = 0; i < fmts.length; i++){
       $("busy").textContent = `Format ${i + 1}/${fmts.length}...`;
       entries = entries.concat(photoEntries(p, await renderExport(p, fmts[i]), exportName(p, fmts[i]), false));
     }
+    const titre = `${fmts.length} formats exportés`, noms = fmts.map(id => fmtById(id, p.cfg).nom).join(", ");
     if(S.dirWritable){
-      try { await writeEntries(entries); p.exported = true; toast(`${fmts.length} formats enregistrés dans publication/.`); renderFilm(); return; }
-      catch(e){ toast(`Écriture dans le dossier impossible (${e.message}) : ZIP téléchargé.`); }
+      try { await writeEntries(entries); p.exported = true; exportDone(p, titre, "publication/", "Dans publication/ du dossier de travail.", {contenu:`${contenu(entries)} : ${noms}`}); return; }
+      catch(e){ dirErr = e; }
     }
     const stem = stemOfJpg(exportName(p));
     if(S.zipFiches) entries.push({name:`${stem}.esam.json`, blob:new Blob([ficheJson(p)], {type:"application/json"})});
     $("busy").textContent = "ZIP...";
     download(await zipBlob(entries), `${stem}_declinaisons.zip`);
-    p.exported = true; renderFilm();
-    toast(`${fmts.length} formats dans ${stem}_declinaisons.zip.`);
-  } catch(e){ toast(`Export impossible : ${e.message}`); }
+    p.exported = true;
+    exportDone(p, titre, `${stem}_declinaisons.zip`, dirErr ? DIR_KO : "Un fichier ZIP, dans les téléchargements de l'appareil.", {contenu:`${contenu(entries)} : ${noms}`});
+  } catch(e){ toastErr(XMSG, e); }
   finally { busyOff(); }
 }
 /* carrousel : la bande entière rendue une seule fois (renderExport sur une copie au format Carrousel, cadre de
@@ -3595,22 +3804,23 @@ async function exportCarrousel(p){
   busyOn("Carrousel...");
   try {
     const r = await renderExport(p, "carrousel", {canvas:true}), f = fmtOf(r.copy.cfg), band = r.canvas, h = band.height, entries = [];
+    let dirErr = null;
     for(let i = 0; i < f.n; i++){
       const c = mkCanvas(SLIDE_W, h); c.getContext("2d").drawImage(band, i*SLIDE_W, 0, SLIDE_W, h, 0, 0, SLIDE_W, h);
       entries.push({name:carrouselName(p, i + 1), blob:await withMeta(await toBlob(c, "image/jpeg", 0.92), r.copy.cfg.meta)});
     }
-    const stem = `${stemOfJpg(outName(p))}_carrousel`, txt = pubTxt(p);
+    const stem = `${stemOfJpg(outName(p))}_carrousel`, txt = pubTxt(p), titre = `Carrousel de ${f.n} diapositives`, ordre = `Publiez-les dans l'ordre, de 1 à ${f.n}.`;
     if(txt) entries.push({name:`${stem}.txt`, blob:txt});
     if(S.dirWritable){
-      try { await writeEntries(entries); p.exported = true; renderFilm(); toast(`${f.n} diapositives enregistrées dans publication/ : publiez-les dans l'ordre.`); return; }
-      catch(e){ toast(`Écriture dans le dossier impossible (${e.message}) : ZIP téléchargé.`); }
+      try { await writeEntries(entries); p.exported = true; exportDone(p, titre, `${stem}-1.jpg à ${stem}-${f.n}.jpg`, `Dans publication/ du dossier de travail. ${ordre}`, {contenu:`${contenu(entries)}, ${SLIDE_W} x ${h} px`}); return; }
+      catch(e){ dirErr = e; }
     }
     if(S.zipFiches) entries.push({name:`${stemOfJpg(outName(p))}.esam.json`, blob:new Blob([ficheJson(p)], {type:"application/json"})});
     $("busy").textContent = "ZIP...";
     download(await zipBlob(entries), `${stem}.zip`);
-    p.exported = true; renderFilm();
-    toast(`${f.n} diapositives dans ${stem}.zip : publiez-les dans l'ordre.`);
-  } catch(e){ toast(`Export impossible : ${e.message}`); }
+    p.exported = true;
+    exportDone(p, titre, `${stem}.zip`, `${dirErr ? DIR_KO : "Un fichier ZIP, dans les téléchargements de l'appareil."} ${ordre}`, {contenu:`${contenu(entries)}, ${SLIDE_W} x ${h} px`});
+  } catch(e){ toastErr(XMSG, e); }
   finally { busyOff(); }
 }
 /* texte de publication et texte alternatif proposés d'après la légende (animal, date en toutes lettres, secteur), le titre
@@ -3760,7 +3970,7 @@ async function runBurst(){
   try { if(fr.length) await keepFrames(v, fr); } catch(e){ err = err || e; }
   VB.run = false; VB.plan = null; burstUI();
   prog.textContent = `${stopped ? "Rafale arrêtée" : err ? "Rafale interrompue" : "Rafale terminée"} : ${fr.length}/${r.n} image(s) capturée(s)`;
-  toast(err ? `Rafale interrompue : ${err.message}` : `${fr.length} image(s) de la rafale ajoutée(s) à la pellicule.`);
+  if(err) toastErr(`Rafale interrompue${fr.length ? ` après ${plur(fr.length, "image")} (ajoutées à la pellicule)` : ""} : la vidéo ne s'est pas laissé lire jusqu'au bout. Réessayez avec un pas plus grand ou une plage plus courte.`, err); else toast(`${plur(fr.length, "image")} de la rafale ajoutée${fr.length > 1 ? "s" : ""} à la pellicule.`);
 }
 vd.addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
@@ -3777,7 +3987,7 @@ vd.addEventListener("click", async e => {
     vel.pause();
     b.disabled = true;
     try { const f = await grabFrame(VCUR); await keepFrames(VCUR, [f]); toast(`Image capturée à ${tshow(f.t)} : ${f.name}`); }
-    catch(err){ toast(`Capture impossible : ${err.message}`); }
+    catch(err){ toastErr("Capture impossible : laissez la vidéo se charger (ou lisez-la un instant), puis réessayez.", err); }
     b.disabled = false;
   }
 });
@@ -3786,14 +3996,39 @@ vd.addEventListener("cancel", e => { e.preventDefault(); vd.querySelector('[data
 /* ---------- hors ligne et installation (PWA) ----------
    sw.js (cache « esam-picture-v<version> », même version que APP_VERSION) garde l'appli pour l'ouvrir sans réseau.
    Enregistrement silencieux : refusé en file:// ou sur un serveur http non sécurisé, l'appli marche comme avant.
-   Mise à jour : un nouveau sw installé attend ; le bouton « Nouvelle version disponible : recharger » lui demande de
-   prendre la main (skipWaiting), puis la page se recharge au changement de contrôleur, jamais sans action. */
+   Mise à jour : un nouveau sw installé attend ; le bouton « Mise à jour » de l'en-tête (à la place du numéro de version)
+   ouvre une note (#majPop) qui dit ce que le rechargement garde ; « Recharger maintenant » enregistre un réglage en
+   attente, demande au sw de prendre la main (skipWaiting), puis la page se recharge au changement de contrôleur,
+   jamais sans action. Gardé : les fiches (dans le navigateur), les modèles, les préférences, le dossier de travail
+   (« Reprendre ») ; perdu : la pellicule (photos et vidéos à rechoisir, images extraites d'une vidéo à refaire). */
+function majTexte(){
+  const n = S.photos.length + (S.videos || []).length;
+  if(!n) return "La page va se recharger sur la nouvelle version. Aucune photo n'est ouverte : rien à rechoisir.";
+  return `La page va se recharger : ${n > 1 ? `les ${n} photos et vidéos ouvertes seront à rechoisir` : "la photo ouverte sera à rechoisir"}. ${n > 1 ? "Leurs réglages sont gardés dans ce navigateur et reviennent avec elles" : "Ses réglages sont gardés dans ce navigateur et reviennent avec elle"}.${(S.videos || []).length ? " Les images extraites d'une vidéo sont à extraire de nouveau, sauf avec un dossier de travail." : ""}`;
+}
+function showMaj(on){
+  const pop = $("majPop"), b = $("majBtn");
+  if(on) $("majTxt").textContent = majTexte();
+  pop.hidden = !on; b.setAttribute("aria-expanded", String(on));
+  if(on){ showKeys(false); try { $("majGo").focus(); } catch(e){} } else try { b.focus(); } catch(e){}
+}
 function swInit(){
   let sw = null, reload = false;
   try { sw = "serviceWorker" in navigator ? navigator.serviceWorker : null; } catch(e){ return; }
   if(!sw || !window.isSecureContext) return;
   const maj = $("majBtn");
-  const offer = w => { maj.hidden = false; maj.onclick = () => { reload = true; maj.disabled = true; w.postMessage({type:"skipWaiting"}); }; };
+  const offer = w => {
+    maj.hidden = false; $("verBadge").hidden = true;
+    maj.onclick = e => { e.stopPropagation(); showMaj($("majPop").hidden); };
+    $("majLater").onclick = () => { showMaj(false); };
+    $("majGo").onclick = () => {
+      // un réglage encore en attente (curseur, champ, molette) est enregistré avant de quitter la page
+      if(S.inputT || S.inputT2 || G.wheelT){ clearTimeout(S.inputT); clearTimeout(S.inputT2); clearTimeout(G.wheelT); S.inputT = S.inputT2 = G.wheelT = 0; const p = selected(); if(p){ persist(p); const q = colorTarget(p); if(q !== p) persist(q); } }
+      reload = true; $("majGo").disabled = true; $("majGo").textContent = "Rechargement..."; w.postMessage({type:"skipWaiting"});
+    };
+  };
+  document.addEventListener("click", e => { if(!$("majPop").hidden && !e.target.closest("#majPop,#majBtn")) showMaj(false); });
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("majPop").hidden){ e.preventDefault(); showMaj(false); } });
   sw.addEventListener("controllerchange", () => { if(reload){ reload = false; location.reload(); } });
   sw.register("./sw.js").then(reg => {
     if(reg.waiting && sw.controller) offer(reg.waiting);

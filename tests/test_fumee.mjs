@@ -769,8 +769,8 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   const npage = await ctxB.newPage();
   npage.on("pageerror", e => errors.push(String(e)));
   npage.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
-  let answer = null;   // réponse aux boîtes de dialogue (nom d'un modèle, confirmation)
-  npage.on("dialog", d => { d.accept(answer == null ? undefined : answer).catch(() => {}); });
+  let natifs = 0;   // 0.20 : plus aucune boîte de dialogue du navigateur (nom d'un modèle, confirmation)
+  npage.on("dialog", d => { natifs++; d.dismiss().catch(() => {}); });
   await npage.goto(base);
   const nCfg = n => npage.evaluate(n => { const k = Object.keys(localStorage).find(k => k.startsWith(`esam-picture:${n}|`)); return k ? JSON.parse(localStorage.getItem(k)) : null; }, n);
   const mods = () => npage.evaluate(() => JSON.parse(localStorage.getItem("esam-picture:modeles") || "[]"));
@@ -793,7 +793,14 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   await npage.click('[data-addl="logo"]'); await npage.click('[data-addl="titre"]');
   await npage.fill("textarea[data-ltext]", "Modèle test"); await npage.waitForTimeout(500);
   await npage.click('[data-act="ldone"]');
-  answer = "Mon modèle"; await npage.click('[data-act="modSave"]'); await npage.waitForTimeout(200);
+  await npage.click('[data-act="modSave"]'); await npage.waitForTimeout(200);
+  check(await npage.isVisible("#modeles form.modform #modNom") && (await npage.evaluate(() => document.activeElement.id)) === "modNom" && (await npage.inputValue("#modNom")) === "Modèle 1", "« Enregistrer comme modèle » : champ du nom dans le bloc Modèles, prêt à la saisie, nom proposé");
+  await npage.fill("#modNom", "  "); await npage.click('#modeles form.modform [type="submit"]'); await npage.waitForTimeout(150);
+  check((await npage.textContent("#modErr")) === "Donnez un nom au modèle." && (await npage.getAttribute("#modNom", "aria-invalid")) === "true" && (await mods()).length === 0, "nom vide : erreur sous le champ, rien d'enregistré");
+  await npage.keyboard.press("Escape"); await npage.waitForTimeout(150);
+  check(!(await npage.$("#modeles form.modform")) && (await npage.evaluate(() => document.activeElement.dataset.act)) === "modSave", "Échap : saisie refermée, focus rendu au bouton");
+  await npage.click('[data-act="modSave"]'); await npage.waitForTimeout(150);
+  await npage.fill("#modNom", "Mon modèle"); await npage.click('#modeles form.modform [type="submit"]'); await npage.waitForTimeout(200);
   let ml = await mods();
   check(ml.length === 1 && ml[0].nom === "Mon modèle" && ml[0].calques.length === 2 && ml[0].calques[1].texte === "Modèle test" && !ml[0].calques.some(l => l.id) && ml[0].grille && typeof ml[0].grille.n === "number", "modèle enregistré dans localStorage (calques et texte, grille, sans ids)");
   mt = await npage.textContent("#modeles");
@@ -822,10 +829,20 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   const [dlmo] = await Promise.all([npage.waitForEvent("download"), npage.click(`[data-modact="export"][data-mid="${mid}"]`)]);
   const mj = JSON.parse(fs.readFileSync(await dlmo.path(), "utf8"));
   check(dlmo.suggestedFilename() === "Mon_modele.esam-modele.json" && mj.type === "modele" && mj.nom === "Mon modèle" && mj.calques.length === 2, `modèle exporté : ${dlmo.suggestedFilename()}`);
-  answer = "Mon modèle 2"; await npage.click(`[data-modact="rename"][data-mid="${mid}"]`); await npage.waitForTimeout(200);
-  check((await mods()).find(m => m.id === mid).nom === "Mon modèle 2", "modèle renommé");
-  answer = null; await npage.click(`[data-modact="del"][data-mid="${mi.id}"]`); await npage.waitForTimeout(200);
-  check((await mods()).length === 1, "modèle supprimé (après confirmation)");
+  await npage.click(`[data-modact="rename"][data-mid="${mid}"]`); await npage.waitForTimeout(200);
+  check((await npage.inputValue(`[data-mod="${mid}"] #modNom`)) === "Mon modèle", "Renommer : champ en ligne avec le nom actuel");
+  await npage.fill("#modNom", "Importé"); await npage.press("#modNom", "Enter"); await npage.waitForTimeout(150);
+  check((await npage.textContent("#modErr")) === "Un autre modèle porte déjà ce nom." && (await mods()).find(m => m.id === mid).nom === "Mon modèle", "Renommer : nom déjà pris signalé sous le champ");
+  await npage.fill("#modNom", "Mon modèle 2"); await npage.press("#modNom", "Enter"); await npage.waitForTimeout(200);
+  check((await mods()).find(m => m.id === mid).nom === "Mon modèle 2" && !(await npage.$("#modeles form.modform")), "modèle renommé (Entrée)");
+  await npage.click(`[data-modact="del"][data-mid="${mi.id}"]`); await npage.waitForTimeout(200);
+  check((await npage.textContent(`[data-mod="${mi.id}"] .modconf`)).includes("Supprimer ce modèle ?") && (await mods()).length === 2 && (await npage.evaluate(() => document.activeElement.dataset.modact)) === "delok", "Supprimer : « Supprimer ce modèle ? » dans le bloc, rien de supprimé avant la confirmation");
+  await npage.screenshot({ path: path.join(caps, `${label}_modeles_supprimer.png`) });
+  await npage.click(`[data-mod="${mi.id}"] [data-modcancel]`); await npage.waitForTimeout(150);
+  check((await mods()).length === 2 && !(await npage.$(".modconf")), "Supprimer puis Annuler : modèle gardé");
+  await npage.click(`[data-modact="del"][data-mid="${mi.id}"]`); await npage.click(`[data-modact="delok"][data-mid="${mi.id}"]`); await npage.waitForTimeout(200);
+  check((await mods()).length === 1, "modèle supprimé (après confirmation dans le bloc)");
+  check(natifs === 0, `aucune boîte de dialogue du navigateur (${natifs})`);
   // modèle par défaut : posé sur une photo ajoutée, pas sur une photo dont la fiche est reprise
   const dJpg = path.join(caps, `${label}_SEC_D.jpg`);
   fs.writeFileSync(dJpg, (await fakePhoto(ctxB, 1000, 800, "SEC_D.jpg")).buffer);   // fichier sur disque : même clé de fiche au retour
@@ -1168,10 +1185,17 @@ await section("pwa hors ligne", async () => {
   await pg.evaluate(() => { window.__marque = 1; return navigator.serviceWorker.getRegistration().then(r => r.update()); });
   const vu = await pg.waitForSelector("#majBtn:not([hidden])", { timeout: 15000 }).then(() => true, () => false);
   await pg.waitForTimeout(500);
-  check(vu && (await pg.textContent("#majBtn")) === "Nouvelle version disponible : recharger" && (await pg.evaluate(() => window.__marque)) === 1, "nouvelle version installée : « Nouvelle version disponible : recharger » proposé, page non rechargée");
-  await pg.screenshot({ path: path.join(caps, "telephone_mise_a_jour.png") });
+  const hdr = await pg.locator("header.top").boundingBox(), mb = vu ? await pg.locator("#majBtn").boundingBox() : null;
+  check(vu && (await pg.textContent("#majBtn")) === "Mise à jour" && !(await pg.isVisible("#verBadge")) && mb && mb.y >= hdr.y && mb.y + mb.height <= hdr.y + hdr.height && mb.x + mb.width <= 390 && (await pg.evaluate(() => window.__marque)) === 1, "nouvelle version installée : « Mise à jour » dans l'en-tête à la place du numéro de version, page non rechargée");
   if (vu) {
-    await Promise.all([pg.waitForEvent("load", { timeout: 15000 }), pg.click("#majBtn")]);
+    await pg.click("#majBtn"); await pg.waitForTimeout(200);
+    const note = await pg.textContent("#majPop");
+    check(await pg.isVisible("#majPop") && note.includes("la photo ouverte sera à rechoisir") && note.includes("réglages sont gardés") && (await pg.evaluate(() => window.__marque)) === 1 && (await pg.evaluate(() => document.activeElement.id)) === "majGo", "« Mise à jour » : note sur ce que le rechargement garde, rien de rechargé avant « Recharger maintenant »");
+    await pg.screenshot({ path: path.join(caps, "telephone_mise_a_jour.png") });
+    await pg.click("#majLater"); await pg.waitForTimeout(150);
+    check(!(await pg.isVisible("#majPop")) && (await pg.evaluate(() => window.__marque)) === 1, "« Plus tard » : note refermée, page gardée");
+    await pg.click("#majBtn"); await pg.waitForTimeout(150);
+    await Promise.all([pg.waitForEvent("load", { timeout: 15000 }), pg.click("#majGo")]);
     await pg.waitForFunction(() => !!navigator.serviceWorker.controller).catch(() => {});
     const apres = await pg.evaluate(() => caches.keys().then(k => ({ k, marque: window.__marque || 0 })));
     check(apres.marque === 0 && apres.k.join() === `esam-picture-v${APP_VER}-maj` && !(await pg.isVisible("#majBtn")), `au clic : page rechargée avec la nouvelle version, ancien cache supprimé (${apres.k.join(", ")})`);
@@ -1283,12 +1307,116 @@ await section("export 390x844", async () => {
   check(tt.includes("1 modifiée, 1 avec avertissement") && tt.includes("EXP_A.jpg : aucune zone floutée"), "Toutes les photos : photos à vérifier nommées avant l'export");
   const [dlZ] = await Promise.all([pg.waitForEvent("download"), pg.click('[data-act="exportAll"]')]);
   await pg.waitForTimeout(300);
-  check(/photos-Com-ESAM\.zip$/.test(dlZ.suggestedFilename()) && (await pg.textContent("#toast")).includes("dont 1 avec avertissement"), `export groupé : ${await pg.textContent("#toast")}`);
+  await pg.waitForSelector("#exportDone");
+  const dz = await pg.textContent("#exportDone");
+  check(/photos-Com-ESAM\.zip$/.test(dlZ.suggestedFilename()) && dz.includes("1 photo exportée, dont 1 avec avertissement") && dz.includes(dlZ.suggestedFilename()) && dz.includes("1 photo, 1 texte (.txt) et la fiche") && !(await pg.$('#exportDone [data-act="doneNext"]')), `export groupé : confirmation durable (${dz.trim().slice(0, 160)})`);
   // photo suivante : la confirmation disparaît au changement de photo, l'onglet Export reste
+  await Promise.all([pg.waitForEvent("download"), pg.click('[data-act="export"]')]); await pg.waitForSelector('[data-act="doneNext"]');
   await pg.click('[data-act="doneNext"]'); await pg.waitForTimeout(300);
   check((await pg.textContent("#pname")).includes("EXP_B.jpg") && (await pg.getAttribute('[data-tab="export"]', "aria-selected")) === "true" && !(await pg.$("#exportDone")), "« Photo suivante » : EXP_B.jpg dans l'onglet Export, sans la confirmation de la précédente");
   check(errs.length === 0, `aucune erreur de page (${errs.join(" | ").slice(0, 300)})`);
   await ctxX.close();
+});
+
+/* retours (0.20) : toast posé en haut de l'aperçu (ni panneau, ni « Original », ni boutons d'export recouverts), large,
+   durée selon le texte ; erreur persistante avec « Fermer », annoncée en role="alert" ; « Annuler » réel après chaque action
+   destructive ou à large portée ; consigne de geste sur la scène ; téléphone 390x844 puis PC 1400x900 */
+await section("retours 390x844 et 1400x900", async () => {
+  for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { width: 1400, height: 900 }]]) {
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: label === "telephone", acceptDownloads: true });
+    const pg = await ctx.newPage();
+    const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+    let natifs = 0; pg.on("dialog", d => { natifs++; d.dismiss().catch(() => {}); });
+    await pg.goto(base);
+    await pg.setInputFiles("#fileIn", [await fakePhoto(ctx, 1600, 1200, "RET_A.jpg"), await fakePhoto(ctx, 1600, 1200, "RET_B.jpg"), await fakePhoto(ctx, 1200, 1600, "RET_C.jpg")]);
+    const nFilm = n => pg.waitForFunction(n => document.querySelectorAll("#film .th:not(.add)").length === n, n);
+    await nFilm(3);
+    const fiche = n => pg.evaluate(n => { const k = Object.keys(localStorage).find(k => k.startsWith(`esam-picture:${n}|`)); return k ? JSON.parse(localStorage.getItem(k)) : null; }, n);
+    const choisir = async n => { await pg.click(`#film .th[title^="${n}"]`); await pg.waitForTimeout(150); };
+    const toastTxt = () => pg.evaluate(() => { const t = document.getElementById("toast"); return t.hidden ? "" : t.querySelector(".tm").textContent; });
+    const annuler = async () => { await pg.click("#toast button.tact"); await pg.waitForTimeout(250); };
+    const boite = sel => pg.evaluate(sel => { const el = document.querySelector(sel); if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width }; }, sel);
+    const disjoint = (a, b) => !a || !b || a.r <= b.x || b.r <= a.x || a.b <= b.y || b.b <= a.y;
+    await choisir("RET_A.jpg");
+
+    // couleurs appliquées à toutes les photos : toast large en haut de l'aperçu, « Annuler » restaure les autres photos
+    await pg.click('[data-tab="couleur"]'); await pg.click('[data-filtre="nb"]'); await pg.waitForTimeout(200);
+    await pg.click('[data-act="colAll"]'); await pg.waitForTimeout(250);
+    check((await fiche("RET_B.jpg")).filtre === "nb" && (await fiche("RET_C.jpg")).filtre === "nb" && (await toastTxt()).startsWith("Couleurs et filtre appliqués à 2 photos"), `${label} : « Appliquer à toutes les photos » : ${await toastTxt()}`);
+    const tb = await boite("#toast"), sb = await boite("#stage"), ob = await boite("#origBtn"), pb = await boite("#panel"), tabs = await boite("#tabs");   // sur téléphone, le panneau défile sous l'aperçu collant : il suffit que le toast reste au-dessus des onglets
+    check(await pg.$eval("#toast", t => t.parentElement.id) === "stage" && tb.y >= sb.y && tb.b <= sb.b && tb.x >= sb.x && tb.r <= sb.r && disjoint(tb, ob) && disjoint(tb, await boite("#tagFmt")) && disjoint(tb, await boite("#tagMode")) && (disjoint(tb, pb) || tb.b <= tabs.y) && disjoint(tb, tabs), `${label} : toast en haut de l'aperçu, sans recouvrir les étiquettes de la scène, « Original », les onglets ni le panneau`);
+    check(label === "pc" || tb.w >= 0.85 * vp.width, `${label} : toast de ${Math.round(tb.w)} px de large (${Math.round(100 * tb.w / vp.width)} % de l'écran)`);
+    await pg.screenshot({ path: path.join(caps, `${label}_toast.png`) });
+    await pg.waitForTimeout(3200);
+    check((await toastTxt()) !== "", `${label} : toast avec « Annuler » encore affiché après 3,2 s`);
+    await annuler();
+    const fb = await fiche("RET_B.jpg");
+    check((!fb || fb.filtre === "aucun") && !(await pg.$('#film .th[title^="RET_B.jpg"] .dot')) && (await toastTxt()) === "Couleurs d'avant rétablies.", `${label} : « Annuler » : RET_B.jpg revient à son état d'avant (fiche ${fb ? fb.filtre : "absente"}, non modifiée)`);
+
+    // erreur : fiche illisible ; persistante, distincte, « Fermer », role="alert"
+    await pg.setInputFiles("#ficheIn", [{ name: "abime.json", mimeType: "application/json", buffer: Buffer.from("{pas du json") }]);
+    await pg.waitForTimeout(300);
+    const et = await pg.textContent("#toast");
+    check(await pg.$eval("#toast", t => t.classList.contains("err")) && et.includes("abime.json n'est pas un fichier JSON lisible") && et.includes("Détail :") && (await pg.getAttribute("#toast .tclose", "aria-label")) === "Fermer le message" && (await pg.textContent("#srAlert")).includes("abime.json"), `${label} : erreur en clair, détail technique en second, bouton « Fermer », annoncée (role="alert")`);
+    await pg.screenshot({ path: path.join(caps, `${label}_toast_erreur.png`) });
+    await pg.waitForTimeout(label === "pc" ? 300 : 4500);
+    check(await pg.isVisible("#toast.err"), `${label} : erreur toujours affichée${label === "pc" ? "" : " après 4,5 s"}`);
+    await pg.click("#toast .tclose"); await pg.waitForTimeout(100);
+    check(!(await pg.isVisible("#toast")), `${label} : « Fermer » referme l'erreur`);
+    if (label === "pc") { check(errs.length === 0 && natifs === 0, `${label} : aucune erreur de page (${errs.join(" | ").slice(0, 300)})`); await ctx.close(); continue; }
+
+    // réglages copiés vers les autres photos, puis annulés d'un coup ; l'historique de chaque photo reste celui d'avant
+    await pg.click('[data-tab="cadre"]'); await pg.click('[data-fmt="portrait"]'); await pg.waitForTimeout(200);
+    await pg.click('[data-tab="export"]'); await deplier(pg, "toutes");
+    await pg.click('[data-act="applyAll"]'); await pg.waitForTimeout(300);
+    check((await fiche("RET_B.jpg")).format === "portrait" && (await fiche("RET_C.jpg")).format === "portrait" && (await toastTxt()) === "Réglages copiés vers 2 photos", `copie des réglages : ${await toastTxt()}`);
+    await annuler();
+    const fb2 = await fiche("RET_B.jpg"), fc2 = await fiche("RET_C.jpg");
+    await choisir("RET_B.jpg");
+    check((!fb2 || fb2.format === "carre") && (!fc2 || fc2.format !== "portrait" || fc2.cadre) && (await pg.isDisabled("#undoBtn")), `« Annuler » : formats d'avant rétablis (RET_B ${fb2 ? fb2.format : "sans fiche"}), historique de RET_B.jpg vide comme avant`);
+
+    // calque supprimé depuis la liste, puis rétabli et choisi
+    await choisir("RET_A.jpg");
+    await pg.click('[data-tab="calques"]'); await pg.click('[data-addl="titre"]'); await pg.fill("textarea[data-ltext]", "Retour"); await pg.waitForTimeout(500); await pg.click('[data-act="ldone"]');
+    await pg.click("[data-ldel]"); await pg.waitForTimeout(200);
+    check(!(await fiche("RET_A.jpg")).calques.some(l => l.type === "titre") && (await toastTxt()) === "Titre supprimé", "croix de la liste : « Titre supprimé · Annuler »");
+    await annuler();
+    check((await fiche("RET_A.jpg")).calques.some(l => l.type === "titre" && l.texte === "Retour") && await pg.isVisible("#leditor"), "« Annuler » : titre rétabli et choisi");
+    await pg.click('[data-act="ldone"]');
+
+    // zone de flou : consigne sur la scène (pas de toast), suppression annulable
+    await pg.click('[data-tab="flous"]'); await pg.click('[data-act="addZone"]'); await pg.waitForTimeout(200);
+    check((await pg.textContent("#tagMode")) === "Glissez la zone sur ce qu'il faut cacher" && !(await pg.isVisible("#toast")), "zone ajoutée : consigne sur l'aperçu (#tagMode), pas de toast");
+    await pg.screenshot({ path: path.join(caps, `${label}_consigne_scene.png`) });
+    await pg.click('[data-act="delZone"]'); await pg.waitForTimeout(200);
+    check((await fiche("RET_A.jpg")).flous.length === 0 && (await toastTxt()) === "Zone supprimée" && (await pg.textContent("#tagMode")) === "Flous", "zone supprimée : « Zone supprimée · Annuler », consigne retirée");
+    await annuler();
+    check((await fiche("RET_A.jpg")).flous.length === 1 && await pg.isVisible('[data-act="delZone"]'), "« Annuler » : zone rétablie et choisie");
+
+    // tout réinitialiser : annulable, la fiche gardée revient
+    await pg.click('[data-tab="export"]'); await deplier(pg, "photo");
+    await pg.click('[data-act="reset"]'); await pg.waitForTimeout(250);
+    check(!(await fiche("RET_A.jpg")) && (await toastTxt()) === "Tous les réglages de cette photo effacés", "« Tout réinitialiser » : fiche effacée, « Annuler » proposé");
+    await annuler();
+    const fa = await fiche("RET_A.jpg");
+    check(fa && fa.format === "portrait" && fa.flous.length === 1 && fa.calques.some(l => l.type === "titre"), "« Annuler » : réglages et fiche gardée rétablis");
+
+    // retirer de la liste : la photo revient à sa place, choisie, avec son historique
+    await deplier(pg, "photo"); await pg.click('[data-act="remove"]'); await nFilm(2);
+    check((await toastTxt()) === "RET_A.jpg retirée de la liste", "« Retirer de la liste » : « RET_A.jpg retirée de la liste · Annuler »");
+    await annuler(); await nFilm(3);
+    const film = await pg.$$eval("#film .th:not(.add)", ts => ts.map(t => `${t.title}:${t.getAttribute("aria-pressed")}`));
+    check(film[0] === "RET_A.jpg:true" && (await pg.textContent("#pname")).includes("RET_A.jpg") && (await pg.isEnabled("#undoBtn")), `« Annuler » : RET_A.jpg revient en tête de la pellicule, choisie, historique gardé (${film.join(", ")})`);
+    // la dernière photo retirée : accueil, toast en bas de l'écran, « Annuler » rouvre l'édition
+    for (const n of ["RET_B.jpg", "RET_C.jpg"]) { await choisir(n); await deplier(pg, "photo"); await pg.click('[data-act="remove"]'); await pg.waitForTimeout(200); }
+    await choisir("RET_A.jpg"); await deplier(pg, "photo"); await pg.click('[data-act="remove"]'); await pg.waitForTimeout(250);
+    const tbh = await boite("#toast");
+    check(await pg.isVisible("#home") && (await toastTxt()) === "RET_A.jpg retirée de la liste" && tbh && tbh.b <= vp.height && tbh.b > vp.height - 120, "dernière photo retirée : accueil, toast en bas de l'écran");
+    await annuler();
+    check(await pg.isVisible("#main") && !(await pg.isVisible("#home")) && (await pg.textContent("#pname")).includes("RET_A.jpg"), "« Annuler » : retour à l'édition de RET_A.jpg");
+    check(errs.length === 0 && natifs === 0, `${label} : aucune erreur de page ni boîte de dialogue du navigateur (${errs.join(" | ").slice(0, 300)})`);
+    await ctx.close();
+  }
 });
 
 /* fiches de configuration des versions précédentes (tests/fiches/) : acceptées, champs retrouvés, rendu et export sans erreur */
