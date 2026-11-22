@@ -63,7 +63,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .keys-help dd{margin:0}
 kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft);color:var(--ink)}
 @media (hover:none),(max-width:599px){.top .kb{display:none}}
-@media (max-width:420px){.top{gap:6px;padding:0 8px}.top .ib{min-width:36px;padding:4px}}
+/* « Original » (avant / après, maintenu) : dans l'en-tête, au-dessus de l'aperçu, sans rien cacher de la photo */
+.top .orig{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;min-height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.top .orig svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top .orig[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
+/* téléphone : un seul « + » (celui de la pellicule, toujours visible au bord droit) */
+@media (max-width:599px){.top #addBtn{display:none}}
+@media (max-width:420px){.top{gap:6px;padding:0 8px}.top .ib{min-width:36px;padding:4px}.top .orig svg{display:none}}
 
 /* ---------- boutons, champs, puces ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
@@ -89,6 +95,14 @@ textarea.field{min-height:64px;resize:vertical}
 .chip[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
 .chip.s[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
 .chip.add{border-style:dashed}
+/* bascule de mode (pinceau) : bordure pleine et icône, enfoncée en bleu comme les autres choix */
+.chip.mode{display:inline-flex;align-items:center;gap:6px}
+.chip svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* formats (onglet Cadre) : grille régulière à deux colonnes, lisible d'un coup d'œil */
+.chips.fmts{display:grid;grid-template-columns:1fr 1fr}
+.chips.fmts .chip{text-align:left;border-radius:12px;padding:8px 12px}
+/* mise en garde courte (intensité « Légère ») : fond jaune pâle, bordure complète */
+.hint.warn{color:var(--ink);background:var(--paleyellow);border:1.5px solid var(--yellow);border-radius:8px;padding:6px 10px;margin:8px 0 0}
 .chip .pastille{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
 .chip small{display:block;font-weight:500;font-size:11px;color:inherit;opacity:.8}
 .chip.ck{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
@@ -128,6 +142,17 @@ input[type=range]:focus-visible{outline:none}
 .empty{padding:36px 20px 60px;max-width:560px;margin:0 auto}
 .empty h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:1.05;margin:0 0 14px}
 .empty p{margin:0 0 22px;max-width:46ch}
+.empty .lead{font-size:17px;margin:0 0 10px}
+.empty .priv{display:flex;align-items:center;gap:8px;font-weight:600;margin:0 0 22px}
+.empty .priv svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.empty .actions+.hint{margin:10px 0 14px}
+/* second plan : dossier de travail, fiche importée, détail à la demande */
+.empty .alt{margin-top:26px;padding-top:14px;border-top:1px solid var(--line)}
+.empty .altl{margin:0 0 14px}
+.empty .alt .actions{flex-direction:row}
+.empty .alt .actions .btn{width:auto}
+.empty .alt .hint{margin:6px 0 0}
+.empty .alt details .hint{margin:4px 0 8px}
 .empty .actions{flex-direction:column;align-items:stretch}
 .empty .actions .btn{width:100%}
 .empty ul{padding-left:18px;margin:0 0 16px;font-size:14px}
@@ -160,7 +185,12 @@ input[type=range]:focus-visible{outline:none}
 .slot span{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot small{display:block;font-size:11px;color:var(--muted)}
 .slot.dessus{border-color:var(--yellow);background:var(--paleyellow)}
-.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--muted);border-style:dashed}
+.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--muted);border-style:dashed;position:sticky;right:0;z-index:1;background:var(--bg);box-shadow:-8px 0 0 var(--bg)}
+/* légende des pastilles (jaune : modifiée, verte : exportée), en fin de bande */
+.film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
+.film .flg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.film .flg .dot{background:var(--yellow);border:1.5px solid #171618}
+.film .flg .ok{background:#2fa75a;border:1.5px solid var(--bg)}
 
 /* ---------- scène (aperçu) ---------- */
 /* sur téléphone, la scène reste collée sous l'en-tête pour rester visible pendant les réglages */
@@ -171,8 +201,6 @@ input[type=range]:focus-visible{outline:none}
 .stage .tag.r{left:auto;right:8px;text-align:right}
 /* téléphone : étiquettes plus petites, dimensions sous le nom du format, consigne sur deux lignes (sans chevauchement) */
 @media (max-width:599px){.stage .tag{font-size:11px;padding:2px 6px}.stage .tag .sep{display:none}.stage .tag .dim{display:block;font-weight:600;opacity:.85}}
-.stage .orig{position:absolute;right:8px;bottom:8px;z-index:2;background:rgba(23,22,24,.72);color:#fff;border:1.5px solid rgba(255,255,255,.65);border-radius:16px;padding:4px 12px;font-size:12px;font-weight:700;min-height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.stage .orig[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
 .stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.35);pointer-events:none}
 .pname{padding:8px 12px 0;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -180,6 +208,12 @@ input[type=range]:focus-visible{outline:none}
 .tabs{display:flex;border-bottom:2px solid var(--line);background:var(--bg)}
 .tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted)}
 .tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
+.tab[disabled]{opacity:.4;cursor:not-allowed}
+/* écran principal sans photo (vidéo fermée sans capture) : ni aperçu ni nom, le panneau dit quoi faire */
+.main.vide .stage,.main.vide .pname{display:none}
+.main.vide .tab[aria-selected="true"]{border-bottom-color:transparent;color:var(--muted)}
+.vempty{max-width:560px;padding:18px 0 10px}
+.vempty p{margin:0 0 16px}
 .panel{padding:8px 14px 120px}
 .panel h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:10px 0 4px}
 .sub{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin:10px 0}
@@ -223,6 +257,19 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 .card.ok .actions{margin-top:8px}
 .card.ok:focus{outline:none}
 .panel .sep{border:0;border-top:2px solid var(--line);margin:28px 0 6px}
+/* réglage d'un calque : l'ordre (monter, descendre) en une commande à deux boutons, Supprimer à droite */
+.lacts{align-items:center;margin-top:10px}
+.lacts .danger{margin-left:auto}
+.seg{display:inline-flex;align-items:center}
+.seg-l{font-size:13px;font-weight:700;margin-right:6px}
+.seg .btn{padding:6px 10px;min-width:40px}
+.seg .btn:first-of-type{border-radius:10px 0 0 10px}
+.seg .btn:last-of-type{border-radius:0 10px 10px 0;margin-left:-1.5px}
+.seg .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* modèles en tête du panneau quand la photo n'a encore aucun calque */
+.sub.mlead{border:2px solid var(--blue)}
+.sub.mlead>.lbl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:8px 0 2px}
+.sub.mlead>.hint{margin:0 0 4px}
 .mods{list-style:none;margin:8px 0 0;padding:0}
 .mod{border-top:1px solid var(--line);padding:8px 0 2px}
 .mod .mhead b{display:block;font-size:14px}
@@ -245,6 +292,9 @@ dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--in
 dialog::backdrop{background:rgba(0,0,0,.6)}
 .vd{padding:12px 14px 14px}
 .vd h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
+.vd .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.vd .vht{min-width:0}
+.vd .vmain{margin-top:10px}
 .vd .vn{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
 .vd video{width:100%;max-height:42vh;background:#000;border-radius:8px;display:block}
 .vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);margin:6px 0 2px}
@@ -254,8 +304,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .vd .actions .btn{flex:1}
 .vd .err{color:var(--red);font-size:13px;font-weight:600;margin:8px 0 0}
 /* rafale : début, fin, pas, progression */
-.vd .burst{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin:10px 0 0}
-.vd .burst>.lbl{font-weight:700;font-size:13px;margin:8px 0}
+.vd .burst{margin:12px 0 0}
 .vd .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vd .bgrid>div{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;min-width:0}
 .vd .bstep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:13px;font-weight:600}
@@ -276,6 +325,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   .tabs{grid-area:tabs}
   .panel{grid-area:panel;overflow:auto;min-height:0}
   .panel{padding-bottom:40px}
+  .main.vide{grid-template-columns:minmax(0,1fr);grid-template-areas:"film" "tabs" "panel"}
   .empty{padding-top:70px}
   .empty .actions{flex-direction:row}
   .empty .actions .btn{width:auto}
@@ -289,6 +339,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <button type="button" class="ib" id="addBtn" aria-label="Ajouter des photos" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button type="button" class="ib" id="undoBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" hidden disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button type="button" class="ib" id="redoBtn" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou Ctrl+Maj+Z)" hidden disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  <!-- avant / après : dans l'en-tête, juste au-dessus de l'aperçu, pour ne cacher aucune poignée ni zone de la photo -->
+  <button type="button" class="orig" id="origBtn" aria-pressed="false" title="Maintenir enfoncé pour voir la photo d'origine (touche O)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Original</button>
   <button type="button" class="ib kb" id="keysBtn" aria-label="Raccourcis clavier" aria-expanded="false" aria-controls="keysHelp" title="Raccourcis clavier" hidden>?</button>
   <span class="ver" id="verBadge"></span>
   <button type="button" class="ver maj" id="majBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="majPop" title="Nouvelle version disponible" hidden>Mise à jour</button>
@@ -316,17 +368,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <section class="empty" id="home">
   <h2>Préparer les photos pour les réseaux</h2>
-  <p>Choisissez les photos d'une intervention (ou extrayez des images d'une vidéo), recadrez au format Instagram, Facebook ou LinkedIn, ajustez les couleurs, floutez visages et plaques, ajoutez le logo, un titre, des flèches ou une légende, puis exportez. Tout se passe dans cet appareil, rien n'est envoyé sur Internet.</p>
+  <p class="lead">Recadrer, flouter visages et plaques, poser le logo et la légende, puis exporter.</p>
+  <p class="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5-4-1.2-7-5-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Tout se fait dans cet appareil : rien n'est envoyé sur Internet.</span></p>
   <div class="actions">
     <label class="btn primary" id="filesLbl" tabindex="0">Choisir des photos ou vidéos<input type="file" id="fileIn" accept="image/*,video/*" multiple></label>
-    <button type="button" class="btn" id="dirOpen" hidden>Ouvrir un dossier de travail</button>
-    <button type="button" class="btn" id="dirResume" hidden>Reprendre</button>
-    <label class="btn ghost" tabindex="0">Importer une fiche de configuration<input type="file" id="ficheIn" accept=".json,application/json" multiple></label>
   </div>
-  <p class="hint" id="dirHint" hidden>Avec un dossier de travail ouvert dans Chrome ou Edge sur ordinateur, la configuration de chaque photo est enregistrée à côté d'elle (fichier .esam.json) et les photos exportées vont dans le sous-dossier « publication ».</p>
+  <p class="hint">Vos réglages restent dans ce navigateur : en rechoisissant le même fichier, vous les retrouvez.</p>
   <div class="install"><button type="button" class="btn small" id="installBtn" hidden>Installer l'appli</button><p class="hint" id="iosHint" hidden>Sur iPhone : Partager puis Sur l'écran d'accueil.</p></div>
-  <p class="hint">Sur téléphone, « Choisir des photos ou vidéos » ouvre la galerie. Le travail en cours est gardé dans le navigateur ; la fiche de configuration de chaque photo peut être exportée pour reprendre plus tard sur un autre appareil.</p>
   <div class="progress" id="prog" hidden></div>
+  <!-- second plan : dossier de travail et fiche importée, une ligne chacun ; le détail à la demande -->
+  <div class="alt">
+    <div class="altl" id="dirRow" hidden><div class="actions"><button type="button" class="btn small ghost" id="dirOpen">Ouvrir un dossier de travail</button><button type="button" class="btn small" id="dirResume" hidden>Reprendre</button></div><p class="hint" id="dirHint">Chrome ou Edge sur ordinateur : la fiche de chaque photo est écrite à côté d'elle, les exports dans « publication ».</p></div>
+    <div class="altl"><div class="actions"><label class="btn small ghost" tabindex="0">Importer une fiche de réglages<input type="file" id="ficheIn" accept=".json,application/json" multiple></label></div><p class="hint">Pour reprendre une photo préparée sur un autre appareil.</p></div>
+    <details class="sub"><summary><span>Où sont gardés les réglages ?</span></summary>
+      <p class="hint">Chaque photo a sa fiche de réglages (format, cadre, couleurs, flous, calques). Elle est gardée dans ce navigateur pendant 90 jours et revient quand vous rechoisissez la même photo : même nom, même taille, même date de fichier. Une copie renommée ou modifiée repart de zéro, comme une photo que la galerie du téléphone recopie à chaque choix.</p>
+      <p class="hint">Pour continuer sur un autre appareil : onglet Export, bloc « Fiche de réglages », puis « Importer une fiche de réglages » ici, avant de choisir la photo. Avec un dossier de travail, la fiche (.esam.json) est enregistrée à côté de chaque photo et reprise à l'ouverture suivante.</p>
+    </details>
+  </div>
 </section>
 
 <div class="main" id="main" hidden>
@@ -336,7 +394,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <canvas id="cv"></canvas>
       <span class="tag" id="tagFmt"></span>
       <span class="tag r" id="tagMode"></span>
-      <button type="button" class="orig" id="origBtn" aria-pressed="false" title="Maintenir enfoncé pour voir la photo d'origine (touche O)">Original</button>
       <div class="busy" id="busy" hidden>Calcul...</div>
     </div>
     <div class="tabs" role="tablist" id="tabs">
@@ -356,23 +413,22 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <dialog id="vdlg">
   <div class="vd">
-    <h3>Extraire une image de la vidéo</h3>
-    <div class="vn" id="vname"></div>
+    <!-- hiérarchie : lecture et capture d'abord, réglage fin ensuite, rafale repliée -->
+    <div class="vhead"><div class="vht"><h3>Extraire une image de la vidéo</h3><div class="vn" id="vname"></div></div><button type="button" class="btn small ghost" data-vact="close">Fermer</button></div>
     <video id="vel" playsinline muted preload="auto"></video>
     <div class="vt"><span id="vtime">0:00.00</span><span id="vres"></span><span id="vdur">0:00.00</span></div>
     <input type="range" id="vrange" min="0" max="0" step="0.04" value="0" aria-label="Position dans la vidéo">
-    <div class="steps">
+    <div class="actions vmain"><button type="button" class="btn" data-vact="play">Lecture / pause</button><button type="button" class="btn primary" data-vact="capture">Capturer cette image</button></div>
+    <div class="steps" role="group" aria-label="Avancer ou reculer">
       <button type="button" class="btn small ghost" data-vact="step" data-dt="-1">-1 s</button>
       <button type="button" class="btn small ghost" data-vact="step" data-dt="-0.04">-1 image</button>
-      <button type="button" class="btn small" data-vact="play">Lecture / pause</button>
       <button type="button" class="btn small ghost" data-vact="step" data-dt="0.04">+1 image</button>
       <button type="button" class="btn small ghost" data-vact="step" data-dt="1">+1 s</button>
     </div>
     <p class="err" id="verr" hidden></p>
-    <div class="actions"><button type="button" class="btn primary" data-vact="capture">Capturer cette image</button><button type="button" class="btn ghost" data-vact="close">Fermer</button></div>
     <p class="hint" id="vcount" style="margin:8px 0 0"></p>
-    <div class="burst" id="vburst">
-      <div class="lbl">Rafale</div>
+    <details class="sub burst" id="vburst">
+      <summary><span>Rafale</span><span class="sv">plusieurs images d'un coup</span></summary>
       <div class="bgrid">
         <div><span>Début <b id="vbA">0:00.00</b></span><button type="button" class="btn small ghost" data-vact="bstart">Début ici</button></div>
         <div><span>Fin <b id="vbB">0:10.00</b></span><button type="button" class="btn small ghost" data-vact="bend">Fin ici</button></div>
@@ -381,7 +437,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <p class="hint" id="vbInfo"></p>
       <div class="actions"><button type="button" class="btn" data-vact="burst">Capturer la rafale</button><button type="button" class="btn ghost danger" data-vact="bstop" hidden>Arrêter</button></div>
       <p class="vbprog" id="vbProg" role="status" hidden></p>
-    </div>
+    </details>
   </div>
 </dialog>
 <input type="file" id="dirIn" webkitdirectory multiple>
@@ -397,7 +453,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Photos ESAM : préparation d'images pour les réseaux sociaux. Un seul fichier, pas de build, ES2017.
    Sections : utils, modèle, formats, chargement, dossier de travail, rendu (base, couleur, flous, calques),
    aperçu et interactions, panneaux, export, démarrage. Voir docs/ARCHITECTURE.md. */
-const APP_VERSION = "0.20";   // à garder égale à VERSION de sw.js (vérifié par le test)
+const APP_VERSION = "0.21";   // à garder égale à VERSION de sw.js (vérifié par le test)
 /* pied standard du texte de publication proposé (onglet Export, bouton « Proposer ») : à modifier ici */
 const PUB_PIED = "Équipe de Secours Animalier en Montagne\n#ESAM #SecoursAnimalier #Montagne";
 const $ = id => document.getElementById(id);
@@ -425,7 +481,7 @@ const ICO_ERR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L22
 const ICO_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const TOAST_MIN = 2600, TOAST_ACT = 6000, TOAST_CAR = 60;
 let toastT = 0, toastMs = 0;
-function toastHost(){ const d = $("vdlg"); if(d && d.open) return d.querySelector(".vd"); return $("main").hidden ? document.body : $("stage"); }
+function toastHost(){ const d = $("vdlg"); if(d && d.open) return d.querySelector(".vd"); return $("main").hidden || $("main").classList.contains("vide") ? document.body : $("stage"); }
 function toastHide(){ clearTimeout(toastT); toastT = 0; $("toast").hidden = true; }
 function toastArm(){ clearTimeout(toastT); toastT = toastMs ? setTimeout(toastHide, toastMs) : 0; }
 function announce(id, txt){ const r = $(id); r.textContent = ""; setTimeout(() => { r.textContent = txt; }, 50); }
@@ -529,6 +585,12 @@ const MODES_FLOU = [["doux","Doux"],["pixel","Pixelisé"],["dynamique","Dynamiqu
 const TYPES = {logo:"Logo ESAM", titre:"Titre", texte:"Texte", legende:"Légende", fleche:"Flèche", cercle:"Cercle", zoom:"Zoom incrusté",
   signature:"Signature", montagne:"Montagne", biais:"Biais", coin:"Coin", carte:"Carte"};
 const PHOTO_T = ["logo", "titre", "texte", "legende", "fleche", "cercle", "zoom"], DECOR_T = ["signature", "montagne", "biais", "coin", "carte"];
+/* onglet Calques : ajouts courants visibles (ADD_T), les autres dans le bloc « Plus d'éléments » ; trois mots sous les noms
+   qui ne disent pas d'eux-mêmes ce qu'ils dessinent */
+const ADD_T = ["logo", "titre", "legende", "fleche"], PLUS_T = PHOTO_T.filter(t => ADD_T.indexOf(t) < 0);
+const TYPES_AIDE = {texte:"plusieurs lignes", cercle:"entourer un détail", zoom:"loupe sur un détail", signature:"nom ESAM et bandes",
+  montagne:"silhouette en bas", biais:"bande en diagonale", coin:"angle aux bandes ESAM", carte:"encadré de texte"};
+const TEXT_T = ["titre", "texte", "carte", "signature"];   // calques à texte : deux touchers sur l'aperçu ouvrent la saisie
 const COINS = {bd:0, bg:90, hg:180, hd:270};   // coin occupé -> rotation du motif (dessiné pour le coin bas droite)
 const GRILLES = [6, 12, 24];                   // nombre de colonnes de la grille magnétique
 /* carrousel Instagram : n diapositives (2 à 5) de 1080 x 1080 (carre) ou 1080 x 1350 (portrait) ; lecture tolérante */
@@ -693,7 +755,7 @@ function histRecord(p, s, tag){
 function histTarget(){ const p = selected(); return p && S.tab === "couleur" ? colorTarget(p) : p; }
 function updateHistUI(){
   const p = selected(), q = histTarget(), h = q && q.hist;
-  ["undoBtn", "redoBtn", "keysBtn"].forEach(id => { $(id).hidden = !p; });
+  ["undoBtn", "redoBtn", "keysBtn", "origBtn"].forEach(id => { $(id).hidden = !p; });
   $("undoBtn").disabled = !(h && h.undo.length); $("redoBtn").disabled = !(h && h.redo.length);
 }
 /* annuler (redo faux) ou rétablir : la fiche est restaurée par applyCfg, le cache vidé, puis tout est redessiné */
@@ -962,8 +1024,8 @@ $("addBtn").onclick = () => { $("fileIn").click(); };
    Téléphone et autres navigateurs : lecture seule du dossier (input webkitdirectory) ; le travail reste dans le navigateur. */
 const canDir = typeof window.showDirectoryPicker === "function" && window.self === window.top;
 const canDirIn = !canDir && "webkitdirectory" in document.createElement("input");
-if(canDir || canDirIn){ $("dirOpen").hidden = false; $("dirHint").hidden = false; }
-if(canDirIn) $("dirHint").textContent = "Avec « Ouvrir un dossier de travail », toutes les photos du dossier sont importées et les fiches .esam.json qui s'y trouvent sont reprises. Sur ce navigateur, le dossier n'est pas modifiable : les exports sont téléchargés.";
+if(canDir || canDirIn) $("dirRow").hidden = false;
+if(canDirIn) $("dirHint").textContent = "Importe toutes les photos du dossier et reprend leurs fiches ; les exports sont téléchargés.";
 /* base IndexedDB « esam-picture » : magasin « kv » (le dossier de travail) et, depuis la version 2 de la base, « fiches »
    (voir « fiches gardées dans le navigateur ») ; ouverte une fois, rejetée sans IndexedDB (navigation privée) */
 const DB_NAME = "esam-picture", DB_VER = 2;
@@ -2056,11 +2118,12 @@ function drawOutView(p){
         const sel = i === S.msel, lw = hx(sel ? 3 : 1.2);
         ctx.save(); ctx.lineWidth = lw; ctx.strokeStyle = sel ? "#F9DD10" : "rgba(255,255,255,.7)"; ctx.setLineDash(sel ? [] : [hx(5), hx(4)]);
         ctx.strokeRect(r.x + lw/2, r.y + lw/2, r.w - lw, r.h - lw);
-        const rr = hx(11*dpr), bx = r.x + r.w/2, by = r.y + rr*1.6;   // numéro en haut au centre de la bande (hors des étiquettes de la scène)
+        // numéro et nom de la bande : une bande qui touche le haut les porte sous les étiquettes de la scène (format, consigne)
+        const top = r.y < hx(40*dpr) ? hx(44*dpr) - r.y : 0, rr = hx(11*dpr), bx = r.x + r.w/2, by = r.y + top + rr*1.6;
         dot(ctx, bx, by, rr, sel ? "#F9DD10" : "#fff");
         ctx.fillStyle = "#171618"; ctx.font = `700 ${hx(12*dpr)}px ${MONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(i + 1), bx, by);
         ctx.restore();
-        const q = photoOf(p, m.bandes[i].src); tagOn(ctx, r.x + hx(6), r.y + hx(6), q ? q.name : "Photo manquante", sel ? "#F9DD10" : "rgba(23,22,24,.85)", sel ? "#171618" : "#fff", null);
+        const q = photoOf(p, m.bandes[i].src); tagOn(ctx, r.x + hx(6), r.y + top + hx(6) + (r.w < hx(260*dpr) ? rr*3.4 : 0), q ? q.name : "Photo manquante", sel ? "#F9DD10" : "rgba(23,22,24,.85)", sel ? "#171618" : "#fff", null);
       });
     } else if(m.mode === "fusion" && m.fusion){
       const f = m.fusion, b = fusionBox(p, f, o), fen = f.fenetre && f.fenetre.forme !== "non";
@@ -2074,7 +2137,13 @@ function drawOutView(p){
   }
   const fo = fmtOf(p.cfg);
   if(fo.n && ((S.tab === "export" && S.carrousel) || S.tab === "calques")) drawCuts(ctx, fo.n, {x:0, y:0, w:o.W, h:o.H}, S.tab === "export");
-  setTags(fo.nom, o, S.hint || (S.tab === "flous" ? (S.pinceau ? "Peignez sur ce qu'il faut flouter" : "Flous") : S.tab === "calques" ? "Calques" : S.tab === "montage" ? "Montage" : S.tab === "couleur" && S.lasso ? "Tracez au doigt autour de la zone" : ""));
+  setTags(fo.nom, o, S.hint || (S.tab === "flous" ? (S.pinceau ? "Peignez sur ce qu'il faut flouter" : "Flous") : S.tab === "calques" ? calquesHint(p) : S.tab === "montage" ? "Montage" : S.tab === "couleur" && S.lasso ? "Tracez au doigt autour de la zone" : ""));
+}
+/* consigne de l'onglet Calques sur la scène : le geste utile pour le calque choisi (deux touchers pour écrire un texte) */
+function calquesHint(p){
+  const l = p.cfg.calques.find(x => x.id === S.csel);
+  if(!l) return p.cfg.calques.length ? "Touchez un élément pour le choisir" : "Calques";
+  return TEXT_T.indexOf(l.type) >= 0 ? "Touchez deux fois pour écrire" : "Glissez, pincez ou tirez une poignée";
 }
 /* carrousel : lignes de coupe en pointillé entre les n diapositives d'un rectangle r (espace de la vue), numéros au besoin ;
    aperçu seulement (S.carrousel, onglets Calques et Cadre), jamais dans l'export */
@@ -2541,11 +2610,16 @@ function filmRoles(){
 }
 /* photo dont l'onglet Couleur règle les couleurs : une des photos de la composition (S.csrc), sinon la photo elle-même */
 function colorTarget(p){ return (S.csrc && composition(p).find(x => x.q.id === S.csrc) || {q:p}).q; }
+/* pellicule : chaque vignette a un nom accessible complet (fichier, état, rôle dans la composition) ; les pastilles
+   (jaune : modifiée, verte : exportée) ont une légende discrète en fin de bande dès qu'une photo en porte une ;
+   la vignette « + » reste visible au bord droit quand la bande défile */
 function renderFilm(){
   const f = $("film"), roles = filmRoles();
-  f.innerHTML = S.photos.map(p => `<button type="button" class="th" data-sel="${p.id}" aria-pressed="${p.id === S.sel}" title="${esc(p.name)}${roles[p.id] ? ` (${esc(roles[p.id])})` : ""}"><img src="${p.thumb}" alt="">${p.modified ? '<span class="dot" title="Modifiée"></span>' : ''}${p.exported ? '<span class="ok" title="Exportée"></span>' : ''}${roles[p.id] ? `<span class="role">${esc(roles[p.id])}</span>` : ''}</button>`).join("")
-    + (S.videos || []).map(v => `<button type="button" class="th vid" data-vid="${v.id}" title="${esc(v.name)} : extraire des images">${v.thumb ? `<img src="${v.thumb}" alt="">` : ""}<span class="play">${v.err ? "!" : "&#9654;"}</span>${v.n ? `<span class="n">${v.n}</span>` : ""}</button>`).join("")
-    + `<button type="button" class="th add" data-add="1" aria-label="Ajouter des photos ou vidéos">+</button>`;
+  const nom = p => [p.name, p.modified ? "modifiée" : "", p.exported ? "exportée" : "", roles[p.id] ? `rôle : ${roles[p.id].toLowerCase()}` : ""].filter(Boolean).join(", ");
+  f.innerHTML = S.photos.map(p => `<button type="button" class="th" data-sel="${p.id}" aria-pressed="${p.id === S.sel}" title="${esc(p.name)}${roles[p.id] ? ` (${esc(roles[p.id])})` : ""}" aria-label="${esc(nom(p))}"><img src="${p.thumb}" alt="">${p.modified ? '<span class="dot" aria-hidden="true"></span>' : ''}${p.exported ? '<span class="ok" aria-hidden="true"></span>' : ''}${roles[p.id] ? `<span class="role" aria-hidden="true">${esc(roles[p.id])}</span>` : ''}</button>`).join("")
+    + (S.videos || []).map(v => `<button type="button" class="th vid" data-vid="${v.id}" title="${esc(v.name)} : extraire des images" aria-label="${esc(`${v.name}, vidéo : extraire des images${v.n ? ` (${plur(v.n, "image")} déjà extraite${v.n > 1 ? "s" : ""})` : ""}`)}">${v.thumb ? `<img src="${v.thumb}" alt="">` : ""}<span class="play" aria-hidden="true">${v.err ? "!" : "&#9654;"}</span>${v.n ? `<span class="n" aria-hidden="true">${v.n}</span>` : ""}</button>`).join("")
+    + (S.photos.some(p => p.modified || p.exported) ? `<div class="flg" aria-hidden="true"><span><i class="dot"></i>modifiée</span><span><i class="ok"></i>exportée</span></div>` : "")
+    + `<button type="button" class="th add" data-add="1" aria-label="Ajouter des photos ou vidéos" title="Ajouter des photos ou vidéos">+</button>`;
 }
 $("film").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
@@ -2555,6 +2629,7 @@ $("film").addEventListener("click", e => {
 });
 function select(id){
   S.hint = null; S.modEdit = null;
+  if($("main").classList.contains("vide")) emptyMain();
   S.sel = id; S.fsel = null; S.csel = null; S.lsub = "calque"; S.csrc = null; S.aaSrc = null; S.msel = 0; S.msub = "calque"; S.mview = "deux"; S.zsel = null; S.lasso = false; S.pinceau = false; S.done = null; S.guard = null; setOriginal(false);
   const p = selected(); if(!p) return;
   $("pname").textContent = `${p.path}  ·  ${p.w} x ${p.h}`;
@@ -2588,8 +2663,8 @@ function renderPanel(){
   let h = "";
   if(S.tab === "cadre"){
     const f = fmtOf(c), m = maxCadre(p), zoom = f.w ? Math.round(c.cadre.w/m.w*100) : 100;
-    h += `<div class="grp"><span class="lbl">Format de publication</span>${chips(FORMATS.map(x => { const e = fmtById(x.id, c); return [x.id, x.nom, e.w ? `${x.res} · ${e.w} x ${e.h}` : x.res]; }), c.format, "fmt")}</div>`;
-    if(f.n) h += `<div class="sub"><div class="lbl">Carrousel Instagram</div>${carrouselCtl(c)}<p class="hint">La bande panoramique est découpée en ${f.n} diapositives (pointillés jaunes sur l'aperçu). Logo, textes et flous gardent leur taille habituelle ; « Exporter le carrousel » est dans l'onglet Export.</p></div>`;
+    h += `<div class="grp"><span class="lbl">Format de publication</span>${chips(FORMATS.map(x => { const e = fmtById(x.id, c); return [x.id, x.nom, e.w ? `${x.res} · ${e.w} x ${e.h}` : x.res]; }), c.format, "fmt").replace('class="chips"', 'class="chips fmts"')}</div>`;
+    if(f.n) h += `<div class="sub"><div class="lbl">Carrousel Instagram</div>${carrouselCtl(c)}<p class="hint">Découpée en ${f.n} diapositives aux pointillés jaunes ; « Exporter le carrousel » est dans l'onglet Export.</p></div>`;
     h += `<div class="grp"><span class="lbl">Orientation de la photo</span><div class="actions"><button type="button" class="btn small ghost" data-act="rotL">Tourner à gauche</button><button type="button" class="btn small ghost" data-act="rotR">Tourner à droite</button></div></div>`;
     if(!isBandes(p)){
       const ic = readIncl(c.inclinaison);
@@ -2607,7 +2682,7 @@ function renderPanel(){
     const m = c.montage;
     const fq = m.mode === "fusion" && m.fusion ? photoOf(p, m.fusion.src) : null;
     const avap = avapBlock(p);
-    h += `<div class="grp"><span class="lbl">Composition</span>${chips(MODES_MONTAGE, m.mode, "mmode")}<p class="hint">${m.mode === "bandes" ? "Plusieurs photos sur une même image (vue large, zoom, infrarouge), en bandes côte à côte ou empilées." : m.mode === "fusion" ? `Une photo (l'infrarouge${fq ? `, ici ${esc(fq.name)}` : ""}) posée en transparence sur ${esc(p.name)} et alignée dessus : une sorte de réalité augmentée. Pour un zoom incrusté dans un coin, voir plutôt l'onglet Calques.` : "Combinez cette photo avec d'autres photos chargées : bandeaux côte à côte ou superposition infrarouge. Pour incruster une loupe ou la photo zoom dans un coin, utilisez le calque « Zoom incrusté » de l'onglet Calques."}</p></div>`;
+    h += `<div class="grp"><span class="lbl">Composition</span>${chips(MODES_MONTAGE, m.mode, "mmode")}<p class="hint">${m.mode === "bandes" ? "Plusieurs photos sur une même image (vue large, zoom, infrarouge), en bandes côte à côte ou empilées." : m.mode === "fusion" ? `Une photo (l'infrarouge${fq ? `, ici ${esc(fq.name)}` : ""}) posée en transparence sur ${esc(p.name)} et alignée dessus.` : "Cette photo avec d'autres : en bandes, ou l'infrarouge superposé. Une loupe dans un coin : « Zoom incrusté », onglet Calques."}</p></div>`;
     if(m.mode === "aucun") h += avap;   // en montage, le préréglage passe après les réglages en cours
     if(m.mode === "bandes"){
       const i = clamp(S.msel, 0, m.bandes.length - 1), b = m.bandes[i], q = photoOf(p, b.src), o = outSize(p), rect = paneRects(m, m.bandes.length, o.W, o.H, p)[i];
@@ -2616,8 +2691,8 @@ function renderPanel(){
       h += `<div class="sub"><div class="lbl">Bande ${i + 1}</div><div class="grp"><span class="lbl">Photo</span>${photoChips(p, q, "mpick")}</div>`;
       h += `<div class="grp"><span class="lbl">Étiquette</span><input class="field" data-metq="1" value="${esc(b.etiquette)}" maxlength="40" placeholder="Ex. : Vue large, Zoom, Infrarouge"></div>`;
       if(q && b.cadre){ const mx = maxCadreFor(srcW(q), srcH(q), rect.ratio); h += range("Zoom", "mzoom", Math.round(b.cadre.w/mx.w*100), 10, 100, " %"); }
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mmax">Cadre maximal</button>${q ? `<button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs de cette photo</button>` : ""}${m.bandes.length > 2 ? `<button type="button" class="btn small ghost danger" data-act="mdel">Retirer cette bande</button>` : ""}</div>`;
-      h += `<p class="hint">Sur l'image : touchez une bande pour la choisir, glissez la photo dans sa bande pour la cadrer, pincez ou molette pour zoomer. Les couleurs de chaque bande sont celles réglées sur sa photo.</p></div>`;
+      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mmax">Cadre maximal</button>${q ? `<button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs de cette photo</button>` : ""}${m.bandes.length > 2 ? `<button type="button" class="btn small ghost danger" data-act="mdel">Supprimer</button>` : ""}</div>`;
+      h += `<p class="hint">Sur l'image : touchez une bande pour la choisir, glissez la photo pour la cadrer, pincez pour zoomer.</p></div>`;
       h += range("Séparateur", "msep", m.sep, 0, 40) + `<div class="grp"><span class="lbl">Couleur du séparateur</span>${swatches(m.sepCouleur, "msepc")}</div>`;
     } else if(m.mode === "fusion" && m.fusion){
       const f = m.fusion, q = photoOf(p, f.src), w = f.fenetre;
@@ -2627,7 +2702,7 @@ function renderPanel(){
         + (q && q !== p ? `<div class="actions" style="margin-top:8px"><button type="button" class="btn small ghost" data-act="mswap">Inverser : ${esc(q.name)} dessous</button><button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs du dessus</button><button type="button" class="btn small ghost" data-ctab="${p.id}">Couleurs du dessous</button></div>` : "") + `</div>`;
       h += `<div class="grp"><span class="lbl">Photo du dessus</span>${photoChips(p, q, "mfsrc", true)}</div>`;
       h += `<div class="grp"><span class="lbl">Voir sur l'aperçu</span>${chips([["deux","Les deux"],["dessous","Le dessous seul"],["dessus","Le dessus seul"]], S.mview, "mview")}<p class="hint">Pour vérifier qui est qui et l'alignement ; l'export contient toujours les deux.</p></div>`;
-      h += `<div class="grp"><span class="lbl">Mode</span>${chips(FUSIONS, f.mode, "mblend")}<p class="hint">Fondu : transparence simple. Éclaircir : seules les parties plus claires que la photo ressortent (points chauds en blanc). Lumière : ajoute la lumière de l'infrarouge. Chaleur : seules les zones plus claires que le seuil restent visibles.</p></div>`;
+      h += `<div class="grp"><span class="lbl">Mode</span>${chips(FUSIONS, f.mode, "mblend")}<p class="hint">${f.mode === "eclaircir" ? "Éclaircir : seules les parties plus claires ressortent (points chauds en blanc)." : f.mode === "ecran" ? "Lumière : ajoute la lumière de l'infrarouge." : f.mode === "chaleur" ? "Chaleur : seules les zones plus claires que le seuil restent visibles." : "Fondu : transparence simple."}</p></div>`;
       if(f.mode === "chaleur") h += range("Seuil de chaleur", "mseuil", f.seuil, 0, 100, " %");
       h += range("Opacité", "mop", f.op, 0, 100, " %") + range("Taille", "ms", Math.round(f.s*100), 10, 800, " %") + range("Rotation", "mrot", f.rot, -180, 180, "°", 0.5);
       h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mfcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mfit">Même largeur que l'image</button></div>`;
@@ -2639,8 +2714,8 @@ function renderPanel(){
         h += `<div class="grp"><span class="lbl">Contour</span><div class="chips"><button type="button" class="chip" data-mcont="aucun" aria-pressed="${!w.contour}">Aucun</button>${COULEURS.map(x => `<button type="button" class="sw" style="background:${x[0]}" data-mcont="${x[0]}" aria-pressed="${x[0] === w.contour}" title="${x[1]}" aria-label="${x[1]}"></button>`).join("")}</div></div>`;
       }
       h += `<p class="hint">La fenêtre suit la photo superposée : elle ne garde que la zone utile (l'animal, le point chaud).</p></div>`;
-      h += `<p class="hint">Sur l'image : glissez la photo du dessus (cadre en pointillés, étiquette jaune), pincez ou tirez la poignée jaune pour sa taille, la bleue pour l'orienter, jusqu'à retrouver le même cadrage que la photo du dessous (baissez l'opacité pour voir les deux). Molette : taille.</p>`;
-    } else if(S.photos.length < 2) h += `<p class="hint">Chargez aussi les autres vues du même moment (zoom, infrarouge) avec le bouton « + » de la pellicule, puis choisissez une composition. La photo choisie dans la pellicule est toujours la photo de base (celle du dessous).</p>`;
+      h += `<p class="hint">Sur l'image : glissez la photo du dessus (étiquette jaune) jusqu'à l'aligner ; poignée jaune : taille, bleue : orientation. Baissez l'opacité pour voir les deux.</p>`;
+    } else if(S.photos.length < 2) h += `<p class="hint">Ajoutez d'abord les autres vues du même moment (zoom, infrarouge) avec « + » dans la pellicule. La photo choisie reste la photo de base.</p>`;
     if(m.mode !== "aucun") h += avap;
   } else if(S.tab === "couleur"){
     const comp = composition(p), q = colorTarget(p), cq = q.cfg, u = cq.couleur;
@@ -2654,7 +2729,7 @@ function renderPanel(){
     if(sel.actif){
       h += `<div class="sub"><div class="grp"><span class="lbl">Couleurs qui restent</span><div class="chips">${TEINTES.map(t => `<button type="button" class="chip" data-steinte="${t[0]}" aria-pressed="${sel.teintes.indexOf(t[0]) >= 0}"><i class="pastille" style="background:${t[4]}"></i>${esc(t[1])}</button>`).join("")}</div></div>`;
       h += range("Tolérance (largeur des teintes)", "sel=\"tolerance\"", sel.tolerance, 0, 100) + range("Seuil (les couleurs ternes passent en gris)", "sel=\"seuil\"", sel.seuil, 0, 100) + range("Renfort des couleurs conservées", "sel=\"renfort\"", sel.renfort, 0, 100);
-      h += `<p class="hint">Pensé pour les tenues : le jaune fluo et le rouge vif restent en couleur, tout le reste de la photo passe en noir et blanc. Si la peau ou un rocher reste coloré, montez le seuil ou baissez la tolérance ; si une tenue vire au gris, faites l'inverse. Le filtre « Noir et blanc » n'est pas nécessaire (il ne joue plus que sur le contraste).</p>`;
+      h += `<p class="hint">La peau ou un rocher reste coloré : montez le seuil ou baissez la tolérance. Une tenue vire au gris : faites l'inverse.</p>`;
       const can = lassoOn(p), zs = can ? sel.zones : [], z = zs.find(x => x.id === S.zsel);
       h += `<div class="grp"><span class="lbl">Zones au lasso</span><div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-zsel="${x.id}" aria-pressed="${x === z}">Zone ${i + 1}${x.sens === "exclure" ? "<small>tout en gris</small>" : ""}</button>`).join("")}`;
       if(can) h += `<button type="button" class="chip add" data-act="lasso" aria-pressed="${S.lasso}">${S.lasso ? "Tracez sur l'aperçu (annuler)" : "+ Tracer une zone au lasso"}</button>`;
@@ -2662,7 +2737,7 @@ function renderPanel(){
       if(S.lasso) h += `<div class="grp"><span class="lbl">Cette zone</span>${chips([["garder","Garde les couleurs dedans"],["exclure","Tout en gris dedans"]], S.lassoSens || "garder", "lsens")}</div><p class="hint">Entourez la zone au doigt ou à la souris, d'un seul trait ; le contour se ferme tout seul.</p>`;
       else if(!can) h += `<p class="hint">Pour tracer une zone, choisissez cette photo dans la pellicule (hors bandeaux) : les zones sont propres à chaque photo.</p>`;
       else h += `<p class="hint">${zs.length ? "Les couleurs ne restent que dans les zones « garder » ; une zone « tout en gris » efface la couleur dedans (végétation, panneau). Touchez une zone sur l'aperçu pour la choisir." : "Si la végétation ou un détail reste coloré, entourez les secouristes au lasso : les couleurs ne resteront que là. Ou entourez le détail gênant avec une zone « tout en gris »."}</p>`;
-      if(z) h += `<div class="sub"><div class="grp"><span class="lbl">Zone ${zs.indexOf(z) + 1}</span>${chips([["garder","Garde les couleurs dedans"],["exclure","Tout en gris dedans"]], z.sens, "zsens")}</div><div class="actions"><button type="button" class="btn small ghost danger" data-act="delLasso">Supprimer cette zone</button></div></div>`;
+      if(z) h += `<div class="sub"><div class="grp"><span class="lbl">Zone ${zs.indexOf(z) + 1}</span>${chips([["garder","Garde les couleurs dedans"],["exclure","Tout en gris dedans"]], z.sens, "zsens")}</div><div class="actions"><button type="button" class="btn small ghost danger" data-act="delLasso">Supprimer</button></div></div>`;
       h += `</div></div>`;
     }
     h += `</div>`;
@@ -2671,41 +2746,51 @@ function renderPanel(){
     h += `<div class="actions"><button type="button" class="btn small ghost" data-act="colReset">Réinitialiser</button><button type="button" class="btn small ghost" data-act="colAll"${S.photos.length > 1 ? "" : " disabled"}>Appliquer à toutes les photos</button>${q !== p ? `<button type="button" class="btn small ghost" data-act="colSame">Mêmes réglages que la photo de base</button>` : ""}</div>`;
   } else if(S.tab === "flous"){
     const zs = c.flous || [], z = zs.find(x => x.id === S.fsel), b = S.brush;
-    h += `<div class="grp"><span class="lbl">Zones floutées (visages, plaques, lieux)</span><div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-fsel="${x.id}" aria-pressed="${x === z}">${x.forme === "trace" ? "Trait" : "Flou"} ${i + 1}</button>`).join("")}<button type="button" class="chip add" data-act="addZone">+ Ajouter une zone</button><button type="button" class="chip add" data-act="pinceau" aria-pressed="${S.pinceau}">${S.pinceau ? "Peignez sur l'aperçu (annuler)" : "Pinceau"}</button></div>`;
-    h += `<p class="hint">${S.pinceau ? "Peignez au doigt ou à la souris, d'un seul trait, sur ce qu'il faut flouter (un visage de profil, une plaque, un détail de forme libre)." : zs.length ? "Glissez la zone sur ce qu'il faut cacher, pincez ou tirez la poignée jaune pour la taille, la poignée bleue pour l'orienter. Un trait au pinceau se déplace d'un glissement ; son épaisseur se règle par le curseur." : "Ajoutez une zone, puis glissez-la sur ce qu'il faut cacher ; ou peignez la zone au pinceau."}</p></div>`;
+    h += `<div class="grp"><span class="lbl">Zones floutées (visages, plaques, lieux)</span><div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-fsel="${x.id}" aria-pressed="${x === z}">${x.forme === "trace" ? "Trait" : "Flou"} ${i + 1}</button>`).join("")}<button type="button" class="chip add" data-act="addZone">+ Ajouter une zone</button><button type="button" class="chip mode" data-act="pinceau" aria-pressed="${S.pinceau}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c2.5 0 4-1.3 4-3.5 0-1.2-.9-2-2-2S4 15.8 4 17v3z"/><path d="M9 14.5L19.5 4l.5.5L9.5 15"/></svg>Pinceau</button></div>`;
+    h += `<p class="hint">${S.pinceau ? "Pinceau actif : peignez d'un seul trait sur ce qu'il faut flouter. Touchez « Pinceau » pour en sortir." : zs.length ? "Glissez la zone sur ce qu'il faut cacher ; poignée jaune : taille, bleue : orientation." : "Ajoutez une zone et glissez-la sur ce qu'il faut cacher, ou peignez-la au pinceau."}</p></div>`;
     if(S.pinceau){
       h += `<div class="sub"><div class="grp"><span class="lbl">Pinceau : type de flou</span>${chips(MODES_FLOU, b.mode, "bmode")}</div>`;
-      h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(b.force), "bforce")}</div>`;
+      h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(b.force), "bforce")}${b.force === 1 ? LEGERE : ""}</div>`;
       h += range("Épaisseur du pinceau", "bep", Math.round(b.ep*100), Math.round(EP_MIN*100), Math.round(EP_MAX*100), " %") + `</div>`;
     }
     if(typeof window.FaceDetector === "function"){
       h += `<div class="grp"><span class="lbl">Visages</span><div class="actions"><button type="button" class="btn small" data-act="faces"${isBandes(p) ? " disabled" : ""}>Trouver les visages</button></div>`;
-      h += `<p class="hint">${isBandes(p) ? "En bandeaux, floutez les visages à la main (la détection porte sur la photo elle-même)." : "Détection automatique, faite dans cet appareil (rien n'est envoyé) : chaque visage trouvé reçoit une zone de flou. Vérifiez le résultat et complétez à la main (visage de profil, caché ou lointain)."}</p></div>`;
-    }
+      h += `<p class="hint">${isBandes(p) ? "En bandeaux, floutez les visages à la main (la détection porte sur la photo elle-même)." : "Détection faite dans cet appareil, rien n'est envoyé. Vérifiez, puis complétez à la main (profil, visage caché ou lointain)."}</p></div>`;
+    } else h += `<div class="grp"><span class="lbl">Visages</span><p class="hint" data-nofaces="1">Ce navigateur ne sait pas trouver les visages tout seul (Safari, Firefox) : posez une zone sur chacun avec « + Ajouter une zone ».</p></div>`;
     if(z){
       const tr = z.forme === "trace";
       h += `<div class="sub"><div class="grp"><span class="lbl">Type de flou</span>${chips(MODES_FLOU, z.mode, "fmode")}<p class="hint">Doux : fondu discret. Pixelisé : mosaïque. Dynamique : filé dans le sens de l'orientation.</p></div>`;
-      h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(z.force), "fforce")}</div>`;
+      h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(z.force), "fforce")}${z.force === 1 ? LEGERE : ""}</div>`;
       if(tr) h += range("Épaisseur", "fep", Math.round(z.ep*100), Math.round(EP_MIN*100), Math.round(EP_MAX*100), " %") + `<p class="hint">Trait au pinceau : glissez-le pour le déplacer ; pincez ou utilisez la molette pour l'épaissir.</p>`;
       else {
         h += `<div class="grp"><span class="lbl">Forme</span>${chips([["ellipse","Ovale"],["rect","Rectangle"]], z.forme, "fforme")}</div>`;
         h += range("Largeur", "fw", Math.round(z.w*100), 2, 100, " %") + range("Hauteur", "fh", Math.round(z.h*100), 2, 100, " %") + range("Orientation", "fa", Math.round(z.angle || 0), -90, 90, "°");
       }
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="dupZone">Dupliquer</button><button type="button" class="btn small ghost danger" data-act="delZone">Supprimer cette zone</button></div></div>`;
+      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="dupZone">Dupliquer</button><button type="button" class="btn small ghost danger" data-act="delZone">Supprimer</button></div></div>`;
     }
   } else if(S.tab === "calques"){
     // le réglage du calque choisi vient en premier : sur téléphone, il apparaît juste sous l'aperçu, sans descendre
+    // ordre de fréquence : réglage du calque choisi, (sans calque) les modèles, les ajouts courants, la liste dans l'ordre de
+    // l'empilement (le calque du dessus en tête ; cfg.calques reste dans l'ordre de dessin), puis les blocs repliés
     const ls = c.calques, l = ls.find(x => x.id === S.csel);
     if(l) h += layerEditor(l);
-    h += `<div class="grp"><span class="lbl">Ajouter sur la photo</span><div class="chips">${PHOTO_T.map(t => `<button type="button" class="chip add" data-addl="${t}">+ ${TYPES[t]}</button>`).join("")}</div></div>`;
-    h += `<div class="grp"><span class="lbl">Éléments de cadre</span><div class="chips">${DECOR_T.map(t => `<button type="button" class="chip add" data-addl="${t}">+ ${TYPES[t]}</button>`).join("")}</div><p class="hint">Signature avec les bandes jaune et rouge, montagne, biais, coin aux bandes ESAM, carte à barre de couleur.</p></div>`;
-    const g = c.grille || readGrille(null);
-    h += `<div class="grp"><span class="lbl">Grille magnétique</span>${chips([["0","Désactivée"],["6","Large"],["12","Moyenne"],["24","Fine"]], g.aimant ? String(g.n) : "0", "grille")}<p class="hint">Les bords et le centre des éléments s'alignent sur la grille, les bords et le milieu de l'image ; les angles ronds (tous les 15°) sont aimantés. Flèches du clavier : une case par appui.</p></div>`;
+    if(!ls.length) h += modelesPanel(p, true);
+    const add = t => `<button type="button" class="chip add" data-addl="${t}">+ ${esc(TYPES[t])}${TYPES_AIDE[t] ? `<small>${esc(TYPES_AIDE[t])}</small>` : ""}</button>`;
+    h += `<div class="grp"><span class="lbl">${ls.length ? "Ajouter" : "Ou ajouter un élément"}</span><div class="chips">${ADD_T.map(add).join("")}</div></div>`;
+    h += xBlock("plus", "Plus d'éléments", "texte, cercle, zoom, cadre",
+      `<div class="grp"><span class="lbl">Textes et repères</span><div class="chips">${PLUS_T.map(add).join("")}</div></div>`
+      + `<div class="grp"><span class="lbl">Éléments de cadre</span><div class="chips">${DECOR_T.map(add).join("")}</div></div>`);
     if(ls.length){
-      h += `<ul class="list">${ls.map((x, i) => `<li aria-selected="${x === l}"><button type="button" class="sel" data-csel="${x.id}">${esc(layerName(x))}</button><button type="button" class="ib" data-lup="${x.id}" aria-label="Dessous"${i ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button type="button" class="ib" data-ldown="${x.id}" aria-label="Dessus"${i < ls.length - 1 ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button><button type="button" class="ib" data-ldel="${x.id}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join("")}</ul>`;
-      h += `<p class="hint">Sur l'image : touchez un élément pour le choisir (deux fois pour écrire son texte), glissez pour le déplacer, pincez ou tirez la poignée jaune pour la taille, les blanches pour la largeur (bord droit) et la hauteur (bord bas), la bleue pour l'orienter. L'ordre de la liste est l'ordre de dessin (le dernier est au-dessus).</p>`;
-    } else h += `<p class="hint">Aucun élément pour l'instant : ajoutez le logo, un titre, un texte, une légende, une flèche, un cercle ou des éléments de cadre, ou appliquez un modèle.</p>`;
-    h += modelesPanel(p);
+      const ico = up => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${up ? "M12 19V5M5 12l7-7 7 7" : "M12 5v14M5 12l7 7 7-7"}"/></svg>`;
+      h += `<div class="grp"><span class="lbl">Calques de cette photo<span class="val">en haut : au-dessus</span></span><ul class="list" aria-label="Éléments, du dessus au dessous">${ls.map((x, i) => ({x:x, i:i})).reverse().map(e => { const x = e.x, i = e.i, nm = esc(layerName(x)); return `<li aria-selected="${x === l}"><button type="button" class="sel" data-csel="${x.id}">${nm}</button>`
+        + `<button type="button" class="ib" data-lup="${x.id}" aria-label="Monter : ${nm}" title="Monter (passer au-dessus)"${i < ls.length - 1 ? "" : " disabled"}>${ico(true)}</button>`
+        + `<button type="button" class="ib" data-ldown="${x.id}" aria-label="Descendre : ${nm}" title="Descendre (passer en dessous)"${i ? "" : " disabled"}>${ico(false)}</button>`
+        + `<button type="button" class="ib" data-ldel="${x.id}" aria-label="Supprimer : ${nm}" title="Supprimer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join("")}</ul></div>`;
+    }
+    const g = c.grille || readGrille(null), gv = g.aimant ? String(g.n) : "0", GR = [["0","Désactivée"],["6","Large"],["12","Moyenne"],["24","Fine"]];
+    h += xBlock("grille", "Grille magnétique", GR.find(x => x[0] === gv)[1], chips(GR, gv, "grille")
+      + `<p class="hint">Les éléments s'alignent sur la grille et sur le milieu de l'image ; au clavier, une case par appui.</p>`);
+    if(ls.length) h += modelesPanel(p, false);
   } else if(S.tab === "export") h += exportPanel(p);
   box.innerHTML = h;
   updateHistUI();
@@ -2777,41 +2862,41 @@ function exportPanel(p){
     + `<div class="lbl">Texte alternatif (accessibilité)</div>`
     + `<div class="grp"><textarea class="field" data-pub="alt" rows="2" maxlength="${ALT_MAX}" aria-label="Texte alternatif" placeholder="Description de l'image pour les personnes aveugles ou malvoyantes">${esc(pb.alt)}</textarea>`
     + `<div class="actions" style="margin-top:6px"><button type="button" class="btn small ghost" data-act="altPropose">Proposer</button><button type="button" class="btn small ghost" data-act="altCopy">Copier</button></div></div>`
-    + `<p class="hint">« Proposer » rédige le texte d'après la légende (animal, date, secteur) et le titre, avec le pied standard ESAM et les mots-dièse. Le partage passe le texte de publication ; le dossier de travail et les ZIP joignent les deux textes dans un fichier .txt.</p></div>`;
+    + `<p class="hint">« Proposer » rédige le texte d'après la légende et le titre, avec le pied ESAM. Relisez-le avant de publier.</p></div>`;
   // nom du fichier
   const np = nomParts(p), nn = readNom(c.nom);
   h += xBlock("nom", "Nom du fichier", `<span data-outname="1">${esc(name)}</span>`,
-    `<p class="hint">Date de l'intervention, animaux, secteur, « photo-Com-ESAM » et heure de prise de vue (code unique). Les champs vides sont remplis d'après la légende et la photo d'origine.</p>`
+    `<p class="hint">Un champ vide est rempli d'après la légende et la photo d'origine.</p>`
     + `<div class="grp"><span class="lbl">Date de l'intervention</span><input class="field" type="date" data-nom="date" value="${esc(nn.date || np.date)}"></div>`
     + `<div class="grp"><span class="lbl">Noms des animaux</span><input class="field" data-nom="animaux" value="${esc(nn.animaux)}" placeholder="${esc(np.animaux || "Ex. : Rex et Luna")}"></div>`
     + `<div class="grp"><span class="lbl">Secteur</span><input class="field" data-nom="secteur" list="secteurs" value="${esc(nn.secteur)}" placeholder="${esc(np.secteur || "Ex. : Belledonne")}"><datalist id="secteurs">${S.secteurs.map(s => `<option value="${esc(s)}">`).join("")}</datalist></div>`
-    + `<div class="grp"><span class="lbl">Code unique (hhmmss de la prise de vue)</span><input class="field" data-nom="heure" inputmode="numeric" maxlength="6" value="${esc(nn.heure)}" placeholder="${esc(np.heure)}"></div>`);
+    + `<div class="grp"><span class="lbl">Heure de prise de vue (hhmmss : 143015 pour 14 h 30 min 15 s)</span><input class="field" data-nom="heure" inputmode="numeric" maxlength="6" value="${esc(nn.heure)}" placeholder="${esc(np.heure)}"></div>`);
   // métadonnées
   const m = c.meta || readMeta(null);
   h += xBlock("meta", "Métadonnées", esc(m.auteur),
-    `<p class="hint">Rien n'est repris de la photo d'origine : ni localisation GPS, ni date de prise de vue, ni auteur, ni appareil. Le fichier porte à la place les informations ci-dessous.</p>`
+    `<p class="hint">Rien n'est repris de la photo d'origine (lieu, date, appareil) : le fichier porte seulement ces informations.</p>`
     + `<div class="grp"><span class="lbl">Auteur</span><input class="field" data-meta="auteur" value="${esc(m.auteur)}"></div>`
     + `<div class="grp"><span class="lbl">Droits</span><input class="field" data-meta="droits" value="${esc(m.droits)}"></div>`
     + `<div class="grp"><span class="lbl">Description (facultative)</span><input class="field" data-meta="description" value="${esc(m.description)}" placeholder="Ex. : Chien secouru par l'ESAM"><p class="hint">Évitez d'y mettre un lieu précis ou une date.</p></div>`);
   // qualité
   h += xBlock("qualite", "Qualité", `${esc(qn)}, ${ox.W} x ${ox.H}`,
-    `<div class="grp">${chips(QUALITES, S.qualite, "qual")}<p class="hint">${ql === "max" ? `Maximale : ${ox.W} x ${ox.H} px, toute la définition de la photo dans le cadre, sans agrandissement ; le nom du fichier se termine par _max.` : pr ? `Presse : ${ox.W} x ${ox.H} px, pour un journal ou une impression ; le nom du fichier se termine par _presse.` : "Réseaux : la taille recommandée par les réseaux sociaux, fichier léger."} Réglage gardé dans ce navigateur.</p>`
-    + `<p class="hint">Presse est le choix par défaut : le même fichier sert aux réseaux et à la presse. Préférez Réseaux pour un fichier plus léger, à envoyer depuis le terrain avec peu de réseau.</p>${definitionHint(p, ox)}</div>`);
-  // déclinaisons
-  h += xBlock("decl", "Déclinaisons", `<span data-declval="1">${esc(declVal(p))}</span>`,
-    `<p class="hint">La même photo dans plusieurs formats, en une fois : chaque format reprend son dernier cadre réglé (sinon le cadre maximal), les calques suivent. Le nom de chaque fichier se termine par le format (_carre, _story...).</p>`
+    `<div class="grp">${chips(QUALITES, S.qualite, "qual")}<p class="hint">${ql === "max" ? `Maximale : ${ox.W} x ${ox.H} px, toute la définition de la photo dans le cadre ; fichier terminé par _max.` : pr ? `Presse : ${ox.W} x ${ox.H} px, pour un journal ou l'impression ; fichier terminé par _presse.` : "Réseaux : la taille conseillée par les réseaux, fichier léger."}</p>`
+    + `<p class="hint">Peu de réseau sur le terrain : choisissez Réseaux. Choix gardé dans ce navigateur.</p>${definitionHint(p, ox)}</div>`);
+  // déclinaisons (mot de l'équipe technique ; dans l'interface : « Autres formats »)
+  h += xBlock("decl", "Autres formats", `<span data-declval="1">${esc(declVal(p))}</span>`,
+    `<p class="hint">La même photo dans plusieurs formats en une fois, chacun avec son dernier cadre réglé.</p>`
     + `<div class="chips">${FORMATS.filter(x => !x.carrousel).map(x => { const cur = x.id === c.format; return `<label class="chip ck"><input type="checkbox" data-decl="${x.id}"${cur || S.decl[x.id] ? " checked" : ""}${cur ? " disabled" : ""}>${esc(x.nom)}${cur ? " (courant)" : ""}</label>`; }).join("")}</div>`
-    + `<div class="actions" style="margin-top:10px"><button type="button" class="btn small" data-act="exportDecl"${dis}>Exporter les déclinaisons</button></div>`
+    + `<div class="actions" style="margin-top:10px"><button type="button" class="btn small" data-act="exportDecl"${dis}>Exporter dans ces formats</button></div>`
     + `<p class="hint">${S.dirWritable ? "Les fichiers vont dans publication/ (avec leur texte .txt)." : `Un fichier ZIP est téléchargé : les photos, leurs textes .txt <span data-zf="1">${zfTxt()}</span>.`}</p>`);
   h += carrouselBlock(p);
-  // fiche de configuration
-  h += xBlock("fiche", "Fiche de configuration", S.dirWritable ? `enregistrée à côté de la photo${p.ficheOk ? " (à jour)" : ""}` : `${esc(p.name)}.esam.json`,
-    `<div class="actions"><button type="button" class="btn small ghost" data-act="fiche">Exporter la fiche (JSON)</button><label class="btn small ghost" tabindex="0" for="ficheIn">Importer une fiche</label></div><p class="hint">La fiche décrit tout ce qui a été fait sur la photo (format, cadre, couleurs, flous, calques), pour reprendre l'édition plus tard. Avec un dossier de travail ouvert sur ordinateur, elle est enregistrée automatiquement (${esc(p.name)}.esam.json) et reprise à l'ouverture suivante.</p>`);
+  // fiche de configuration (dans l'interface : « fiche de réglages »)
+  h += xBlock("fiche", "Fiche de réglages", S.dirWritable ? `enregistrée à côté de la photo${p.ficheOk ? " (à jour)" : ""}` : `${esc(p.name)}.esam.json`,
+    `<div class="actions"><button type="button" class="btn small ghost" data-act="fiche">Exporter la fiche (JSON)</button><label class="btn small ghost" tabindex="0" for="ficheIn">Importer une fiche</label></div><p class="hint">Un petit fichier (.esam.json) qui garde tous les réglages de la photo, pour la reprendre sur un autre appareil.</p>`);
   // toutes les photos : avertissements des photos modifiées (celles que l'export groupé prendra)
   const mods = S.photos.filter(x => x.modified), warn = mods.filter(x => alertes(x).length);
   h += xBlock("toutes", "Toutes les photos", `${plur(mods.length, "modifiée")}${warn.length ? `, ${warn.length} avec avertissement` : ""}`,
     (warn.length ? `<p class="miss" data-alertes="1">${warn.length === 1 ? "1 photo à vérifier" : `${warn.length} photos à vérifier`} avant l'export groupé :</p><ul class="hint" data-alertes-liste="1">${warn.map(x => `<li><b>${esc(x.name)}</b> : ${esc(alertes(x).join(", "))}</li>`).join("")}</ul>` : "")
-    + `<div class="actions"><button type="button" class="btn small ghost" data-act="exportAll"${dis}>Exporter toutes les photos modifiées</button>${S.dirWritable ? `<button type="button" class="btn small ghost" data-act="exportZip"${dis}>Télécharger un ZIP</button>` : ""}<button type="button" class="btn small ghost" data-act="ficheAll">Exporter toutes les fiches</button><button type="button" class="btn small ghost" data-act="applyAll"${S.photos.length > 1 ? "" : " disabled"}>Copier les réglages de cette photo vers les autres</button></div><label class="ckl"><input type="checkbox" data-zipfiches="1"${S.zipFiches ? " checked" : ""}> Inclure les fiches (.esam.json) dans les ZIP</label><p class="hint">${S.dirWritable ? "Les photos vont dans publication/, avec leur texte (.txt) ; « Télécharger un ZIP » les rassemble en un seul fichier." : `Un seul fichier ZIP (${today().replace(/-/g, "")}_photos-Com-ESAM.zip) : chaque photo, son texte (.txt) et sa fiche si la case ci-dessus est cochée.`}</p><p class="hint">« Copier les réglages » reporte le format, les couleurs, le filtre, le logo, la légende, la date, les animaux et le secteur du nom de fichier, l'auteur et les droits (pas le cadre, ni les flous, ni les flèches, ni la description, ni le code unique).</p>`);
+    + `<div class="actions"><button type="button" class="btn small ghost" data-act="exportAll"${dis}>Exporter toutes les photos modifiées</button>${S.dirWritable ? `<button type="button" class="btn small ghost" data-act="exportZip"${dis}>Télécharger un ZIP</button>` : ""}<button type="button" class="btn small ghost" data-act="ficheAll">Exporter toutes les fiches</button><button type="button" class="btn small ghost" data-act="applyAll"${S.photos.length > 1 ? "" : " disabled"}>Copier les réglages de cette photo vers les autres</button></div><label class="ckl"><input type="checkbox" data-zipfiches="1"${S.zipFiches ? " checked" : ""}> Inclure les fiches (.esam.json) dans les ZIP</label><p class="hint">${S.dirWritable ? "Les photos vont dans publication/, avec leur texte (.txt) ; « Télécharger un ZIP » les rassemble en un seul fichier." : `Un seul fichier ZIP (${today().replace(/-/g, "")}_photos-Com-ESAM.zip) : chaque photo, son texte (.txt) et sa fiche si la case ci-dessus est cochée.`}</p><p class="hint">« Copier les réglages » reporte format, couleurs, logo, légende, nom du fichier et auteur ; pas le cadre, les flous ni les flèches.</p>`);
   // cette photo : à part, en fin de panneau
   h += `<hr class="sep">` + xBlock("photo", "Cette photo", "réinitialiser, retirer de la liste",
     `<div class="actions"><button type="button" class="btn small ghost" data-act="reset">Tout réinitialiser</button><button type="button" class="btn small ghost danger" data-act="remove">Retirer de la liste</button></div>`);
@@ -2860,10 +2945,10 @@ function carrouselCtl(c){
 function carrouselBlock(p){
   const c = p.cfg, f = fmtOf(c), fk = fmtById("carrousel", c), stem = stemOfJpg(outName(p));
   let h = `<details class="sub" id="carBlock"${S.carrousel ? " open" : ""}><summary><span>Carrousel Instagram</span><span class="sv">${fk.n} diapositives ${fk.forme === "portrait" ? "portrait 4:5" : "carrées"}</span></summary>`
-    + `<p class="hint">Une bande panoramique de ${fk.w} x ${fk.h} px, découpée en ${fk.n} diapositives de 1080 x ${fk.h}. Publiez les images dans l'ordre : le panorama défile d'une diapositive à l'autre.</p>`
+    + `<p class="hint">${fk.n} diapositives de 1080 x ${fk.h} px, à publier dans l'ordre : le panorama défile de l'une à l'autre.</p>`
     + carrouselCtl(c);
   if(f.n) h += `<p class="hint">Sur l'aperçu, les pointillés jaunes montrent les coupes entre diapositives. Le cadre de la bande se règle dans l'onglet Cadre ; logo, textes et flous suivent.</p>`;
-  else h += `<p class="hint">La photo est au format ${esc(f.nom)} : la bande reprend le dernier cadre réglé au format Carrousel (sinon le cadre maximal), les calques gardent leur place en fraction de l'image.</p><div class="actions"><button type="button" class="btn small ghost" data-act="carFmt">Régler le cadre du carrousel</button></div>`;
+  else h += `<p class="hint">La photo est au format ${esc(f.nom)} : le carrousel reprend le dernier cadre réglé au format Carrousel.</p><div class="actions"><button type="button" class="btn small ghost" data-act="carFmt">Régler le cadre du carrousel</button></div>`;
   h += `<div class="actions" style="margin-top:10px"><button type="button" class="btn small primary" data-act="exportCar"${S.busy ? " disabled" : ""}>Exporter le carrousel</button></div>`
     + `<p class="hint">${S.dirWritable ? `Les diapositives vont dans publication/ (${esc(stem)}_carrousel-1.jpg...).` : `Un fichier ZIP est téléchargé : ${esc(stem)}_carrousel-1.jpg à _carrousel-${fk.n}.jpg, avec le texte .txt <span data-zf="1">${zfTxt()}</span>.`} Toujours en qualité réseaux (1080 px de large par diapositive).</p></details>`;
   return h;
@@ -2892,15 +2977,16 @@ function avapBlock(p){
   return `<div class="sub" id="avap"><div class="lbl">Avant / Après</div>`
     + (aq ? `<div class="grp"><span class="lbl">Photo « Après »</span>${photoChips(p, aq, "aapick", true)}</div>` : "")
     + `<div class="actions"><button type="button" class="btn small primary" data-act="avantApres"${aq ? "" : " disabled"}>Avant / Après</button></div>`
-    + `<p class="hint">${aq ? `En un clic, deux bandes : ${esc(p.name)} « Avant » et ${esc(aq.name)} « Après », ${sensFor(p) === "v" ? "côte à côte (format carré ou paysage)" : "empilées (format portrait ou story)"}, étiquettes jaunes, séparateur blanc. Chaque bande se recadre ensuite au doigt.` : "Chargez une deuxième photo (la même scène après l'intervention) avec le bouton « + » de la pellicule."}</p></div>`;
+    + `<p class="hint">${aq ? `En un clic : ${esc(p.name)} « Avant » et ${esc(aq.name)} « Après », ${sensFor(p) === "v" ? "côte à côte" : "empilées"}. Chaque bande se recadre ensuite au doigt.` : "Chargez une deuxième photo (la même scène après l'intervention) avec le bouton « + » de la pellicule."}</p></div>`;
 }
+const TAP2 = "Sur la photo, touchez-le deux fois pour le réécrire.";
 function layerEditor(l){
   let h = `<div class="sub" id="leditor"><div class="row"><div class="lbl">${esc(TYPES[l.type])}</div><button type="button" class="btn small ghost" data-act="ldone" style="flex:none">Terminé</button></div>`;
   if(l.type === "titre" || l.type === "texte" || l.type === "carte"){
     h += `<div class="grp"><textarea class="field" data-ltext="1" rows="2" aria-label="Texte" placeholder="${l.type === "titre" ? "Ex. : Chien secouru en Belledonne" : l.type === "carte" ? "Ex. : Drone" : "Ex. : 3 h de marche, 1 200 m de dénivelé"}">${esc(l.texte || "")}</textarea>`;
-    h += `<p class="hint">${l.type === "titre" ? "Le titre ne revient à la ligne que là où vous appuyez sur Entrée : sa taille se règle avec la poignée jaune ou le curseur Taille, les poignées blanches l'étirent en largeur ou en hauteur." : l.type === "texte" ? "Le texte revient à la ligne dans la largeur de la zone (poignée blanche du bord droit ou curseur), indépendamment de sa taille ; la poignée du bas l'étire en hauteur." : "Le texte revient à la ligne dans la carte ; les poignées blanches règlent sa largeur et sa hauteur."}</p></div>`;
+    h += `<p class="hint">${l.type === "titre" ? "Nouvelle ligne avec Entrée seulement." : l.type === "texte" ? "Le texte revient à la ligne dans la largeur de la zone (poignée blanche)." : "Le texte revient à la ligne dans la carte."} ${TAP2}</p></div>`;
   }
-  if(l.type === "signature") h += `<div class="grp"><input class="field" data-ltext="1" aria-label="Texte de la signature" value="${esc(l.texte || "")}"></div>`;
+  if(l.type === "signature") h += `<div class="grp"><input class="field" data-ltext="1" aria-label="Texte de la signature" value="${esc(l.texte || "")}"><p class="hint">${TAP2}</p></div>`;
   if(l.type === "logo") h += `<div class="grp"><span class="lbl">Présentation</span>${chips([["cartouche","Cartouche ESAM"],["logo","Logo seul"]], l.mode, "lmode")}</div>`;
   if(l.type === "titre" || l.type === "texte"){
     h += `<div class="grp"><span class="lbl">Couleur</span>${swatches(l.couleur, "lcol")}</div>`;
@@ -2959,8 +3045,12 @@ function layerEditor(l){
   h += range("Taille", "ls", Math.round(l.s*100), 20, 400, " %");
   if(l.type !== "coin") h += range("Rotation", "lrot", Math.round(l.rot || 0), -180, 180, "°");
   const ls = selected().cfg.calques, i = ls.indexOf(l);
-  h += `<div class="actions">${l.type !== "coin" ? `<button type="button" class="btn small ghost" data-act="lcenter">Centrer</button>` : ""}<button type="button" class="btn small ghost" data-act="lreset">Taille, proportions et rotation d'origine</button></div>`;
-  h += `<div class="actions" style="margin-top:8px"><button type="button" class="btn small ghost" data-act="ldup" title="Copie décalée, posée au-dessus (Ctrl+D)">Dupliquer</button><button type="button" class="btn small ghost" data-act="lmonter" title="Passer au-dessus de l'élément suivant"${i < ls.length - 1 ? "" : " disabled"}>Monter</button><button type="button" class="btn small ghost" data-act="ldescendre" title="Passer sous l'élément précédent"${i > 0 ? "" : " disabled"}>Descendre</button><button type="button" class="btn small ghost danger" data-act="delLayer">Supprimer</button></div></div>`;
+  h += `<div class="actions">${l.type !== "coin" ? `<button type="button" class="btn small ghost" data-act="lcenter">Centrer</button>` : ""}<button type="button" class="btn small ghost" data-act="lreset" title="Taille, proportions et rotation d'origine">Taille d'origine</button></div>`;
+  // rangée d'actions : l'ordre (monter, descendre) en une seule commande à deux boutons, puis Dupliquer et Supprimer
+  h += `<div class="actions lacts"><span class="seg" role="group" aria-label="Ordre"><span class="seg-l" aria-hidden="true">Ordre</span>`
+    + `<button type="button" class="btn small ghost" data-act="lmonter" aria-label="Monter" title="Monter (passer au-dessus)"${i < ls.length - 1 ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>`
+    + `<button type="button" class="btn small ghost" data-act="ldescendre" aria-label="Descendre" title="Descendre (passer en dessous)"${i > 0 ? "" : " disabled"}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button></span>`
+    + `<button type="button" class="btn small ghost" data-act="ldup" title="Copie décalée, posée au-dessus (Ctrl+D)">Dupliquer</button><button type="button" class="btn small ghost danger" data-act="delLayer">Supprimer</button></div></div>`;
   return h;
 }
 /* rend visible le réglage du calque choisi (sur téléphone, juste sous l'aperçu collant) */
@@ -2996,6 +3086,7 @@ function rememberSecteur(s){
   try { localStorage.setItem("esam-picture:secteurs", JSON.stringify(S.secteurs)); } catch(e){}
 }
 try { S.secteurs = JSON.parse(localStorage.getItem("esam-picture:secteurs") || "[]"); } catch(e){}
+const LEGERE = `<p class="hint warn" data-legere="1">Légère : un visage ou une plaque peut rester reconnaissable. Vérifiez sur l'aperçu, ou choisissez Moyenne.</p>`;
 function addZone(p){
   const c = cropRef(p), z = {id:uid(), forme:"ellipse", mode:"doux", force:2, x:c.x + c.w/2, y:c.y + c.h/2, w:c.w*0.22, h:c.h*0.22, angle:0};
   p.cfg.flous = (p.cfg.flous || []).concat([z]); S.fsel = z.id;
@@ -3045,6 +3136,8 @@ function addLayer(p, type){
 }
 $("panel").addEventListener("click", e => {
   const b = e.target.closest("button, label"); if(!b || b.tagName === "LABEL") return;
+  if(b.dataset.vopen){ openVideo(b.dataset.vopen); return; }   // état vide (emptyMain)
+  if(b.dataset.addph){ $("fileIn").click(); return; }
   const p = selected(); if(!p) return;
   S.hint = null;   // une consigne de geste ne vaut que jusqu'à l'action suivante
   const d = b.dataset, c = p.cfg;
@@ -3096,7 +3189,7 @@ $("panel").addEventListener("click", e => {
   }
   else if(d.msepc){ c.montage.sepCouleur = d.msepc; }
   else if(d.csel){ S.csel = d.csel; }
-  else if(d.lup || d.ldown){ moveLayer(p, d.lup || d.ldown, d.lup ? -1 : 1); }
+  else if(d.lup || d.ldown){ moveLayer(p, d.lup || d.ldown, d.lup ? 1 : -1); }   // liste dans l'ordre de l'empilement : monter = passer au-dessus
   else if(d.ldel){ S.csel = d.ldel; delLayer(p); return; }
   else if(d.lmode || d.lcol || d.lfond || d.lepais || d.lcoin || d.lstyle || d.lforme || d.llien){ const l = c.calques.find(x => x.id === S.csel); if(l){ if(d.lmode) l.mode = d.lmode; if(d.lcol) l.couleur = d.lcol; if(d.lfond) l.fond = d.lfond; if(d.lepais) l.epais = +d.lepais; if(d.lcoin) l.coin = d.lcoin; if(d.lstyle) l.style = d.lstyle; if(d.lforme) l.forme = d.lforme; if(d.llien) l.lien = d.llien === "1"; } }
   else if(d.lsrc){ const l = c.calques.find(x => x.id === S.csel); if(l && l.type === "zoom") setZoomSrc(p, l, d.lsrc === "self" ? null : S.photos.find(x => x.id === d.lsrc)); }
@@ -3290,13 +3383,26 @@ function refreshLayerList(p){
 /* « Cette photo » de l'onglet Export et copies vers les autres photos : rien n'est perdu sur un appui malheureux,
    chaque action propose « Annuler » dans un toast (6 s) */
 function showMain(){ $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; document.body.classList.add("loaded"); }
+/* écran principal sans aucune photo (vidéo fermée sans capture, dernière photo retirée alors qu'une vidéo reste) : un vrai
+   état vide qui dit quoi faire, onglets inactifs, ni aperçu ni « Original » ; la première photo choisie (select) le défait */
+function emptyMain(){
+  const on = !S.photos.length;
+  $("main").classList.toggle("vide", on);
+  Array.prototype.forEach.call($("tabs").children, t => { t.disabled = on; });
+  if(!on) return;
+  const v = S.videos[S.videos.length - 1];
+  $("pname").textContent = "";
+  $("panel").innerHTML = `<div class="vempty"><h3>Aucune image pour l'instant</h3><p>${v ? "Rouvrez la vidéo et touchez « Capturer cette image » pour en faire une photo, ou ajoutez des photos." : "Ajoutez des photos."}</p>`
+    + `<div class="actions">${v ? `<button type="button" class="btn primary" data-vopen="${v.id}">Rouvrir la vidéo</button>` : ""}<button type="button" class="btn${v ? "" : " primary"}" data-addph="1">Ajouter des photos</button></div></div>`;
+  updateHistUI();
+}
 /* retirer de la liste : la photo (fiche, historique, cache) reste en mémoire le temps du toast ; « Annuler » la remet à
    sa place dans la pellicule et rend la sélection (calque, zone) */
 function removePhoto(p){
   const i = S.photos.indexOf(p); if(i < 0) return;
   const sel = {fsel:S.fsel, csel:S.csel, lsub:S.lsub, zsel:S.zsel};
   S.photos = S.photos.filter(x => x !== p);
-  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; updateHistUI(); if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; } renderFilm(); }
+  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; updateHistUI(); if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; } else emptyMain(); renderFilm(); }
   else select(S.photos[Math.min(i, S.photos.length - 1)].id);
   toast(`${p.name} retirée de la liste`, "Annuler", () => {
     if(S.photos.indexOf(p) >= 0) return;
@@ -3426,7 +3532,7 @@ function modPut(m){
    S.modEdit = {act: save|rename|del, id, val, err} (transitoire) ; le champ ou le bouton de confirmation prend le focus,
    Échap ou « Annuler » referment et rendent le focus au bouton d'origine */
 function modEdit(o){
-  const prev = S.modEdit; S.modEdit = o; renderPanel();
+  const prev = S.modEdit; S.modEdit = o; if(o) S.xopen.modeles = true; renderPanel();
   if(o){
     const f = $("panel").querySelector(o.act === "del" ? '[data-modact="delok"]' : "#modNom");
     if(f){ revealIn(f.closest(".mod") || f.closest("#modeles")); try { f.focus({preventScroll:true}); } catch(e){ f.focus(); } if(f.select) f.select(); }
@@ -3488,20 +3594,24 @@ function modForm(e){
     + `<div class="actions"><button type="submit" class="btn small primary">Enregistrer</button><button type="button" class="btn small ghost" data-modcancel="1">Annuler</button></div></form>`;
 }
 function modResume(m){ const n = m.calques.length, t = []; m.calques.forEach(l => { const x = TYPES[l.type].toLowerCase(); if(t.indexOf(x) < 0) t.push(x); }); return `${n} élément${n > 1 ? "s" : ""} : ${t.join(", ")}`; }
-function modelesPanel(p){
+/* bloc Modèles de l'onglet Calques : en tête et ouvert quand la photo n'a aucun calque (lead : le chemin le plus court),
+   sinon bloc repliable en fin de panneau (S.xopen.modeles, ouvert d'office pendant une saisie) */
+function modelesPanel(p, lead){
   const list = modAll(), def = modDefId(), user = list.some(m => !m.integre), ed = S.modEdit;
-  let h = `<div class="sub" id="modeles"><div class="lbl">Modèles</div>`
-    + `<p class="hint">Un modèle garde la mise en page de cette photo (éléments, textes, grille) pour la poser en un geste sur une autre photo. Il reste dans ce navigateur ; « Exporter » en fait un fichier à partager avec l'équipe.</p>`
-    + `<div class="actions"><button type="button" class="btn small" data-act="modSave"${p.cfg.calques.length ? "" : " disabled"}${ed && ed.act === "save" ? ' aria-expanded="true"' : ""}>Enregistrer comme modèle</button><label class="btn small ghost" tabindex="0" for="modeleIn">Importer un modèle</label></div>`
+  const acts = `<div class="actions"><button type="button" class="btn small" data-act="modSave"${p.cfg.calques.length ? "" : " disabled"}${ed && ed.act === "save" ? ' aria-expanded="true"' : ""}>Enregistrer comme modèle</button><label class="btn small ghost" tabindex="0" for="modeleIn">Importer un modèle</label></div>`
     + (ed && ed.act === "save" ? modForm(ed) : "");
+  let h = lead ? `<div class="sub mlead" id="modeles"><div class="lbl">Partir d'un modèle</div><p class="hint">La mise en page en un geste ; chaque élément se modifie ensuite.</p>`
+    : `<details class="sub" id="modeles" data-x="modeles"${S.xopen.modeles || ed ? " open" : ""}><summary><span>Modèles</span><span class="sv">${esc(list.map(m => m.nom).join(", "))}</span></summary>`
+      + `<p class="hint">Pose en un geste une mise en page enregistrée (éléments, textes, grille). Gardés dans ce navigateur ; « Exporter » les partage avec l'équipe.</p>` + acts;
   h += `<ul class="mods">${list.map(m => { const id = esc(m.id), me = ed && ed.id === m.id ? ed : null; return `<li class="mod" data-mod="${id}"><div class="mhead"><b>${esc(m.nom)}</b><small>${esc(modResume(m))}${m.integre ? " · modèle intégré" : ""}</small></div>`
     + (me && me.act === "rename" ? modForm(me) : me && me.act === "del" ? `<div class="modconf" role="group" aria-labelledby="modConfT"><p id="modConfT"><b>Supprimer ce modèle ?</b> Les photos où il est déjà posé ne changent pas.</p><div class="actions"><button type="button" class="btn small danger" data-modact="delok" data-mid="${id}">Supprimer</button><button type="button" class="btn small ghost" data-modcancel="1">Annuler</button></div></div>` : "")
-    + `<div class="actions"${me ? " hidden" : ""}><button type="button" class="btn small" data-modact="apply" data-mid="${id}" title="Remplace les éléments de la photo">Appliquer</button><button type="button" class="btn small ghost" data-modact="add" data-mid="${id}" title="Ajoute ses éléments à ceux de la photo">Ajouter</button>`
+    + `<div class="actions"${me ? " hidden" : ""}><button type="button" class="btn small${lead ? " primary" : ""}" data-modact="apply" data-mid="${id}" title="Remplace les éléments de la photo">Appliquer</button><button type="button" class="btn small ghost" data-modact="add" data-mid="${id}" title="Ajoute ses éléments à ceux de la photo">Ajouter</button>`
     + (m.integre ? "" : `<button type="button" class="btn small ghost" data-modact="rename" data-mid="${id}">Renommer</button><button type="button" class="btn small ghost danger" data-modact="del" data-mid="${id}">Supprimer</button>`)
     + `<button type="button" class="btn small ghost" data-modact="export" data-mid="${id}">Exporter</button></div>`
     + `<label class="ckl"><input type="checkbox" data-moddef="${id}"${m.id === def ? " checked" : ""}> Appliquer aux nouvelles photos</label></li>`; }).join("")}</ul>`;
-  if(!user) h += `<p class="hint">Modèles intégrés, proposés tant qu'aucun modèle n'est enregistré.</p>`;
-  return h + `</div>`;
+  if(lead) h += acts;
+  if(!user && !lead) h += `<p class="hint">Modèles intégrés, proposés tant qu'aucun modèle n'est enregistré.</p>`;
+  return h + (lead ? `</div>` : `</details>`);
 }
 $("modeleIn").addEventListener("change", async e => {
   const fl = Array.prototype.slice.call(e.target.files); e.target.value = "";
@@ -3573,7 +3683,7 @@ async function withMeta(blob, meta){
 /* qualité d'export (préférence de l'utilisateur, localStorage, pas dans la fiche) : réseaux (taille du format, JPEG 92 %),
    presse (dimensions doublées, côté long limité à 4096 px, JPEG 97 %, suffixe _presse ; choix par défaut) ou max (toute la
    définition de la photo d'origine dans le cadre, sans agrandissement, côté long limité à 4096 px, JPEG 97 %, suffixe _max) */
-const QUALITES = [["reseaux", "Réseaux", "JPEG 92 %, taille du format"], ["presse", "Presse", "JPEG 97 %, dimensions doublées"], ["max", "Maximale", "JPEG 97 %, définition de la photo"]];
+const QUALITES = [["reseaux", "Réseaux", "taille du format, fichier léger"], ["presse", "Presse", "dimensions doublées"], ["max", "Maximale", "toute la définition"]];
 const QUAL_SUFFIXE = {reseaux:"", presse:"_presse", max:"_max"};
 function readQualite(v){ return QUALITES.some(x => x[0] === v) ? v : "presse"; }
 const PRESSE_MAX = 4096;
@@ -3871,7 +3981,7 @@ async function addVideos(items){
   if(!S.photos.length && S.videos.length){
     // pas encore de photo : on ouvre directement la première vidéo pour en extraire des images
     $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; document.body.classList.add("loaded");
-    renderFilm(); openVideo(S.videos[S.videos.length - 1].id);
+    renderFilm(); emptyMain(); openVideo(S.videos[S.videos.length - 1].id);
   } else renderFilm();
 }
 function videoThumb(v){
@@ -3979,7 +4089,7 @@ vd.addEventListener("click", async e => {
   if(a === "bstep"){ VB.step = VB_STEPS.indexOf(+b.dataset.s) >= 0 ? +b.dataset.s : 2; burstUI(); return; }
   if(a === "burst"){ runBurst(); return; }
   if(a === "bstop"){ VB.stop = true; return; }
-  if(a === "close"){ VB.stop = true; vel.pause(); vel.removeAttribute("src"); vel.load(); vd.close(); if(S.photos.length){ renderFilm(); if(!selected()) select(S.photos[0].id); } else if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; } return; }
+  if(a === "close"){ VB.stop = true; vel.pause(); vel.removeAttribute("src"); vel.load(); vd.close(); if(S.photos.length){ renderFilm(); if(!selected()) select(S.photos[0].id); } else if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; } else emptyMain(); return; }
   if(a === "play"){ if(vel.paused) vel.play(); else vel.pause(); return; }
   if(a === "step") { vstep(+b.dataset.dt); return; }
   if(a === "capture"){

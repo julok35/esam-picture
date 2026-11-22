@@ -270,6 +270,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
 
   // Calques
   await page.click('[data-tab="calques"]');
+  await deplier(page, "plus");   // 0.21 : texte, cercle, zoom et éléments de cadre dans « Plus d'éléments »
   for (const t of ["logo", "titre", "texte", "legende", "fleche", "cercle"]) await page.click(`[data-addl="${t}"]`);
   check((await page.$$('[data-csel]')).length === 6, "six calques ajoutés");
   await page.click('[data-csel]:nth-of-type(1)');
@@ -315,7 +316,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   check(!JSON.stringify(cf).includes("_box"), "pas de champ de travail dans la fiche");
   await page.click('[data-csel]:has-text("Titre")');
   await page.$eval('input[data-ls]', el => { el.value = 180; el.dispatchEvent(new Event("input", { bubbles: true })); });
-  await page.click('[data-grille="0"]');
+  await deplier(page, "grille"); await page.click('[data-grille="0"]');
   cf = await cfgOf();
   check(cf.grille.aimant === false, "grille désactivable");
   await page.click('[data-act="ldone"]');
@@ -403,7 +404,8 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   cf = await cfgOf();
   const dup = cf.calques[ci + 1];
   check(cf.calques.length === 13 && dup.type === "cercle" && dup.id !== cer1.id && Math.abs(dup.x - cer1.x - 0.03) < 1e-9 && Math.abs(dup.y - cer1.y - 0.03) < 1e-9 && dup.ar === cer1.ar && dup.ey === cer1.ey, "dupliquer : copie décalée posée juste au-dessus");
-  check(await page.$$eval("#panel .list li", lis => lis.findIndex(li => li.getAttribute("aria-selected") === "true")) === ci + 1, "la copie devient le calque choisi");
+  // la liste suit l'ordre de l'empilement (0.21) : le calque du dessus en tête
+  check(await page.$$eval("#panel .list li", lis => lis.length - 1 - lis.findIndex(li => li.getAttribute("aria-selected") === "true")) === ci + 1, "la copie devient le calque choisi");
   await page.click('[data-act="ldescendre"]'); await page.waitForTimeout(200);
   cf = await cfgOf();
   check(cf.calques[ci].id === dup.id && cf.calques[ci + 1].id === cer1.id, "descendre : la copie passe sous l'original");
@@ -705,6 +707,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   const vSeek = t => vpage.evaluate(t => new Promise(r => { const v = document.getElementById("vel"); v.addEventListener("seeked", () => r(), { once: true }); v.currentTime = t; }), t);
   const vInfo0 = await vpage.textContent("#vbInfo"), vdur = await vpage.evaluate(() => document.getElementById("vel").duration);
   check(await vpage.isVisible("#vburst") && /^\d+ images?, une toutes les 2 s/.test(vInfo0) && (await vpage.getAttribute('[data-vact="bstep"][data-s="2"]', "aria-pressed")) === "true", `bloc Rafale : pas de 2 s par défaut (${vInfo0}, durée ${vdur})`);
+  await vpage.click("#vburst > summary"); await vpage.waitForTimeout(100);   // 0.21 : rafale repliée sous la lecture et la capture
   await vSeek(0.5); await vpage.click('[data-vact="bstart"]');
   await vSeek(2.5); await vpage.click('[data-vact="bend"]');
   await vpage.click('[data-vact="bstep"][data-s="1"]');
@@ -793,6 +796,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   await npage.click('[data-addl="logo"]'); await npage.click('[data-addl="titre"]');
   await npage.fill("textarea[data-ltext]", "Modèle test"); await npage.waitForTimeout(500);
   await npage.click('[data-act="ldone"]');
+  await deplier(npage, "modeles");   // 0.21 : avec des calques, les modèles sont repliés en fin de panneau
   await npage.click('[data-act="modSave"]'); await npage.waitForTimeout(200);
   check(await npage.isVisible("#modeles form.modform #modNom") && (await npage.evaluate(() => document.activeElement.id)) === "modNom" && (await npage.inputValue("#modNom")) === "Modèle 1", "« Enregistrer comme modèle » : champ du nom dans le bloc Modèles, prêt à la saisie, nom proposé");
   await npage.fill("#modNom", "  "); await npage.click('#modeles form.modform [type="submit"]'); await npage.waitForTimeout(150);
@@ -891,7 +895,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   check(!(await npage.isVisible('[data-act="exportCar"]')), "bloc Carrousel replié par défaut");
   await npage.click("#carBlock summary"); await npage.waitForTimeout(300);
   const shK1 = await nShot();
-  check(shK1 !== shK0 && await npage.isVisible('[data-act="exportCar"]') && (await npage.textContent("#carBlock")).includes("Publiez les images dans l'ordre : le panorama défile d'une diapositive à l'autre"), "bloc Carrousel déplié : lignes de coupe sur l'aperçu, texte d'aide");
+  check(shK1 !== shK0 && await npage.isVisible('[data-act="exportCar"]') && (await npage.textContent("#carBlock")).includes("à publier dans l'ordre : le panorama défile de l'une à l'autre"), "bloc Carrousel déplié : lignes de coupe sur l'aperçu, texte d'aide");
   await noToast(); await nShow("#carBlock"); await npage.waitForTimeout(200);
   await npage.screenshot({ path: path.join(caps, `${label}_export_carrousel.png`) });
   const cfK = await nCfg("SEC_A.jpg");
@@ -1300,7 +1304,7 @@ await section("export 390x844", async () => {
   check(await pg.isVisible('[data-act="doneCopy"]'), "confirmation : « Copier le texte » quand un texte existe");
   // blocs dépliés gardés après une reconstruction du panneau
   await deplier(pg, "qualite"); await pg.click('[data-qual="reseaux"]'); await pg.waitForTimeout(200);
-  check(await pg.$eval('details[data-x="qualite"]', d => d.open) && await pg.$eval('details[data-x="nom"]', d => d.open) && (await pg.textContent('details[data-x="qualite"] summary')).includes("Réseaux, 1080 x 1080") && (await pg.textContent('details[data-x="qualite"]')).includes("Préférez Réseaux pour un fichier plus léger"), "blocs dépliés gardés après reconstruction du panneau, valeur du titre à jour, conseil sur Réseaux");
+  check(await pg.$eval('details[data-x="qualite"]', d => d.open) && await pg.$eval('details[data-x="nom"]', d => d.open) && (await pg.textContent('details[data-x="qualite"] summary')).includes("Réseaux, 1080 x 1080") && (await pg.textContent('details[data-x="qualite"]')).includes("Peu de réseau sur le terrain : choisissez Réseaux"), "blocs dépliés gardés après reconstruction du panneau, valeur du titre à jour, conseil sur Réseaux");
   // export groupé : photos avec avertissement annoncées avant, comptées après
   await deplier(pg, "toutes");
   const tt = await pg.textContent('details[data-x="toutes"]');
@@ -1441,6 +1445,117 @@ const ATTENDUS = {
   "v0.15.esam.json": c => c.flous.length === 2 && c.flous[1].forme === "trace" && c.flous[1].pts.length === 4 && c.flous[1].ep === 0.1 && c.flous[1].mode === "pixel" && c.inclinaison === 2,
   "reference.esam.json": c => c.inclinaison === 3 && c.flous[1].forme === "trace" && c.calques.length === 8 && calque(c, "zoom").etiquette === "Zoom"
 };
+/* interface (0.21) : accueil (promesse et bouton d'abord, le reste en second plan), onglet Calques à la fréquence d'usage
+   (modèles d'abord sans calque, ajouts rares repliés, liste dans l'ordre de l'empilement, geste d'écriture rappelé),
+   « Original » dans l'en-tête, un seul « + » sur téléphone, pellicule nommée, formats en grille, flous (sans FaceDetector,
+   intensité Légère, pinceau en bascule), état vide après une vidéo fermée sans capture */
+await section("interface 390x844", async () => {
+  const vp = { width: 390, height: 844 };
+  const ctx = await browser.newContext({ viewport: vp, hasTouch: true, acceptDownloads: true });
+  const pg = await ctx.newPage();
+  const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  await pg.goto(base);
+  const boite = sel => pg.evaluate(sel => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null; }, sel);
+
+  // accueil : la promesse, « rien n'est envoyé » et le bouton principal d'abord ; dossier et fiche en second plan, détail replié
+  const home = await pg.textContent("#home"), prim = await boite("#filesLbl");
+  const ordre = await pg.evaluate(() => !!(document.getElementById("filesLbl").compareDocumentPosition(document.querySelector("#home .alt")) & Node.DOCUMENT_POSITION_FOLLOWING));
+  check(home.includes("rien n'est envoyé sur Internet") && home.includes("en rechoisissant le même fichier") && prim && prim.b < vp.height * 0.6 && ordre && !(await pg.$eval("#home .alt details", d => d.open)), `accueil : promesse, confidentialité et bouton principal en tête (bas du bouton à ${prim && Math.round(prim.b)} px), dossier et fiche en second plan, détail replié`);
+
+  await pg.setInputFiles("#fileIn", [await fakePhoto(ctx, 1600, 1200, "INT_A.jpg"), await fakePhoto(ctx, 1600, 1200, "INT_B.jpg")]);
+  await pg.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 2);
+  await pg.click('#film .th[title^="INT_A.jpg"]'); await pg.waitForTimeout(200);
+
+  // en-tête : « Original » au-dessus de l'aperçu, sans le recouvrir ; un seul « + » (celui de la pellicule)
+  const ob = await boite("#origBtn"), sb = await boite("#stage");
+  check(ob && sb && ob.b <= sb.y && !(await pg.isVisible("#addBtn")) && await pg.isVisible("#film .th.add"), `« Original » dans l'en-tête, hors de l'aperçu (bas ${ob && Math.round(ob.b)}, haut de la scène ${sb && Math.round(sb.y)}) ; un seul « + » sur téléphone`);
+  const tt = await boite(".top .ttl"), ttw = await pg.$eval(".top .ttl", el => el.scrollWidth <= el.clientWidth + 1);
+  check(tt && ttw, "titre de l'en-tête entier à 390 px");
+
+  // Calques sans calque : les modèles d'abord ; quatre ajouts visibles, les autres repliés ; grille repliée avec sa valeur
+  await pg.click('[data-tab="calques"]'); await pg.waitForTimeout(150);
+  const first = await pg.$eval("#panel", el => el.firstElementChild && el.firstElementChild.id);
+  const vis = async t => pg.isVisible(`[data-addl="${t}"]`);
+  check(first === "modeles" && await pg.isVisible('#modeles [data-modact="apply"][data-mid="@standard"]'), "photo sans calque : le panneau s'ouvre par les modèles");
+  check((await vis("logo")) && (await vis("titre")) && (await vis("legende")) && (await vis("fleche")) && !(await vis("texte")) && !(await vis("biais")) && !(await pg.isVisible('[data-grille="0"]')) && (await pg.textContent('details[data-x="grille"] .sv')).length > 0, "ajouts : logo, titre, légende, flèche visibles ; le reste et la grille repliés");
+  check((await pg.textContent('[data-addl="biais"]')).includes("bande en diagonale") && (await pg.textContent('[data-addl="coin"]')).includes("angle aux bandes ESAM") && (await pg.textContent('[data-addl="carte"]')).includes("encadré de texte"), "Biais, Coin et Carte expliqués en trois mots");
+  await pg.screenshot({ path: path.join(caps, "telephone_calques_modeles.png") });
+
+  // modèle appliqué : liste dans l'ordre de l'empilement (le dessus en tête), modèles repliés en fin de panneau
+  await pg.click('#modeles [data-modact="apply"][data-mid="@standard"]'); await pg.waitForTimeout(250);
+  const cfgA = () => pg.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith("esam-picture:INT_A.jpg|")); return JSON.parse(localStorage.getItem(k)); });
+  let types = (await cfgA()).calques.map(l => l.type);
+  const lignes = () => pg.$$eval("#panel .list li button.sel", bs => bs.map(b => b.textContent));
+  let li = await lignes();
+  check(types.join() === "logo,legende,signature" && li[0].startsWith("Signature") && li[2].startsWith("Logo") && !(await pg.$eval("#modeles", d => d.open)) && (await pg.$eval("#modeles", d => d.tagName)) === "DETAILS", `liste du dessus au dessous (${li.join(" / ")}), ordre de dessin ${types.join(", ")} ; modèles repliés`);
+  const logoId = (await cfgA()).calques[0].id;
+  check(await pg.isDisabled('#panel .list li:first-child [data-lup]') && await pg.isDisabled('#panel .list li:last-child [data-ldown]') && (await pg.getAttribute(`[data-lup="${logoId}"]`, "aria-label")) === "Monter : Logo ESAM", "flèche haut = monter (désactivée en tête), flèche bas = descendre (désactivée en bas), noms accessibles");
+  await pg.click(`[data-lup="${logoId}"]`); await pg.waitForTimeout(200);
+  types = (await cfgA()).calques.map(l => l.type); li = await lignes();
+  check(types.join() === "legende,logo,signature" && li[1].startsWith("Logo"), `flèche haut : le logo passe au-dessus de la légende (dessin ${types.join(", ")}, liste ${li.join(" / ")})`);
+  await pg.screenshot({ path: path.join(caps, "telephone_calques_liste.png") });
+
+  // titre : le geste d'écriture rappelé dans le réglage et sur la scène ; rangée d'actions allégée
+  await pg.click('[data-addl="titre"]'); await pg.waitForTimeout(250);
+  check((await pg.textContent("#leditor")).includes("touchez-le deux fois") && (await pg.textContent("#tagMode")) === "Touchez deux fois pour écrire", "titre : « deux fois pour écrire » dans le réglage et sur la scène");
+  const acts = await pg.$$eval("#leditor .lacts > *", els => els.map(e => e.className));
+  check(acts.length === 3 && /seg/.test(acts[0]) && (await pg.getAttribute('#leditor [data-act="lmonter"]', "aria-label")) === "Monter" && await pg.isDisabled('#leditor [data-act="lmonter"]'), `réglage du calque : ordre groupé, Dupliquer, Supprimer (${acts.length} éléments)`);
+  await pg.fill("textarea[data-ltext]", "Interface"); await pg.waitForTimeout(500);
+  await pg.click('[data-act="ldone"]'); await pg.waitForTimeout(150);
+  check((await pg.textContent("#tagMode")) === "Touchez un élément pour le choisir", "sans calque choisi : consigne pour en choisir un");
+  await deplier(pg, "plus");
+  check(await vis("biais") && await vis("zoom"), "« Plus d'éléments » déplié : zoom et éléments de cadre");
+
+  // pellicule : nom accessible complet, légende des pastilles
+  const al = await pg.getAttribute('#film .th[title^="INT_A.jpg"]', "aria-label");
+  check(al === "INT_A.jpg, modifiée" && await pg.isVisible("#film .flg") && (await pg.textContent("#film .flg")).includes("exportée"), `pellicule : « ${al} », légende des pastilles`);
+
+  // formats en grille régulière à deux colonnes
+  await pg.click('[data-tab="cadre"]'); await pg.waitForTimeout(150);
+  const fm = await pg.$$eval(".chips.fmts .chip", cs => cs.map(c => Math.round(c.getBoundingClientRect().width)));
+  check((await pg.$eval(".chips.fmts", el => getComputedStyle(el).display)) === "grid" && fm.length === 7 && fm.every(w => Math.abs(w - fm[0]) <= 1), `formats : grille à deux colonnes de largeur égale (${fm.join(", ")})`);
+  await pg.screenshot({ path: path.join(caps, "telephone_cadre_formats.png") });
+
+  // flous : sans FaceDetector, une ligne dit quoi faire ; « Légère » mise en garde ; pinceau en bascule
+  await pg.click('[data-tab="flous"]'); await pg.waitForTimeout(150);
+  check(await pg.isVisible("[data-nofaces]") && (await pg.getAttribute('[data-act="pinceau"]', "class")).includes("mode") && !(await pg.getAttribute('[data-act="pinceau"]', "class")).includes("add"), "flous : visages à poser à la main expliqué, pinceau stylé en bascule");
+  await pg.click('[data-act="addZone"]'); await pg.waitForTimeout(150);
+  check(!(await pg.isVisible("[data-legere]")), "intensité Moyenne : pas de mise en garde");
+  await pg.click('[data-fforce="1"]'); await pg.waitForTimeout(150);
+  check(await pg.isVisible("[data-legere]") && (await pg.textContent("[data-legere]")).includes("reconnaissable"), "intensité Légère : un visage ou une plaque peut rester reconnaissable");
+  await pg.screenshot({ path: path.join(caps, "telephone_flous_legere.png") });
+  check((await pg.textContent('[data-act="delZone"]')) === "Supprimer", "un seul verbe pour détruire un objet : Supprimer");
+
+  // vidéo ouverte puis fermée sans capture : vrai état vide, onglets inactifs, ni aperçu ni « Original »
+  const vpg = await ctx.newPage();
+  vpg.on("pageerror", e => errs.push(String(e)));
+  await vpg.goto(base);
+  const vb64 = await vpg.evaluate(async () => {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 180; const x = c.getContext("2d");
+    const rec = new MediaRecorder(c.captureStream(25), { mimeType: "video/webm" }), chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data); const done = new Promise(r => { rec.onstop = r; });
+    rec.start(); let t = 0;
+    await new Promise(r => { const it = setInterval(() => { x.fillStyle = `hsl(${t * 20},70%,50%)`; x.fillRect(0, 0, 320, 180); t++; if (t > 25) { clearInterval(it); r(); } }, 40); });
+    rec.stop(); await done;
+    return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(",")[1]); fr.readAsDataURL(new Blob(chunks, { type: "video/webm" })); });
+  });
+  await vpg.setInputFiles("#fileIn", [{ name: "VID_0001.webm", mimeType: "video/webm", buffer: Buffer.from(vb64, "base64") }]);
+  await vpg.waitForSelector("#vdlg[open]");
+  await vpg.click('[data-vact="close"]'); await vpg.waitForTimeout(200);
+  const vide = await vpg.evaluate(() => ({ cls: document.getElementById("main").classList.contains("vide"), tabs: Array.from(document.querySelectorAll("#tabs .tab")).every(t => t.disabled), orig: document.getElementById("origBtn").hidden }));
+  check(vide.cls && vide.tabs && vide.orig && !(await vpg.isVisible("#stage")) && await vpg.isVisible("[data-vopen]") && await vpg.isVisible("[data-addph]") && (await vpg.textContent("#panel")).includes("Capturer cette image"), "vidéo fermée sans capture : état vide (rouvrir la vidéo ou ajouter des photos), onglets inactifs, ni aperçu ni « Original »");
+  await vpg.screenshot({ path: path.join(caps, "telephone_video_vide.png") });
+  await vpg.click("[data-vopen]"); await vpg.waitForSelector("#vdlg[open]");
+  await vpg.waitForFunction(() => document.getElementById("vel").readyState >= 2);
+  check(!(await vpg.$eval("#vburst", d => d.open)) && await vpg.isVisible('[data-vact="capture"]'), "dialogue vidéo : lecture et capture d'abord, rafale repliée");
+  await vpg.click('[data-vact="capture"]');
+  await vpg.waitForFunction(() => document.querySelectorAll("#film .th:not(.add):not(.vid)").length === 1);
+  await vpg.click('[data-vact="close"]'); await vpg.waitForTimeout(200);
+  check(!(await vpg.evaluate(() => document.getElementById("main").classList.contains("vide"))) && await vpg.isVisible("#stage") && await vpg.isEnabled('[data-tab="calques"]'), "image capturée : l'écran d'édition revient, onglets actifs");
+  check(errs.length === 0, `aucune erreur de page (${errs.join(" | ")})`);
+  await ctx.close();
+});
+
 await section("fiches anciennes", async () => {
   const dir = path.join(root, "tests", "fiches");
   const files = fs.readdirSync(dir).filter(f => f.endsWith(".esam.json")).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
