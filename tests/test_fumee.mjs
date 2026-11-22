@@ -45,6 +45,11 @@ async function section(nom, fn) {
   console.log(`\n== ${nom}`);
   try { await fn(); } catch (e) { failures++; console.log(`  ECHEC section interrompue par une exception : ${(e && e.stack || String(e)).split("\n").slice(0, 4).join(" | ")}`); }
 }
+/* onglet Export (0.19) : les réglages sont dans des blocs repliables (details[data-x]) ; les déplie comme un utilisateur
+   (clic sur le titre), l'état reste déplié pour la suite de la page */
+async function deplier(pg, ...xs) {
+  for (const x of xs) if (!(await pg.$eval(`details[data-x="${x}"]`, d => d.open))) { await pg.click(`details[data-x="${x}"] > summary`); await pg.waitForTimeout(100); }
+}
 const APP_VER = (/const APP_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(root, "index.html"), "utf8")) || [])[1];
 
 const browser = await chromium.launch();
@@ -536,6 +541,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
 
   // Export photo et fiche
   await page.click('[data-tab="export"]');
+  await deplier(page, "meta", "nom");
   await page.fill('[data-meta="description"]', "Chien secouru par l'ESAM");
   await page.waitForTimeout(500);
   check((await page.textContent("#panel")).includes("20240501_Rex_Belledonne_photo-Com-ESAM_100000.jpg"), "nom du fichier déduit de la légende et de l'EXIF (date inversée, animal, secteur, heure)");
@@ -546,6 +552,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   await page.fill('[data-nom="animaux"]', "");
   await page.fill('[data-nom="heure"]', "");
   await page.waitForTimeout(500);
+  await page.evaluate(() => { window.scrollTo(0, 0); document.getElementById("panel").scrollTop = 0; document.getElementById("toast").hidden = true; });   // haut du panneau : récapitulatif et boutons
   await page.screenshot({ path: path.join(caps, `${label}_export.png`) });
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-act="export"]')]);
   const out = path.join(caps, `${label}_${dl.suggestedFilename()}`); await dl.saveAs(out);
@@ -559,6 +566,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   check(!jb.includes("Julien Dupont") && !jb.includes("2024:05") && !hdr.includes(Buffer.from([0x88, 0x25])), "export sans auteur, date ni GPS d'origine");
   check(jb.includes("Exif\0\0") && jb.includes("ESAM - Equipe de Secours Animalier en Montagne") && jb.includes("(c) ESAM") && jb.includes("Photos ESAM v"), "EXIF ESAM (auteur, droits, logiciel)");
   check(jb.includes(Buffer.from("<dc:creator><rdf:Seq><rdf:li>ESAM - Équipe")) && jb.includes("Chien secouru par l'ESAM"), "XMP ESAM et description");
+  await deplier(page, "fiche");
   const [dl2] = await Promise.all([page.waitForEvent("download"), page.click('[data-act="fiche"]')]);
   const fichePath = path.join(caps, `${label}_fiche.json`); await dl2.saveAs(fichePath);
   const fiche = JSON.parse(fs.readFileSync(fichePath, "utf8"));
@@ -606,6 +614,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
 
   // Déclinaisons : format courant verrouillé, story coché en plus, ZIP de deux JPEG aux bonnes dimensions, aperçu intact
   await page.click('[data-tab="export"]'); await page.waitForTimeout(300);
+  await deplier(page, "decl", "toutes", "qualite");
   check(await page.isChecked('[data-decl="portrait"]') && await page.isDisabled('[data-decl="portrait"]'), "déclinaisons : format courant coché et verrouillé");
   await page.check('[data-decl="story"]');
   await showBlock('[data-act="exportDecl"]'); await page.waitForTimeout(200);
@@ -822,7 +831,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   fs.writeFileSync(dJpg, (await fakePhoto(ctxB, 1000, 800, "SEC_D.jpg")).buffer);   // fichier sur disque : même clé de fiche au retour
   await npage.setInputFiles("#fileIn", dJpg); await nFilm(3);
   await npage.click('[data-tab="cadre"]'); await npage.click('[data-fmt="paysage"]'); await npage.waitForTimeout(300);
-  await npage.click('[data-tab="export"]'); await npage.click('[data-act="remove"]'); await nFilm(2);
+  await npage.click('[data-tab="export"]'); await deplier(npage, "photo"); await npage.click('[data-act="remove"]'); await nFilm(2);
   await npage.click('[data-tab="calques"]');
   await npage.check(`[data-moddef="${mid}"]`); await npage.waitForTimeout(200);
   check((await npage.evaluate(() => localStorage.getItem("esam-picture:modeleDefaut"))) === mid && await npage.isChecked(`[data-moddef="${mid}"]`), "« Appliquer aux nouvelles photos » : modèle par défaut mémorisé");
@@ -1202,6 +1211,86 @@ await section("etiquettes 390x844", async () => {
   await ctxE.close();
 });
 
+/* onglet Export (0.19) : actions en tête, contrôles avant publication (flous, légende, nom du fichier), export retenu
+   tant que la légende afficherait « ANIMAL », confirmation durable, boutons désactivés pendant le rendu, blocs repliables */
+await section("export 390x844", async () => {
+  const ctxX = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, acceptDownloads: true });
+  const pg = await ctxX.newPage();
+  const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  await pg.goto(base);
+  await pg.setInputFiles("#fileIn", [await fakePhoto(ctxX, 1600, 1200, "EXP_A.jpg"), await fakePhoto(ctxX, 1600, 1200, "EXP_B.jpg")]);
+  await pg.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 2);
+  const lire = () => pg.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith("esam-picture:EXP_A.jpg|")); return k ? JSON.parse(localStorage.getItem(k)) : null; });
+  const chk = () => pg.$$eval(".chk li", ls => ls.map(l => `${l.className}|${l.textContent.trim()}`));
+  const pasDeTelechargement = async action => { const w = pg.waitForEvent("download", { timeout: 1200 }).then(() => true, () => false); await action(); return !(await w); };
+  const cacheToast = () => pg.evaluate(() => { document.getElementById("toast").hidden = true; });
+  // légende posée avant de remplir le nom : elle reste sans nom d'animal (le rendu dessinerait « ANIMAL »)
+  await pg.click('[data-tab="calques"]'); await pg.click('[data-addl="legende"]'); await pg.waitForTimeout(300);
+  await pg.click('[data-tab="export"]'); await pg.waitForTimeout(300); await cacheToast();
+  const pos = await pg.evaluate(() => { const p = document.getElementById("panel").getBoundingClientRect().top, b = document.querySelector('[data-act="export"]').getBoundingClientRect().top; return Math.round(b - p); });
+  check(pos < 400, `bouton « Exporter la photo » à ${pos} px du haut du panneau (moins de 400, trois avertissements affichés)`);
+  const blocs = await pg.$$eval("#panel details", ds => ds.map(d => `${d.dataset.x || d.id}:${d.open}`));
+  check(blocs.join() === "nom:false,meta:false,qualite:false,decl:false,carBlock:false,fiche:false,toutes:false,photo:false", `réglages dans des blocs repliés par défaut (${blocs.join(", ")})`);
+  check(!(await pg.isVisible('[data-act="reset"]')) && !(await pg.isVisible('[data-act="remove"]')) && (await pg.$eval("#panel", p => p.lastElementChild.dataset.x)) === "photo" && await pg.$('#panel hr.sep + details[data-x="photo"]'), "« Cette photo » (réinitialiser, retirer) replié, à part en fin de panneau");
+  check((await pg.textContent('details[data-x="qualite"] summary')).includes("Presse, 2160 x 2160") || (await pg.textContent('details[data-x="qualite"] summary')).includes("Réseaux, 1080 x 1080"), `valeur courante dans le titre du bloc : ${(await pg.textContent('details[data-x="qualite"] summary')).trim()}`);
+  let c = await chk();
+  check(c.length === 3 && c[0].startsWith("miss|Aucune zone floutée") && c[1].startsWith("miss|Légende : nom de l'animal manquant") && c[2].startsWith("miss|Nom du fichier : animal et secteur manquants"), `trois contrôles en alerte (${c.map(x => x.split("|")[1]).join(" ; ")})`);
+  check((await pg.textContent(".xact + .hint")).includes("Ni localisation GPS, ni date de prise de vue"), "réassurance sur les métadonnées près des boutons");
+  await pg.screenshot({ path: path.join(caps, "telephone_export_actions.png") });
+  // légende au texte par défaut : export retenu, puis « Exporter quand même »
+  check(await pasDeTelechargement(() => pg.click('[data-act="export"]')), "légende sans nom : pas d'export au clic");
+  const foc = await pg.$eval(".chk li.focus", l => l.textContent).catch(() => "");
+  check(foc.includes("«\u00a0ANIMAL\u00a0»") && (await pg.textContent('[data-act="force"]')) === "Exporter quand même" && await pg.isVisible('.chk li.focus [data-act="fixLegende"]'), "ligne de la légende mise en avant avec « Compléter la légende » et « Exporter quand même »");
+  await pg.screenshot({ path: path.join(caps, "telephone_export_garde.png") });
+  const [dlF] = await Promise.all([pg.waitForEvent("download"), pg.click('[data-act="force"]')]);
+  await pg.waitForSelector("#exportDone");
+  const done = await pg.textContent("#exportDone");
+  check(/_animal_secteur_photo-Com-ESAM_100000\.jpg$/.test(dlF.suggestedFilename()) && done.includes("Photo téléchargée") && done.includes(dlF.suggestedFilename()) && done.includes("téléchargements"), `« Exporter quand même » : ${dlF.suggestedFilename()}, confirmation dans le panneau`);
+  check(await pg.isVisible('#exportDone[class="card ok"]') && await pg.isVisible('[data-act="doneNext"]') && !(await pg.$('[data-act="doneCopy"]')) && !(await pg.$(".chk li.focus")), "confirmation .card.ok : « Photo suivante » (EXP_B pas encore exportée), pas de « Copier le texte » sans texte");
+  await pg.screenshot({ path: path.join(caps, "telephone_export_fait.png") });
+  // la prochaine modification efface la confirmation ; rien de transitoire dans la fiche
+  await pg.fill('[data-pub="texte"]', "Texte de test"); await pg.waitForTimeout(700);
+  const cf = await lire();
+  check(!(await pg.$("#exportDone")) && cf.pub.texte === "Texte de test" && !/xopen|guard|done|busy/.test(JSON.stringify(cf)), "confirmation effacée à la modification suivante, fiche sans état d'interface");
+  // contrôles : chacun mène au bon endroit
+  await pg.click('[data-act="goFlous"]'); await pg.waitForTimeout(200);
+  check((await pg.getAttribute('[data-tab="flous"]', "aria-selected")) === "true", "« Flous » : onglet Flous");
+  await pg.click('[data-tab="export"]'); await pg.waitForTimeout(200);
+  await pg.click('[data-act="fixNom"]'); await pg.waitForTimeout(200);
+  check(await pg.$eval('details[data-x="nom"]', d => d.open) && (await pg.evaluate(() => document.activeElement.dataset.nom)) === "animaux", "« Compléter » du nom : bloc Nom du fichier déplié, champ des animaux prêt");
+  await pg.fill('[data-nom="animaux"]', "Rex"); await pg.waitForTimeout(100);
+  c = await chk();
+  check(c.some(x => x.includes("Nom du fichier : secteur manquant")) && (await pg.textContent('details[data-x="nom"] summary')).includes("_Rex_secteur_"), "nom du fichier et contrôle mis à jour pendant la saisie");
+  await pg.fill('[data-nom="secteur"]', "Belledonne"); await pg.waitForTimeout(500);
+  check(!(await chk()).some(x => x.includes("Nom du fichier")), "nom complet : plus d'avertissement sur le nom");
+  await pg.click('.chk [data-act="fixLegende"]'); await pg.waitForTimeout(300);
+  check((await pg.getAttribute('[data-tab="calques"]', "aria-selected")) === "true" && (await pg.evaluate(() => document.activeElement.dataset.lfield)) === "animal", "« Compléter » de la légende : onglet Calques, légende choisie, champ du nom de l'animal prêt");
+  await pg.keyboard.type("Rex"); await pg.waitForTimeout(600);
+  await pg.click('[data-tab="export"]'); await pg.waitForTimeout(300);
+  c = await chk();
+  check(c.length === 1 && c[0].includes("Aucune zone floutée") && (await lire()).calques.find(l => l.type === "legende").animal === "Rex", "légende complétée : seul l'avertissement des flous reste");
+  // boutons désactivés pendant le rendu ; confirmation avec « Copier le texte »
+  const [dlB, dis] = await Promise.all([pg.waitForEvent("download"), pg.evaluate(() => { const b = document.querySelector('[data-act="export"]'); b.click(); return b.disabled && document.querySelector('[data-act="exportAll"]').disabled; })]);
+  await pg.waitForSelector("#exportDone");
+  check(dis && dlB.suggestedFilename() === "20240501_Rex_Belledonne_photo-Com-ESAM_100000.jpg" && !(await pg.isDisabled('[data-act="export"]')), `boutons d'export désactivés pendant le rendu, réactivés ensuite (${dlB.suggestedFilename()})`);
+  check(await pg.isVisible('[data-act="doneCopy"]'), "confirmation : « Copier le texte » quand un texte existe");
+  // blocs dépliés gardés après une reconstruction du panneau
+  await deplier(pg, "qualite"); await pg.click('[data-qual="reseaux"]'); await pg.waitForTimeout(200);
+  check(await pg.$eval('details[data-x="qualite"]', d => d.open) && await pg.$eval('details[data-x="nom"]', d => d.open) && (await pg.textContent('details[data-x="qualite"] summary')).includes("Réseaux, 1080 x 1080") && (await pg.textContent('details[data-x="qualite"]')).includes("Préférez Réseaux pour un fichier plus léger"), "blocs dépliés gardés après reconstruction du panneau, valeur du titre à jour, conseil sur Réseaux");
+  // export groupé : photos avec avertissement annoncées avant, comptées après
+  await deplier(pg, "toutes");
+  const tt = await pg.textContent('details[data-x="toutes"]');
+  check(tt.includes("1 modifiée, 1 avec avertissement") && tt.includes("EXP_A.jpg : aucune zone floutée"), "Toutes les photos : photos à vérifier nommées avant l'export");
+  const [dlZ] = await Promise.all([pg.waitForEvent("download"), pg.click('[data-act="exportAll"]')]);
+  await pg.waitForTimeout(300);
+  check(/photos-Com-ESAM\.zip$/.test(dlZ.suggestedFilename()) && (await pg.textContent("#toast")).includes("dont 1 avec avertissement"), `export groupé : ${await pg.textContent("#toast")}`);
+  // photo suivante : la confirmation disparaît au changement de photo, l'onglet Export reste
+  await pg.click('[data-act="doneNext"]'); await pg.waitForTimeout(300);
+  check((await pg.textContent("#pname")).includes("EXP_B.jpg") && (await pg.getAttribute('[data-tab="export"]', "aria-selected")) === "true" && !(await pg.$("#exportDone")), "« Photo suivante » : EXP_B.jpg dans l'onglet Export, sans la confirmation de la précédente");
+  check(errs.length === 0, `aucune erreur de page (${errs.join(" | ").slice(0, 300)})`);
+  await ctxX.close();
+});
+
 /* fiches de configuration des versions précédentes (tests/fiches/) : acceptées, champs retrouvés, rendu et export sans erreur */
 const TYPES_CONNUS = ["logo", "titre", "texte", "legende", "fleche", "cercle", "zoom", "signature", "montagne", "biais", "coin", "carte"];
 const DIMS = { carre: [1080, 1080], portrait: [1080, 1350], story: [1080, 1920], paysage: [1200, 628], large: [1920, 1080] };
@@ -1344,6 +1433,7 @@ await section("pleine definition", async () => {
   check(r1.w === 1080 && r1.h === 1080 && r1.franc > 0.9, `réseaux, cadre serré : ${r1.w}x${r1.h}, rayures de 2 px nettes (${Math.round(r1.franc * 100)} % de pixels francs)`);
   // presse : 72 % du cadre maximal = 2160 px de l'original, soit la taille de la sortie doublée
   await zoom(72);
+  await deplier(pg, "qualite");
   await pg.click('[data-qual="presse"]'); await pg.waitForTimeout(200);
   const r2 = await exporte("presse");
   check(r2.w === 2160 && r2.h === 2160 && r2.franc > 0.9, `presse : ${r2.w}x${r2.h}, rayures de 2 px nettes (${Math.round(r2.franc * 100)} % de pixels francs)`);
