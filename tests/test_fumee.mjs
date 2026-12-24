@@ -1470,8 +1470,8 @@ await section("interface 390x844", async () => {
   // en-tête : « Original » au-dessus de l'aperçu, sans le recouvrir ; un seul « + » (celui de la pellicule)
   const ob = await boite("#origBtn"), sb = await boite("#stage");
   check(ob && sb && ob.b <= sb.y && !(await pg.isVisible("#addBtn")) && await pg.isVisible("#film .th.add"), `« Original » dans l'en-tête, hors de l'aperçu (bas ${ob && Math.round(ob.b)}, haut de la scène ${sb && Math.round(sb.y)}) ; un seul « + » sur téléphone`);
-  const tt = await boite(".top .ttl"), ttw = await pg.$eval(".top .ttl", el => el.scrollWidth <= el.clientWidth + 1);
-  check(tt && ttw, "titre de l'en-tête entier à 390 px");
+  const tt = await boite("#homeBtn .homel"), ttw = await pg.$eval("#homeBtn .homel", el => el.scrollWidth <= el.clientWidth + 1);
+  check(tt && ttw, "photo ouverte : « Accueil » entier dans l'en-tête à 390 px");
 
   // Calques sans calque : les modèles d'abord ; quatre ajouts visibles, les autres repliés ; grille repliée avec sa valeur
   await pg.click('[data-tab="calques"]'); await pg.waitForTimeout(150);
@@ -1725,15 +1725,15 @@ await section("accessibilite 390x844", async () => {
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 }, colorScheme: "dark" });
     const pg = await ctx.newPage(); await ouvrir(ctx, pg);
     await pg.click('[data-tab="couleur"]'); await pg.waitForTimeout(150);
-    const chip = await pg.$eval("#panel [data-filtre]", el => el.getBoundingClientRect().height);
-    await pg.hover('#panel [data-filtre][aria-pressed="false"]');
-    const hov = await pg.$eval('#panel [data-filtre][aria-pressed="false"]', el => getComputedStyle(el).backgroundImage);
-    await pg.focus("#keysBtn"); await pg.keyboard.press("Enter"); await pg.waitForTimeout(100);
+    const chip = await pg.$eval("#panel [data-selact]", el => el.getBoundingClientRect().height);
+    await pg.hover('#panel [data-selact][aria-pressed="false"]');
+    const hov = await pg.$eval('#panel [data-selact][aria-pressed="false"]', el => getComputedStyle(el).backgroundImage);
+    await pg.focus("#helpBtn"); await pg.keyboard.press("Enter"); await pg.waitForTimeout(100);
     const k1 = await pg.evaluate(() => document.activeElement && document.activeElement.id);
     await pg.keyboard.press("Escape"); await pg.waitForTimeout(100);
-    const k2 = await pg.evaluate(() => ({ id: document.activeElement && document.activeElement.id, hidden: document.getElementById("keysHelp").hidden }));
+    const k2 = await pg.evaluate(() => ({ id: document.activeElement && document.activeElement.id, hidden: !document.getElementById("help").open }));
     const sc = await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight);
-    check(chip < 44 && /gradient/.test(hov) && k1 === "keysTtl" && k2.id === "keysBtn" && k2.hidden && sc, `PC : pastilles de ${Math.round(chip)} px à la souris, survol visible (${/gradient/.test(hov)}), aide clavier qui prend le focus (${k1}) puis le rend au bouton « ? » par Échap (${k2.id}), pas de défilement de la page (${sc})`);
+    check(chip < 44 && /gradient/.test(hov) && k1 === "helpTtl" && k2.id === "helpBtn" && k2.hidden && sc, `PC : pastilles de ${Math.round(chip)} px à la souris, survol visible (${/gradient/.test(hov)}), aide qui prend le focus (${k1}) puis le rend au bouton « Aide » par Échap (${k2.id}), pas de défilement de la page (${sc})`);
     await pg.click('[data-tab="calques"]'); await pg.click('[data-modact="apply"][data-mid="@standard"]'); await pg.waitForTimeout(200);
     await pg.screenshot({ path: path.join(caps, "pc_a11y_sombre.png") });
     await ctx.close();
@@ -1895,6 +1895,91 @@ await section("pleine definition", async () => {
   const dn = jpgDims(fs.readFileSync(await dln.path()));
   check((await pn.getAttribute('[data-qual="presse"]', "aria-pressed")) === "true" && /_presse\.jpg$/.test(dln.suggestedFilename()) && dn && dn.join("x") === "2160x2160", `qualité Presse par défaut (${dln.suggestedFilename().slice(-22)}, ${dn && dn.join("x")})`);
   await ctxN.close();
+});
+/* cohérence avec esam-rush (0.23) : retour à l'accueil et « Rouvrir », aide sur téléphone, textes vides jamais exportés,
+   éléments coupés signalés et ajustés, contours à 3:1, en-tête entier jusqu'à 320 px, poignées dans l'image */
+await section("coherence 390x844", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, acceptDownloads: true });
+  const pg = await ctx.newPage(); const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  await pg.goto(base);
+  check(await pg.isDisabled("#homeBtn") && await pg.isVisible(".top .ttl") && await pg.isVisible("#helpBtn"), "accueil : titre de l'appli, « Aide » disponible");
+  await pg.setInputFiles("#fileIn", [await fakePhoto(ctx, 1600, 1200, "COH_A.jpg"), await fakePhoto(ctx, 1600, 1200, "COH_B.jpg")]);
+  await pg.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 2);
+  await pg.click('#film .th[title^="COH_A.jpg"]'); await pg.waitForTimeout(200);
+
+  // aide : feuille en bas de l'écran, Échap et « Fermer » rendent le focus
+  await pg.click("#helpBtn");
+  const aide = await pg.$eval("#help", d => { const b = d.getBoundingClientRect(); return { open: d.open, bas: Math.round(innerHeight - b.bottom), larg: Math.round(b.width) }; });
+  await pg.click("#helpClose");
+  check(aide.open && aide.bas === 0 && aide.larg === 390 && await pg.evaluate(() => !document.getElementById("help").open && document.activeElement.id === "helpBtn"), "aide sur téléphone : feuille posée en bas, « Fermer » rend le focus");
+
+  // titre vide : exemple dans Calques seulement, signalé, absent de l'export
+  await pg.click('[data-tab="calques"]'); await pg.click('[data-addl="titre"]'); await pg.waitForTimeout(200);
+  const pixels = () => pg.$eval("#cv", c => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 7 + d[i + 2] * 13) >>> 0; return h; });
+  await pg.click('[data-tab="export"]'); await pg.waitForTimeout(250);
+  const recap = await pg.textContent("#panel"), avec = await pixels();
+  const exporter = async () => { const [d] = await Promise.all([pg.waitForEvent("download"), pg.click('[data-act="export"]')]); return fs.readFileSync(await d.path()); };
+  const jv = await exporter();
+  await pg.click('[data-act="fixTexte"]'); await pg.waitForTimeout(250);
+  const saisie = await pg.evaluate(() => !!document.activeElement && "ltext" in document.activeElement.dataset);
+  await pg.click('[data-act="delLayer"]'); await pg.click('[data-tab="export"]'); await pg.waitForTimeout(250);
+  const sans = await pixels(), js = await exporter();
+  check(/Titre sans texte/.test(recap) && avec === sans && jv.equals(js), "titre vide : signalé avant l'export, absent de l'aperçu Export et du fichier (identique au fichier sans titre)");
+  check(saisie, "titre vide : « Compléter » ouvre la saisie du texte");
+
+  // titre trop large : signalé, « Ajuster » le ramène dans l'image, « Annuler » le rétablit
+  await pg.click('[data-tab="calques"]'); await pg.click('[data-addl="titre"]'); await pg.waitForTimeout(150);
+  await pg.fill('#leditor [data-ltext]', "Sauvetage en montagne"); await pg.waitForTimeout(150);
+  await pg.$eval('#leditor [data-ls]', el => { el.value = el.max; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); });
+  await pg.waitForTimeout(250);
+  const note = await pg.isVisible("#lover");
+  await pg.click('[data-tab="export"]'); await pg.waitForTimeout(250);
+  const dit = /coupé par le bord/.test(await pg.textContent("#panel"));
+  await pg.click('[data-act="fixBord"]'); await pg.waitForTimeout(250);
+  const apres = /coupé par le bord/.test(await pg.textContent("#panel"));
+  await pg.click("#toast .tact"); await pg.waitForTimeout(250);
+  check(note && dit && !apres && /coupé par le bord/.test(await pg.textContent("#panel")), `titre coupé : signalé dans Calques (${note}) et dans Export (${dit}), « Ajuster » le ramène, « Annuler » le rétablit`);
+
+  // contours de ce qui se touche : 3:1 au moins sur le fond de la page
+  for (const scheme of ["light", "dark"]) {
+    await pg.emulateMedia({ colorScheme: scheme });
+    const faibles = new Set(); let n = 0;
+    for (const t of ["cadre", "montage", "couleur", "flous", "calques", "export"]) {
+      await pg.click(`[data-tab="${t}"]`); await pg.waitForTimeout(80);
+      const r = await pg.evaluate(() => {
+        const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, m = c.match(/[\d.]+/g).map(Number); return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+        const bg = lum(getComputedStyle(document.body).backgroundColor), rt = c => { const x = lum(c); return (Math.max(x, bg) + 0.05) / (Math.min(x, bg) + 0.05); };
+        const els = [...document.querySelectorAll('.chip[aria-pressed="false"], .btn.ghost, .top .orig, .top .helpb, .field, .th.add')].filter(e => e.getBoundingClientRect().width && !e.disabled && parseFloat(getComputedStyle(e).borderTopWidth));
+        return { n: els.length, k: els.filter(e => rt(getComputedStyle(e).borderTopColor) < 3).map(e => `${e.className} ${e.textContent.trim().slice(0, 14)}`) };
+      });
+      n += r.n; r.k.forEach(x => faibles.add(`${t} : ${x}`));
+    }
+    check(n > 30 && !faibles.size, `contours des boutons, pastilles et champs à 3:1 au moins, ${scheme === "light" ? "clair" : "sombre"} (${n} mesurés)${faibles.size ? " : " + [...faibles].slice(0, 5).join(" ; ") : ""}`);
+  }
+  await pg.emulateMedia({ colorScheme: "light" });
+
+  // en-tête et outils entiers, y compris avec « Mettre à jour »
+  for (const w of [390, 360, 320]) {
+    await pg.setViewportSize({ width: w, height: 740 }); await pg.waitForTimeout(80);
+    const hors = async () => pg.evaluate(() => [...document.querySelectorAll(".top button, .top a, .tabs button")].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.left < -0.5 || b.right > innerWidth + 0.5); }).map(e => e.id || e.textContent));
+    const a = await hors();
+    await pg.evaluate(() => { document.getElementById("majBtn").hidden = false; }); const b = await hors();
+    await pg.evaluate(() => { document.getElementById("majBtn").hidden = true; });
+    check(!a.length && !b.length, `en-tête et outils entiers à ${w} px, avec et sans mise à jour${a.concat(b).length ? " : " + a.concat(b).join(", ") : ""}`);
+  }
+  await pg.setViewportSize({ width: 390, height: 844 });
+
+  // retour à l'accueil puis « Rouvrir » : même pellicule, mêmes réglages
+  await pg.click('[data-tab="cadre"]'); await pg.click('[data-fmt="story"]'); await pg.waitForTimeout(150);
+  await pg.click("#homeBtn");
+  const acc = await pg.isVisible("#home") && !(await pg.isVisible("#main")) && !(await pg.isVisible("#origBtn"));
+  await pg.click("#toast .tact"); await pg.waitForTimeout(250);
+  check(acc && await pg.isVisible("#main") && (await pg.$$("#film .th:not(.add)")).length === 2 && (await pg.getAttribute('[data-fmt="story"]', "aria-pressed")) === "true", "« Accueil » referme la pellicule, « Rouvrir » la remet avec ses réglages");
+  await pg.click("#homeBtn"); await pg.setInputFiles("#fileIn", [await fakePhoto(ctx, 1600, 1200, "COH_C.jpg")]);
+  await pg.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 1);
+  check(await pg.isVisible("#main"), "après l'accueil, une autre série s'ouvre seule");
+  check(errs.length === 0, `aucune erreur de page (${errs.join(" | ")})`);
+  await ctx.close();
 });
 if (only && !nSections) { failures++; console.log(`\nECHEC aucune section ne correspond à « ${only} »`); }
 await browser.close(); server.close();

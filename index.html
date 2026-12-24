@@ -58,20 +58,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top .logo{width:32px;height:32px;border-radius:50%;flex:none}
 .top .ttl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0;white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .top .ttl small{font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;color:var(--muted);margin-left:8px}
-.ver{flex:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;min-height:24px}
+.ver{flex:none;border:1px solid var(--fline);background:var(--soft);color:var(--muted);border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;min-height:24px}
 .top #addBtn{margin-left:auto}
-.top .kb{font-weight:700;font-size:18px;line-height:1}
-/* aide des raccourcis clavier (PC) : bouton « ? » de l'en-tête, masqué sur écran tactile ou étroit */
+/* retour à l'accueil (photo ouverte) : chevron, logo et libellé, comme dans esam-rush */
+.home{display:flex;align-items:center;gap:6px;flex:none;border:0;background:none;padding:0 6px 0 0;min-height:44px;border-radius:10px;color:var(--ink)}
+.home:disabled{cursor:default}
+.home svg,.home .homel{display:none}
+.home:not(:disabled) svg{display:block;width:20px;height:20px;margin-right:-4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.home:not(:disabled) .homel{display:block;font-weight:700;font-size:14px;white-space:nowrap}
+/* « Aide » : même pastille que dans esam-rush, sur tous les écrans */
+.top .helpb{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--fline);background:var(--bg);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;min-height:32px}
+.top .helpb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* note de mise à jour, sous l'en-tête */
 .keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--bg);color:var(--ink);border:2px solid var(--blue);border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px;width:min(92vw,400px)}
 .keys-help h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:18px;margin:0 0 8px}
-.keys-help h2:focus{outline:none}
-.keys-help dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}
-.keys-help dt{white-space:nowrap}
-.keys-help dd{margin:0}
 kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft);color:var(--ink)}
-@media (hover:none),(max-width:599px){.top .kb{display:none}}
 /* « Original » (avant / après, maintenu) : dans l'en-tête, au-dessus de l'aperçu, sans rien cacher de la photo */
-.top .orig{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;min-height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.top .orig{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--fline);background:var(--bg);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;min-height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .top .orig svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .top .orig[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
 /* téléphone : un seul « + » (celui de la pellicule, toujours visible au bord droit) */
@@ -80,11 +83,25 @@ kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--
 /* téléphone, photo ouverte : cibles de 44 px espacées de 8 px ; la place vient du numéro de version, masqué pendant
    l'édition (visible sur l'accueil et sur PC ; « Mise à jour » reste affiché quand une version attend) */
 @media (pointer:coarse) and (max-width:420px){.top{gap:8px}.top .ib{min-width:44px;padding:6px}body.edit .ver:not(.maj){display:none}}
+/* téléphone, photo ouverte : « Accueil » remplace le titre, l'aide se réduit à son icône */
+@media (max-width:699px){
+  .home:not(:disabled)~.ttl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .home:not(:disabled){margin-right:auto}
+}
+@media (max-width:420px){
+  body.edit .top .helpb{border:0;padding:0;width:44px;min-height:44px;justify-content:center}
+  body.edit .top .helpb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  body.edit .top .helpb svg{width:22px;height:22px}
+  body.edit .top:has(#majBtn:not([hidden])) .helpb{display:none}
+  .top:has(#majBtn:not([hidden])) .homel{display:none!important}
+}
+@media (max-width:379px){.home:not(:disabled) .homel{display:none}}
+@media (max-width:359px){.top{padding:0 6px}.top,.home{gap:4px}.home{padding-right:0}.top .orig{padding:4px 8px}}
 
 /* ---------- boutons, champs, puces ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
 .btn.primary{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
-.btn.ghost{border-color:var(--line)}
+.btn.ghost{border-color:var(--fline)}   /* tout ce qui se touche a un contour à 3:1 au moins (0.23) */
 .btn.small{min-height:36px;padding:6px 10px;font-size:13px;border-width:1.5px}
 .btn.danger{color:var(--redtxt)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -102,7 +119,7 @@ textarea.field{min-height:64px;resize:vertical}
 .grp>.lbl{font-weight:700;font-size:13px;margin-bottom:8px;display:block}
 .grp>.lbl .val{font-weight:600;color:var(--muted);float:right;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:600;min-height:38px}
+.chip{border:1.5px solid var(--fline);background:var(--bg);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:600;min-height:38px}
 .chip[disabled]{opacity:.45;cursor:not-allowed}
 .chip[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
 .chip.s[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
@@ -110,10 +127,18 @@ textarea.field{min-height:64px;resize:vertical}
 /* bascule de mode (pinceau) : bordure pleine et icône, enfoncée en bleu comme les autres choix */
 .chip.mode{display:inline-flex;align-items:center;gap:6px}
 .chip svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* formats (onglet Cadre) : grille régulière à deux colonnes, lisible d'un coup d'œil */
-.chips.fmts{display:grid;grid-template-columns:1fr 1fr}
-.chips.fmts .chip{text-align:left;border-radius:12px;padding:8px 12px}
+/* formats (onglet Cadre) : la forme du cadre, son nom, les réseaux où il sert, ses dimensions */
+.chips.fmts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.chips.fmts .chip{display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:8px 10px}
+.fmts .fg{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.fmts .fg i{display:block;border:2px solid currentColor;border-radius:3px}
+/* filtres (onglet Couleur) : la photo elle-même, telle que chaque filtre la rend */
+.filts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.filts .chip{border-radius:10px;padding:3px 3px 5px;font-size:12px;line-height:1.25;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+.filts img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:var(--soft)}
 /* mise en garde courte (intensité « Légère ») : fond jaune pâle, bordure complète */
+#lover{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;background:var(--paleyellow);border:1.5px solid var(--yellow);border-radius:10px;padding:6px 6px 6px 10px;margin:6px 0 10px}
+#lover .btn{flex:none}
 .hint.warn{color:var(--ink);background:var(--paleyellow);border:1.5px solid var(--yellow);border-radius:8px;padding:6px 10px;margin:8px 0 0}
 .chip .pastille{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
 .chip small{display:block;font-weight:500;font-size:12px;color:inherit;opacity:.8}
@@ -128,12 +153,12 @@ textarea.field{min-height:64px;resize:vertical}
 .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1;min-width:0}
-/* curseurs dessinés : piste fine et claire, partie remplie en bleu ESAM (--p, posée par fillRange), bouton bleu cerclé */
+/* curseurs dessinés : piste fine et claire, partie remplie en bleu ESAM, bouton bleu cerclé ; un réglage qui va du négatif au
+   positif se remplit depuis son zéro (--a et --b, posés par fillRange) : à zéro, rien n'est rempli */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;min-height:36px;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--blue) var(--p,50%),var(--track) var(--p,50%))}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--track) var(--a,0%),var(--blue) var(--a,0%) var(--b,50%),var(--track) var(--b,50%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--track) var(--a,0%),var(--blue) var(--a,0%) var(--b,50%),var(--track) var(--b,50%))}
 input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 /* retours (toast) : posé en haut de l'aperçu, sous ses étiquettes, quand une photo est ouverte (il ne couvre ni le panneau, ni « Original »,
@@ -187,11 +212,13 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 
 /* ---------- pellicule (vignettes) ---------- */
 .film{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);scrollbar-width:thin;scroll-snap-type:x proximity}
-.film .th{flex:none;width:72px;height:72px;border:2px solid var(--line);border-radius:8px;padding:0;background:var(--soft);position:relative;overflow:hidden;scroll-snap-align:start}
+.film .th{flex:none;width:72px;height:72px;border:2px solid var(--fline);border-radius:8px;padding:0;background:var(--soft);position:relative;overflow:hidden;scroll-snap-align:start}
 .film .th img{width:100%;height:100%;object-fit:cover;display:block}
 .film .th[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--blue)}
 .film .th .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--yellow);border:1.5px solid #171618}
-.film .th .ok{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#2fa75a;border:1.5px solid #fff}
+.film .th .ok{position:absolute;left:3px;top:3px}
+.film .ok{width:18px;height:18px;border-radius:50%;background:#1f7f41;border:1.5px solid #fff;color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}   /* une coche, pas seulement une couleur */
+.film .ok svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 .film .th.vid .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-shadow:0 1px 4px rgba(0,0,0,.8);background:rgba(0,0,0,.25)}
 .film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--yellow);color:#171618;font-size:12px;font-weight:700;border-radius:8px;padding:0 5px}
 .film .th .role{position:absolute;left:0;right:0;bottom:0;background:rgba(23,22,24,.82);color:var(--yellow);font-size:12px;font-weight:700;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
@@ -203,12 +230,12 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .slot span{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot small{display:block;font-size:12px;color:var(--muted)}
 .slot.dessus{border-color:var(--yellow);background:var(--paleyellow)}
-.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--muted);border-style:dashed;position:sticky;right:0;z-index:1;background:var(--bg);box-shadow:-8px 0 0 var(--bg)}
+.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--ink);border:1.5px dashed var(--fline);position:sticky;right:0;z-index:1;background:var(--bg);box-shadow:-8px 0 0 var(--bg)}
 /* légende des pastilles (jaune : modifiée, verte : exportée), en fin de bande */
 .film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
-.film .flg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.film .flg .dot{background:var(--yellow);border:1.5px solid #171618}
-.film .flg .ok{background:#2fa75a;border:1.5px solid var(--bg)}
+.film .flg span{display:flex;align-items:center;gap:5px}
+.film .flg .dot{width:10px;height:10px;margin:0 4px;border-radius:50%;background:var(--yellow);border:1.5px solid #171618}
+.film .flg .ok{border-color:var(--bg)}
 
 /* ---------- scène (aperçu) ---------- */
 /* sur téléphone, la scène reste collée sous l'en-tête pour rester visible pendant les réglages */
@@ -224,16 +251,19 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .pname{padding:8px 12px 0;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- onglets et panneaux ---------- */
-.tabs{display:flex;border-bottom:2px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none}
+/* même barre d'outils que l'étape Réseaux de esam-rush : icône au-dessus du libellé, pastille bleue sur l'outil ouvert */
+.tabs{display:flex;padding:0 2px;border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted);min-height:44px}
+.tab{flex:1 1 0;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 1px;border:0;background:none;border-radius:10px;font-size:12px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.tab svg{width:20px;height:20px;box-sizing:content-box;padding:3px 13px;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tab:focus-visible{outline-offset:-3px}
-@media (max-width:359px){.tab{font-size:12px;padding:10px 2px}}   /* 320 px : les six onglets tiennent sans défilement */
-.tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
+@media (max-width:359px){.tab{flex:1 1 auto}}   /* 320 px : les six outils tiennent sans défilement */
+.tab[aria-selected="true"]{font-weight:700}
+.tab[aria-selected="true"] svg{background:var(--blue);color:var(--onblue)}
 .tab[disabled]{opacity:.4;cursor:not-allowed}
 /* écran principal sans photo (vidéo fermée sans capture) : ni aperçu ni nom, le panneau dit quoi faire */
 .main.vide .stage,.main.vide .pname{display:none}
-.main.vide .tab[aria-selected="true"]{border-bottom-color:transparent;color:var(--muted)}
+.main.vide .tab[aria-selected="true"] svg{background:none;color:inherit}
 .vempty{max-width:560px;padding:18px 0 10px}
 .vempty p{margin:0 0 16px}
 .panel{padding:8px 14px 120px}
@@ -250,14 +280,19 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .kv{font-size:13px;color:var(--muted);margin:6px 0}
 .kv b{color:var(--ink)}
 /* bloc repliable (Carrousel de l'onglet Export) et modèles de mise en page (onglet Calques) */
-details.sub>summary{font-weight:700;font-size:13px;margin:6px 0;min-height:36px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+/* rangées séparées par un filet (comme les fiches de esam-rush) : titre à gauche, valeur courante à droite */
+details.sub{border:0;border-top:1px solid var(--line);border-radius:0;margin:0;padding:0}
+details.sub:not(:has(+details.sub)){border-bottom:1px solid var(--line)}
+:not(details)+details.sub{margin-top:14px}
+details.sub[open]{padding-bottom:14px}
+details.sub[open]>summary{margin-bottom:8px}
+details.sub>summary{font-weight:700;font-size:13px;margin:4px 0;min-height:40px;display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
 details.sub>summary::-webkit-details-marker{display:none}
-details.sub>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+details.sub>summary::before{content:"";flex:none;width:8px;height:8px;margin:0 3px 0 1px;border:solid currentColor;border-width:2.2px 2.2px 0 0;transform:rotate(45deg)}
 @media (prefers-reduced-motion:no-preference){details.sub>summary::before{transition:transform .15s}}
-details.sub[open]>summary::before{transform:rotate(90deg)}
-details.sub>summary::before{flex:none}
+details.sub[open]>summary::before{transform:rotate(135deg)}
 details.sub>summary>span:first-child{flex:none;white-space:nowrap}
-details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.sub>summary .sv{margin-left:auto;font-weight:600;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- onglet Export ----------
    carte récapitulative (nom du fichier, contrôles avant publication), actions, confirmation (.card.ok), puis blocs repliables */
@@ -279,13 +314,13 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 .done-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .card.ok .actions{margin-top:8px}
 .card.ok:focus{outline:none}
-.panel .sep{border:0;border-top:2px solid var(--line);margin:28px 0 6px}
+.panel .sep{border:0;margin:14px 0}   /* « Cette photo » à part : le filet de sa rangée suffit */
 /* réglage d'un calque : l'ordre (monter, descendre) en une commande à deux boutons, Supprimer à droite */
 .lacts{align-items:center;margin-top:10px}
 .lacts .danger{margin-left:auto}
 .seg{display:inline-flex;align-items:center}
 .seg-l{font-size:13px;font-weight:700;margin-right:6px}
-.seg .btn{padding:6px 10px;min-width:40px}
+.seg .btn{padding:6px 10px;min-width:44px}
 .seg .btn:first-of-type{border-radius:10px 0 0 10px}
 .seg .btn:last-of-type{border-radius:0 10px 10px 0;margin-left:-1.5px}
 .seg .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -309,8 +344,24 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 .modconf p{margin:0 0 8px;font-size:13px}
 
 /* ---------- dialogue vidéo (extraction d'images) ---------- */
-dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(96vw,760px);max-height:94vh;overflow:auto}
+/* feuille qui monte du bas sur téléphone, fenêtre centrée au-delà (comme dans esam-rush) */
+dialog{border:0;border-radius:16px 16px 0 0;padding:0;margin:auto auto 0;background:var(--bg);color:var(--ink);width:100%;max-width:760px;max-height:92vh;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(0,0,0,.6)}
+@media (min-width:700px){dialog{margin:auto;border-radius:16px;width:min(96vw,760px)}}
+/* aide */
+#help{max-width:640px}
+.hd{padding:18px 18px 0;font-size:14px}
+.hd h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;margin:0 0 4px}
+.hd h2:focus{outline:none}
+.hd h3{font-size:15px;font-weight:700;margin:18px 0 6px}
+.hd ul{margin:0;padding-left:20px}
+.hd li{margin:5px 0}
+.hd dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0}
+.hd dt{white-space:nowrap}
+.hd dd{margin:0}
+.hd .hbas{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);margin:18px -18px 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+.hd .hbas .btn{width:100%}
+@media (hover:none){.hd .clavier{display:none}}
 .vd{padding:12px 14px 14px}
 .vd h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
 .vd .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -340,11 +391,11 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    enfoncement) ; survol seulement là où il existe (hover:hover). */
 @media (pointer:coarse){
   .chip,.chip.pic,.ckl,.btn.small,.list li button.sel,details.sub>summary,input[type=range]{min-height:44px}
-  details.sub>summary{margin:6px 0 8px}
   .grp>.lbl:has(+input[type=range]){margin-bottom:0}   /* la cible du curseur (44 px) porte déjà l'espace au-dessus de la piste */
   .chk li{padding:4px 0}
   .ib,.top .ib{min-width:44px;min-height:44px}
-  .top .orig,.ver.maj{min-height:44px}
+  .top .orig,.top .helpb,.ver.maj{min-height:44px}
+  .chips .btn.small,.row>.btn.small{min-width:44px}
   .toast button{min-height:44px}
   .toast .tclose{width:44px}
   .field{font-size:16px}
@@ -353,7 +404,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 6px var(--bg),inset 0 0 0 8px var(--ink),0 0 0 2px var(--ink)}
 }
 @media (hover:hover){
-  .btn:not([disabled]):hover,.chip:not([disabled]):hover,.tab:not([disabled]):hover,.list li button.sel:hover,details.sub>summary:hover,.ver.maj:hover,.top .orig:hover,.toast button:hover{background-image:linear-gradient(rgba(127,127,127,.12),rgba(127,127,127,.12))}
+  .btn:not([disabled]):hover,.chip:not([disabled]):hover,.tab:not([disabled]):hover,.list li button.sel:hover,details.sub>summary:hover,.ver.maj:hover,.top .orig:hover,.top .helpb:hover,.home:not(:disabled):hover,.toast button:hover{background-image:linear-gradient(rgba(127,127,127,.12),rgba(127,127,127,.12))}
   .ib:not([disabled]):hover{background:var(--soft)}
   .film .th:hover{border-color:var(--fline)}
   .sw:not([disabled]):hover{transform:scale(1.08)}
@@ -384,20 +435,24 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   .main{grid-template-columns:minmax(0,1fr) minmax(300px,46%)}
   .film{padding:4px 10px}
   .film .th{width:56px;height:56px}
+  .tab{min-height:44px;flex:1 1 auto}
+  .tab svg{display:none}
+  .tab[aria-selected="true"]{background:var(--blue);color:var(--onblue)}
+  .main.vide .tab[aria-selected="true"]{background:none;color:inherit}
   .empty{padding-top:20px}
 }
 </style>
 </head>
 <body>
 <header class="top">
-  <img class="logo" src="data:image/jpeg;base64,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" alt="Logo ESAM">
+  <button type="button" class="home" id="homeBtn" aria-label="Retour à l'accueil" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><img class="logo" src="data:image/jpeg;base64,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" alt="Logo ESAM"><span class="homel">Accueil</span></button>
   <h1 class="ttl">Photos ESAM <small id="ttlSub"></small></h1>
   <button type="button" class="ib" id="addBtn" aria-label="Ajouter des photos" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <button type="button" class="ib" id="undoBtn" aria-label="Annuler" title="Annuler (Ctrl+Z)" hidden disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
   <button type="button" class="ib" id="redoBtn" aria-label="Rétablir" title="Rétablir (Ctrl+Y ou Ctrl+Maj+Z)" hidden disabled><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
   <!-- avant / après : dans l'en-tête, juste au-dessus de l'aperçu, pour ne cacher aucune poignée ni zone de la photo -->
   <button type="button" class="orig" id="origBtn" aria-pressed="false" title="Maintenir enfoncé pour voir la photo d'origine (touche O)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Original</button>
-  <button type="button" class="ib kb" id="keysBtn" aria-label="Raccourcis clavier" aria-expanded="false" aria-controls="keysHelp" title="Raccourcis clavier" hidden>?</button>
+  <button type="button" class="helpb" id="helpBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.6"/><circle cx="12" cy="17" r=".6"/></svg><span>Aide</span></button>
   <span class="ver" id="verBadge"></span>
   <button type="button" class="ver maj" id="majBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="majPop" title="Nouvelle version disponible" hidden>Mise à jour</button>
 </header>
@@ -405,21 +460,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <h2 id="majTtl">Nouvelle version disponible</h2>
   <p id="majTxt"></p>
   <div class="actions"><button type="button" class="btn primary" id="majGo">Recharger maintenant</button><button type="button" class="btn ghost" id="majLater">Plus tard</button></div>
-</div>
-<div class="keys-help" id="keysHelp" role="dialog" aria-labelledby="keysTtl" hidden>
-  <h2 id="keysTtl" tabindex="-1">Raccourcis clavier</h2>
-  <dl>
-    <dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Annuler</dd>
-    <dt><kbd>Ctrl</kbd> + <kbd>Y</kbd></dt><dd>Rétablir (ou <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd>)</dd>
-    <dt><kbd>Ctrl</kbd> + <kbd>D</kbd></dt><dd>Dupliquer le calque ou la zone de flou choisie</dd>
-    <dt><kbd>O</kbd> maintenue</dt><dd>Voir l'original (sans couleurs, flous ni calques)</dd>
-    <dt><kbd>Suppr</kbd></dt><dd>Supprimer le calque ou la zone choisie</dd>
-    <dt>Flèches</dt><dd>Déplacer l'objet choisi (<kbd>Maj</kbd> : plus loin)</dd>
-    <dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>Agrandir ou réduire de 5 % le calque ou la zone choisie</dd>
-    <dt><kbd>R</kbd></dt><dd>Tourner la photo de 90°</dd>
-    <dt><kbd>1</kbd> à <kbd>6</kbd></dt><dd>Onglets Cadre, Montage, Couleur, Flous, Calques, Export</dd>
-  </dl>
-  <p class="hint" style="margin:8px 0 0">Sans effet pendant la saisie d'un texte. Sur Mac, <kbd>Cmd</kbd> remplace <kbd>Ctrl</kbd>.</p>
 </div>
 
 <section class="empty" id="home">
@@ -434,7 +474,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="progress" id="prog" hidden></div>
   <!-- second plan : dossier de travail et fiche importée, une ligne chacun ; le détail à la demande -->
   <div class="alt">
-    <div class="altl" id="dirRow" hidden><div class="actions"><button type="button" class="btn small ghost" id="dirOpen">Ouvrir un dossier de travail</button><button type="button" class="btn small" id="dirResume" hidden>Reprendre</button></div><p class="hint" id="dirHint">Chrome ou Edge sur ordinateur : la fiche de chaque photo est écrite à côté d'elle, les exports dans « publication ».</p></div>
+    <div class="altl" id="dirRow" hidden><div class="actions"><button type="button" class="btn small ghost" id="dirOpen">Ouvrir un dossier de travail</button><button type="button" class="btn small" id="dirResume" hidden>Reprendre</button></div><p class="hint" id="dirHint">Chrome ou Edge sur ordinateur : la fiche de chaque photo est écrite à côté d'elle, les exports dans «&nbsp;publication&nbsp;».</p></div>
     <div class="altl"><div class="actions"><label class="btn small ghost" tabindex="0">Importer une fiche de réglages<input type="file" id="ficheIn" accept=".json,application/json" multiple tabindex="-1"></label></div><p class="hint">Pour reprendre une photo préparée sur un autre appareil.</p></div>
     <details class="sub"><summary><span>Où sont gardés les réglages ?</span></summary>
       <p class="hint">Chaque photo a sa fiche de réglages (format, cadre, couleurs, flous, calques). Elle est gardée dans ce navigateur pendant 90 jours et revient quand vous rechoisissez la même photo : même nom, même taille, même date de fichier. Une copie renommée ou modifiée repart de zéro, comme une photo que la galerie du téléphone recopie à chaque choix.</p>
@@ -454,12 +494,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </div>
     <!-- onglets : motif standard (un seul arrêt de tabulation, flèches gauche et droite, Début et Fin) ; touches 1 à 6 en plus -->
     <div class="tabs" role="tablist" id="tabs" aria-label="Réglages de la photo">
-      <button type="button" class="tab" role="tab" id="tab-cadre" data-tab="cadre" aria-controls="panel" aria-selected="true" tabindex="0">Cadre</button>
-      <button type="button" class="tab" role="tab" id="tab-montage" data-tab="montage" aria-controls="panel" aria-selected="false" tabindex="-1">Montage</button>
-      <button type="button" class="tab" role="tab" id="tab-couleur" data-tab="couleur" aria-controls="panel" aria-selected="false" tabindex="-1">Couleur</button>
-      <button type="button" class="tab" role="tab" id="tab-flous" data-tab="flous" aria-controls="panel" aria-selected="false" tabindex="-1">Flous</button>
-      <button type="button" class="tab" role="tab" id="tab-calques" data-tab="calques" aria-controls="panel" aria-selected="false" tabindex="-1">Calques</button>
-      <button type="button" class="tab" role="tab" id="tab-export" data-tab="export" aria-controls="panel" aria-selected="false" tabindex="-1">Export</button>
+      <button type="button" class="tab" role="tab" id="tab-cadre" data-tab="cadre" aria-controls="panel" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>Cadre</button>
+      <button type="button" class="tab" role="tab" id="tab-montage" data-tab="montage" aria-controls="panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>Montage</button>
+      <button type="button" class="tab" role="tab" id="tab-couleur" data-tab="couleur" aria-controls="panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8h8M12 13h9M12 18h6"/></svg>Couleur</button>
+      <button type="button" class="tab" role="tab" id="tab-flous" data-tab="flous" aria-controls="panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2.6" stroke-dasharray="1 4.6"/><circle cx="12" cy="12" r="4.5" stroke-width="2.6" stroke-dasharray="1 3.7"/></svg>Flous</button>
+      <button type="button" class="tab" role="tab" id="tab-calques" data-tab="calques" aria-controls="panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Calques</button>
+      <button type="button" class="tab" role="tab" id="tab-export" data-tab="export" aria-controls="panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export</button>
     </div>
   </div>
   <div class="right">
@@ -497,6 +537,53 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </details>
   </div>
 </dialog>
+<!-- aide : la même feuille que dans esam-rush ; les raccourcis clavier ne s'affichent qu'avec une souris -->
+<dialog id="help" aria-labelledby="helpTtl">
+  <div class="hd">
+    <h2 id="helpTtl" tabindex="-1">Aide</h2>
+    <p class="hint" id="helpVer" style="margin:0"></p>
+    <h3>Le parcours</h3>
+    <ul>
+      <li>Touchez une photo de la pellicule, puis passez d'un outil à l'autre dans l'ordre que vous voulez : <b>Cadre</b>, <b>Montage</b>, <b>Couleur</b>, <b>Flous</b>, <b>Calques</b>, <b>Export</b>.</li>
+      <li>Dans la pellicule, un point jaune signale une photo modifiée, une coche verte une photo exportée.</li>
+      <li>Une vidéo de la pellicule s'ouvre pour en extraire des images en pleine résolution.</li>
+      <li>Les deux flèches en haut annulent et rétablissent. Maintenez <b>Original</b> pour comparer avec la photo d'origine.</li>
+    </ul>
+    <h3>Sur l'image</h3>
+    <ul>
+      <li>Glissez pour déplacer. Pincez, ou tirez la poignée <b>jaune</b>, pour changer la taille.</li>
+      <li>La poignée <b>bleue</b> oriente, les poignées <b>blanches</b> changent la largeur et la hauteur.</li>
+      <li>Dans <b>Calques</b>, touchez un élément pour le choisir, deux fois pour écrire son texte.</li>
+      <li>Dans <b>Montage</b>, touchez une bande puis glissez sa photo pour la cadrer.</li>
+    </ul>
+    <h3>Avant de publier</h3>
+    <ul>
+      <li><b>Export</b> liste ce qui reste à vérifier : flous, textes vides ou coupés, légende, nom du fichier. L'appli ne juge pas l'image : relisez les visages, les plaques et les lieux.</li>
+      <li>Le fichier exporté ne contient ni la position GPS, ni la date de prise de vue, ni l'appareil d'origine.</li>
+    </ul>
+    <h3>Reprendre plus tard</h3>
+    <ul>
+      <li>Vos réglages restent 90 jours dans ce navigateur et reviennent quand vous rechoisissez la même photo.</li>
+      <li>Pour changer d'appareil : outil <b>Export</b>, « Fiche de réglages », puis « Importer une fiche de réglages » sur l'accueil de l'autre appareil.</li>
+    </ul>
+    <div class="clavier">
+    <h3>Raccourcis clavier</h3>
+    <dl>
+    <dt><kbd>Ctrl</kbd> + <kbd>Z</kbd></dt><dd>Annuler</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>Y</kbd></dt><dd>Rétablir (ou <kbd>Ctrl</kbd> + <kbd>Maj</kbd> + <kbd>Z</kbd>)</dd>
+    <dt><kbd>Ctrl</kbd> + <kbd>D</kbd></dt><dd>Dupliquer le calque ou la zone de flou choisie</dd>
+    <dt><kbd>O</kbd> maintenue</dt><dd>Voir l'original (sans couleurs, flous ni calques)</dd>
+    <dt><kbd>Suppr</kbd></dt><dd>Supprimer le calque ou la zone choisie</dd>
+    <dt>Flèches</dt><dd>Déplacer l'objet choisi (<kbd>Maj</kbd> : plus loin)</dd>
+    <dt><kbd>+</kbd> <kbd>-</kbd></dt><dd>Agrandir ou réduire de 5 % le calque ou la zone choisie</dd>
+    <dt><kbd>R</kbd></dt><dd>Tourner la photo de 90°</dd>
+    <dt><kbd>1</kbd> à <kbd>6</kbd></dt><dd>Outils Cadre, Montage, Couleur, Flous, Calques, Export</dd>
+  </dl>
+    <p class="hint" style="margin:8px 0 0">Sans effet pendant la saisie d'un texte. Sur Mac, <kbd>Cmd</kbd> remplace <kbd>Ctrl</kbd>.</p>
+    </div>
+    <div class="hbas"><button type="button" class="btn primary" id="helpClose">Fermer</button></div>
+  </div>
+</dialog>
 <input type="file" id="dirIn" webkitdirectory multiple tabindex="-1" aria-hidden="true">
 <input type="file" id="modeleIn" accept=".json,application/json" multiple tabindex="-1" aria-hidden="true">
 <div class="toast" id="toast" hidden></div>
@@ -510,7 +597,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Photos ESAM : préparation d'images pour les réseaux sociaux. Un seul fichier, pas de build, ES2017.
    Sections : utils, modèle, formats, chargement, dossier de travail, rendu (base, couleur, flous, calques),
    aperçu et interactions, panneaux, export, démarrage. Voir docs/ARCHITECTURE.md. */
-const APP_VERSION = "0.22";   // à garder égale à VERSION de sw.js (vérifié par le test)
+const APP_VERSION = "0.23";   // à garder égale à VERSION de sw.js (vérifié par le test)
 /* pied standard du texte de publication proposé (onglet Export, bouton « Proposer ») : à modifier ici */
 const PUB_PIED = "Équipe de Secours Animalier en Montagne\n#ESAM #SecoursAnimalier #Montagne";
 const $ = id => document.getElementById(id);
@@ -812,7 +899,7 @@ function histRecord(p, s, tag){
 function histTarget(){ const p = selected(); return p && S.tab === "couleur" ? colorTarget(p) : p; }
 function updateHistUI(){
   const p = selected(), q = histTarget(), h = q && q.hist;
-  ["undoBtn", "redoBtn", "keysBtn", "origBtn"].forEach(id => { $(id).hidden = !p; });
+  ["undoBtn", "redoBtn", "origBtn"].forEach(id => { $(id).hidden = !p; });
   document.body.classList.toggle("edit", !!p);
   $("undoBtn").disabled = !(h && h.undo.length); $("redoBtn").disabled = !(h && h.redo.length);
 }
@@ -907,6 +994,8 @@ function defLayer(type){
   if(type === "carte") return Object.assign(base, {texte:"", couleur:"#E20C0F", style:"barre", ar:1, hr:1});
   return base;
 }
+/* titre, texte ou carte pas encore écrits : un exemple s'affiche dans l'onglet Calques, rien n'est dessiné ailleurs ni exporté */
+function texteVide(l){ return (l.type === "titre" || l.type === "texte" || l.type === "carte") && !clean(l.texte || "").trim(); }
 function layerName(l){
   if(l.type === "titre" || l.type === "texte" || l.type === "carte") return l.texte ? `${TYPES[l.type]} : ${clean(l.texte).slice(0, 24)}` : TYPES[l.type];
   if(l.type === "legende") return l.animal ? `Légende : ${clean(l.animal)}` : "Légende";
@@ -1062,8 +1151,7 @@ async function addPhotos(items, fiches){
   prog.hidden = true;
   if(bad.length) toastErr(`${bad.length === 1 ? `${bad[0]} n'a pas pu être ouverte` : `${bad.length} photos n'ont pas pu être ouvertes (${bad.slice(0, 3).join(", ")}${bad.length > 3 ? "..." : ""})`} : format que ce navigateur ne lit pas (HEIC sur ordinateur, RAW) ou fichier abîmé. Enregistrez-la en JPEG, ou ouvrez-la sur le téléphone qui l'a prise.`, lastErr);
   if(!S.photos.length){ if(!bad.length) toast("Aucune photo lisible."); return; }
-  $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false;
-  document.body.classList.add("loaded");
+  showMain();
   if(first) select(first.id); else { renderFilm(); draw(); }
 }
 $("fileIn").addEventListener("change", e => {
@@ -1180,18 +1268,22 @@ $("dirIn").addEventListener("change", e => {
   importFolder(items).then(ok => { if(ok && top) $("ttlSub").textContent = top; });
 });
 /* écriture d'un fichier dans le dossier de travail (sous-dossier créé au besoin) */
-async function writeInDir(relPath, blob){
-  let dir = S.dirHandle; if(!dir) throw new Error("pas de dossier");
+async function writeInDir(relPath, blob, dans){
+  let dir = dans || S.dirHandle; if(!dir) throw new Error("pas de dossier");
   const parts = relPath.split("/"), name = parts.pop();
   for(const d of parts) dir = await dir.getDirectoryHandle(d, {create:true});
   const fh = await dir.getFileHandle(name, {create:true}), w = await fh.createWritable();
   await w.write(blob); await w.close();
 }
-const ficheTimers = {};
+const ficheTimers = {}, ficheWrites = {};
+/* retour à l'accueil : les fiches en attente partent tout de suite, dans le dossier qui était ouvert */
+function ficheFlush(){ Object.keys(ficheWrites).forEach(id => { clearTimeout(ficheTimers[id]); ficheWrites[id](); }); }
 function scheduleFicheWrite(p){
   clearTimeout(ficheTimers[p.id]);
-  ficheTimers[p.id] = setTimeout(async () => {
-    try { await writeInDir(`${p.path}.esam.json`, new Blob([ficheJson(p)], {type:"application/json"})); p.ficheOk = true; }
+  const dir = S.dirHandle;
+  ficheTimers[p.id] = setTimeout(ficheWrites[p.id] = async () => {
+    delete ficheWrites[p.id];
+    try { await writeInDir(`${p.path}.esam.json`, new Blob([ficheJson(p)], {type:"application/json"}), dir); p.ficheOk = true; }
     catch(e){ S.dirWritable = false; toastErr("La fiche n'a pas pu être enregistrée dans le dossier de travail (elle reste gardée dans ce navigateur) : utilisez « Exporter la fiche » dans l'onglet Export pour en garder une copie.", e); }
     if(S.tab === "export") renderPanel();
   }, 800);
@@ -1814,7 +1906,7 @@ function drawBrand(ctx, u, mode){
    texte : retour automatique dans une zone de largeur larg (fraction de W), indépendante de la taille du texte */
 function textBlock(ctx, u, l, W, titre){
   // larg : fraction de 1080 u (la largeur de l'image, ou d'une diapositive en carrousel)
-  const txt = clean(l.texte || (titre ? "TITRE" : "Texte")), zone = titre ? 0 : (l.larg || 0.8)*1080*u/l.s;
+  const txt = clean(texteVide(l) ? (titre ? "TITRE" : "Texte") : l.texte), zone = titre ? 0 : (l.larg || 0.8)*1080*u/l.s;
   const size = titre ? 86*u : 40*u, lh = titre ? 1.0 : 1.25;
   ctx.font = titre ? `${size}px ${ANTON}` : `600 ${size}px ${MONT}`;
   const lines = wrapLines(ctx, titre ? txt.toUpperCase() : txt, titre ? Infinity : zone);
@@ -2003,7 +2095,7 @@ function drawSignature(ctx, u, l){
 function drawCarte(ctx, u, l){
   const w = 320*u*(l.ar || 1), fs = 34*u, pad = 22*u, bar = 9*u, plein = l.style === "plein", col = l.couleur || "#E20C0F";
   ctx.font = `700 ${fs}px ${MONT}`;
-  const lines = wrapLines(ctx, l.texte || "Carte", w - 2*pad), h = Math.max(150*u*(l.hr || 1), lines.length*fs*1.25 + 2*pad + bar);
+  const lines = wrapLines(ctx, texteVide(l) ? "Carte" : l.texte, w - 2*pad), h = Math.max(150*u*(l.hr || 1), lines.length*fs*1.25 + 2*pad + bar);
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,.18)"; ctx.shadowBlur = 10*u; ctx.shadowOffsetY = 2*u;
   ctx.fillStyle = plein ? col : "#F3F4F6"; rRound(ctx, -w/2, -h/2, w, h, 14*u); ctx.fill(); ctx.restore();
   if(!plein){ ctx.save(); rRound(ctx, -w/2, -h/2, w, h, 14*u); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(-w/2, -h/2, w, bar); ctx.restore(); }
@@ -2013,7 +2105,8 @@ function drawCarte(ctx, u, l){
   lines.forEach((t, i) => { ctx.fillText(t, 0, mid + (i - (lines.length - 1)/2)*fs*1.25); });
   return {w:w, h:h};
 }
-function drawLayer(ctx, l, W, H, p, cw, ch){
+function drawLayer(ctx, l, W, H, p, cw, ch, ex0){
+  if(!ex0 && texteVide(l)) return null;
   const u = unitOf(p, W, H);
   if(l.type === "coin") placeCoin(l, W, H, u);
   if(l.type === "zoom" && !l.src && p) drawZoomLien(ctx, l, p, W, H);   // l'anneau de la zone et son trait restent dans le repère de l'image
@@ -2035,11 +2128,12 @@ function drawLayer(ctx, l, W, H, p, cw, ch){
   l._box = {w:(box ? box.w : 10)*l.s*ex, h:(box ? box.h : 10)*l.s*ey, s:l.s};
   return l._box;
 }
-/* rendu complet dans ctx (repère de sortie W x H, déjà mis à l'échelle par l'appelant) */
-function renderAll(ctx, p, W, H, cw, ch){
+/* rendu complet dans ctx (repère de sortie W x H, déjà mis à l'échelle par l'appelant) ; exemples : dessiner aussi les textes
+   pas encore écrits (onglet Calques seulement, jamais à l'export) */
+function renderAll(ctx, p, W, H, cw, ch, exemples){
   const img = blurredCanvas(p, cw, ch);
   ctx.drawImage(img, 0, 0, cw, ch, 0, 0, W, H);
-  p.cfg.calques.forEach(l => drawLayer(ctx, l, W, H, p, cw, ch));
+  p.cfg.calques.forEach(l => drawLayer(ctx, l, W, H, p, cw, ch, exemples));
 }
 async function fontsReady(){
   if(S.fonts) return;
@@ -2053,8 +2147,10 @@ async function fontsReady(){
    V décrit la vue courante : espace (src ou out), taille de l'espace (W, H), échelle k canvas/espace. */
 const V = {space:"out", W:1, H:1, k:1, cssW:0, cssH:0};
 const cv = $("cv"), cx2 = cv.getContext("2d");
+/* mise en page à deux colonnes : même requête que le bloc « écran large » du CSS */
+const LARGE = window.matchMedia("(min-width:1100px),(orientation:landscape) and (max-height:520px) and (min-width:640px)");
 function stageBox(){
-  const st = $("stage"), wide = window.matchMedia("(min-width:1100px)").matches;
+  const st = $("stage"), wide = LARGE.matches;
   return {w:st.clientWidth, h:wide ? st.clientHeight : Math.min(window.innerHeight*0.46, 900)};
 }
 function layoutCanvas(W, H){
@@ -2072,6 +2168,7 @@ function drawNow(){
   const p = selected(); if(!p) return;
   if(S.tab === "cadre" && !isBandes(p) && !S.original) drawCropView(p); else drawOutView(p);   // en bandeaux, le cadrage se fait bande par bande sur la sortie
   cvLabel(p);
+  const n = $("lover"), l = n && p.cfg.calques.find(x => x.id === S.csel); if(n) n.hidden = !l || !depasse(l, outSize(p));
 }
 /* nom accessible de l'aperçu (canvas, role img) : ce qu'il montre, sans promettre de manipulation au lecteur d'écran
    (calques et zones se choisissent dans le panneau) */
@@ -2091,16 +2188,36 @@ function dot(ctx, x, y, r, fill){
 }
 const HR = 14;   // rayon des poignées en px CSS, x dpr dans le canvas
 function handleR(){ return hx(HR*Math.min(2, window.devicePixelRatio || 1)); }
-/* boîte tournée d'un objet : centre (cx, cy), demi-tailles, rotation ; dessine le contour et les poignées
-   (coin bas droit = taille, au-dessus = rotation, milieu du bord droit = largeur de la zone) */
+/* position des poignées dans le repère tourné de la boîte. Par défaut : coin bas droit = taille, au-dessus = rotation, milieu
+   du bord droit = largeur, milieu du bord bas = hauteur. Une poignée qui sortirait de l'image passe du côté opposé ; sur un
+   petit objet, elles s'écartent un peu pour ne pas se recouvrir. */
+function handlePos(b){
+  const r = handleR(), c = Math.cos(b.rot || 0), s = Math.sin(b.rot || 0), g = Math.min(b.hw, b.hh) < r*2 ? r*0.7 : 0, w = b.hw + g, h = b.hh + g, m = r*0.4;
+  const dedans = q => { const x = b.cx + q[0]*c - q[1]*s, y = b.cy + q[0]*s + q[1]*c; return x >= m && y >= m && x <= V.W - m && y <= V.H - m; };
+  const choix = l => l.find(dedans) || l[0];
+  return {scale:choix([[w, h], [-w, h], [w, -h], [-w, -h]]), wid:choix([[b.hw, 0], [-b.hw, 0]]), hgt:choix([[0, b.hh], [0, -b.hh]]), rot:choix([[0, -b.hh - r*2.4], [0, b.hh + r*2.4]])};
+}
+/* boîte tournée d'un objet : centre (cx, cy), demi-tailles, rotation ; dessine le contour et les poignées */
 function drawBox(ctx, b, withRot, withWid, withHgt){
+  const r = handleR(), k = handlePos(b);
   ctx.save(); ctx.translate(b.cx, b.cy); ctx.rotate(b.rot || 0);
   handleStyle(ctx); ctx.strokeRect(-b.hw, -b.hh, b.hw*2, b.hh*2);
-  const r = handleR();
-  if(withRot){ ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(0, -b.hh); ctx.lineTo(0, -b.hh - r*2.4); ctx.stroke(); dot(ctx, 0, -b.hh - r*2.4, r*0.8, "#A8C8FB"); }
-  if(!b.nohand) dot(ctx, b.hw, b.hh, r*0.8, "#F9DD10");
-  if(withWid) dot(ctx, b.hw, 0, r*0.7, "#FFFFFF");
-  if(withHgt) dot(ctx, 0, b.hh, r*0.7, "#FFFFFF");
+  if(withRot){ ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(0, Math.sign(k.rot[1])*b.hh); ctx.lineTo(0, k.rot[1]); ctx.stroke(); dot(ctx, 0, k.rot[1], r*0.8, "#A8C8FB"); }
+  if(withWid) dot(ctx, k.wid[0], 0, r*0.7, "#FFFFFF");
+  if(withHgt) dot(ctx, 0, k.hgt[1], r*0.7, "#FFFFFF");
+  if(!b.nohand) dot(ctx, k.scale[0], k.scale[1], r*0.8, "#F9DD10");
+  ctx.restore();
+}
+/* coins du cadre de recadrage : équerres à l'intérieur du cadre, entières même quand il touche les bords de la photo */
+function drawCoinsCadre(ctx, c){
+  const L = Math.min(handleR()*1.9, c.w*0.3, c.h*0.3), lw = handleR()*0.42, d = lw/2;
+  ctx.save(); ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+  [["rgba(0,0,0,.55)", lw*1.7], ["#F9DD10", lw]].forEach(st => {
+    ctx.strokeStyle = st[0]; ctx.lineWidth = st[1]; ctx.beginPath();
+    [[c.x + d, c.y + d, 1, 1], [c.x + c.w - d, c.y + d, -1, 1], [c.x + d, c.y + c.h - d, 1, -1], [c.x + c.w - d, c.y + c.h - d, -1, -1]]
+      .forEach(q => { ctx.moveTo(q[0] + q[2]*L, q[1]); ctx.lineTo(q[0], q[1]); ctx.lineTo(q[0], q[1] + q[3]*L); });
+    ctx.stroke();
+  });
   ctx.restore();
 }
 /* étiquettes de la scène : format et dimensions à gauche (sur téléphone, dimensions sous le nom : voir le CSS de .tag),
@@ -2129,7 +2246,7 @@ function drawOutView(p){
     cw = Math.max(1, Math.round(cw*f)); ch = Math.max(1, Math.round(ch*f));
     keep = p.cache; p.cache = keep.quick || (keep.quick = {}); QUICK = true;
   }
-  try { renderAll(ctx, p, o.W, o.H, cw, ch); } finally { delete p.cfg.montage._vue; if(keep){ p.cache = keep; QUICK = false; } }
+  try { renderAll(ctx, p, o.W, o.H, cw, ch, S.tab === "calques"); } finally { delete p.cfg.montage._vue; if(keep){ p.cache = keep; QUICK = false; } }
   if(S.tab === "flous"){
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const line = (pts, w, col, dash) => { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.setLineDash(dash || []); ctx.beginPath(); pts.forEach((q, i) => { if(i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke(); };
@@ -2214,6 +2331,25 @@ function drawOutView(p){
   if(fo.n && ((S.tab === "export" && S.carrousel) || S.tab === "calques")) drawCuts(ctx, fo.n, {x:0, y:0, w:o.W, h:o.H}, S.tab === "export");
   setTags(fo.nom, o, S.hint || (S.tab === "flous" ? (S.pinceau ? "Peignez sur ce qu'il faut flouter" : "Flous") : S.tab === "calques" ? calquesHint(p) : S.tab === "montage" ? "Montage" : S.tab === "couleur" && S.lasso ? "Tracez au doigt autour de la zone" : ""));
 }
+/* demi-tailles du rectangle droit qui contient un calque tourné, en px de sortie */
+function demiBoite(l){ const a = (l.rot || 0)*Math.PI/180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return {w:(l._box.w*c + l._box.h*s)/2, h:(l._box.w*s + l._box.h*c)/2}; }
+/* un calque à lire (titre, légende, signature, carte) est coupé par le bord de l'image */
+function depasse(l, o){
+  if(["titre", "legende", "signature", "carte"].indexOf(l.type) < 0 || !l._box || texteVide(l)) return false;
+  const d = demiBoite(l), x = l.x*o.W, y = l.y*o.H, m = 0.004*o.H;
+  return x - d.w < -m || x + d.w > o.W + m || y - d.h < -m || y + d.h > o.H + m;
+}
+/* ramène le calque entier dans l'image, avec une petite marge */
+function ajuste(l, o){
+  if(!l._box) return;
+  const d = demiBoite(l), mg = 0.03*o.H, k = Math.min(1, (o.W/2 - mg)/d.w, (o.H/2 - mg)/d.h);
+  l.s = Math.max(0.2, l.s*k); d.w *= k; d.h *= k;
+  l.x = clamp(l.x*o.W, mg + d.w, o.W - mg - d.w)/o.W; l.y = clamp(l.y*o.H, mg + d.h, o.H - mg - d.h)/o.H;
+}
+/* calques à corriger avant l'export : textes vides, éléments coupés ; les boîtes sont remesurées (rien n'est affiché) */
+const MESURE = mkCanvas(1, 1).getContext("2d");
+function calquesVides(p){ return p.cfg.calques.filter(texteVide); }
+function calquesCoupes(p){ const o = outSize(p); return p.cfg.calques.filter(l => { if(l.type === "zoom" || texteVide(l)) return false; drawLayer(MESURE, l, o.W, o.H, p); return depasse(l, o); }); }
 /* consigne de l'onglet Calques sur la scène : le geste utile pour le calque choisi (deux touchers pour écrire un texte) */
 function calquesHint(p){
   const l = p.cfg.calques.find(x => x.id === S.csel);
@@ -2314,8 +2450,7 @@ function drawCropView(p){
   ctx.restore();
   const fc = fmtOf(p.cfg); if(fc.n) drawCuts(ctx, fc.n, c, false);   // carrousel : où passeront les coupes entre diapositives
   ctx.save(); handleStyle(ctx); ctx.setLineDash([]); ctx.lineWidth = hx(2.5); ctx.strokeStyle = "#F9DD10"; ctx.strokeRect(c.x, c.y, c.w, c.h); ctx.restore();
-  const r = handleR();
-  [[c.x, c.y], [c.x + c.w, c.y], [c.x, c.y + c.h], [c.x + c.w, c.y + c.h]].forEach(q => dot(ctx, q[0], q[1], r*0.8, "#F9DD10"));
+  drawCoinsCadre(ctx, c);
   const o = outSize(p);
   setTags(fc.nom, o, fc.w ? "Glissez le cadre, pincez ou tirez un coin" : "Format original : pas de recadrage");
 }
@@ -2353,14 +2488,19 @@ function inBox(b, q, margin){
   return Math.abs(lx) <= b.hw + margin && Math.abs(ly) <= b.hh + margin;
 }
 function handleAt(b, q, withRot){
-  const r = handleR()*1.6, c = Math.cos(b.rot), s = Math.sin(b.rot);
-  const corners = b.kind === "cadre" ? [[-b.hw, -b.hh], [b.hw, -b.hh], [-b.hw, b.hh], [b.hw, b.hh]] : [[b.hw, b.hh]];
-  for(const k of corners){ const x = b.cx + k[0]*c - k[1]*s, y = b.cy + k[0]*s + k[1]*c; if(Math.hypot(q.x - x, q.y - y) <= r) return {h:"scale", cx:k[0], cy:k[1]}; }
+  const r = handleR()*1.6, c = Math.cos(b.rot), s = Math.sin(b.rot), dx = q.x - b.cx, dy = q.y - b.cy;
+  if(b.kind === "cadre"){
+    // les équerres et ce qui les entoure : 34 px vers l'intérieur, 22 px autour
+    const L = Math.min(handleR()*2.4, b.hw*0.6, b.hh*0.6), ax = b.hw - Math.abs(dx), ay = b.hh - Math.abs(dy);
+    return ax >= -r && ay >= -r && ax <= L && ay <= L ? {h:"scale"} : null;
+  }
+  const lx = dx*c + dy*s, ly = -dx*s + dy*c, k = handlePos(b), dist = t => Math.hypot(lx - t[0], ly - t[1]);
+  if(dist(k.scale) <= r) return {h:"scale"};
   // poignées de largeur et de hauteur : sur un petit objet (téléphone), un toucher près du centre reste un déplacement
-  const dc = Math.hypot(q.x - b.cx, q.y - b.cy), dw = Math.hypot(q.x - (b.cx + b.hw*c), q.y - (b.cy + b.hw*s)), dh = Math.hypot(q.x - (b.cx - b.hh*s), q.y - (b.cy + b.hh*c));
+  const dc = Math.hypot(dx, dy), dw = dist(k.wid), dh = dist(k.hgt);
   if(b.wid && dw <= r && dw < dc) return {h:"wid"};
   if(b.hgt && dh <= r && dh < dc) return {h:"hgt"};
-  if(withRot){ const ry = -b.hh - handleR()*2.4, x = b.cx - ry*s, y = b.cy + ry*c; if(Math.hypot(q.x - x, q.y - y) <= r) return {h:"rot"}; }
+  if(withRot && dist(k.rot) <= r) return {h:"rot"};
   return null;
 }
 /* sélection par toucher : calque ou zone sous le doigt (le dernier dessiné d'abord) */
@@ -2542,8 +2682,7 @@ function typing(el){
 }
 const TAB_ORDER = () => Array.prototype.map.call($("tabs").children, t => t.dataset.tab);
 document.addEventListener("keydown", e => {
-  if(e.key === "Escape" && !$("keysHelp").hidden){ showKeys(false); return; }
-  const p = selected(); if(!p || $("vdlg").open || typing(document.activeElement)) return;
+  const p = selected(); if(!p || document.querySelector("dialog[open]") || typing(document.activeElement)) return;
   const k = e.key;
   if(e.ctrlKey || e.metaKey){
     if(e.altKey) return;
@@ -2591,14 +2730,11 @@ ob.addEventListener("keyup", e => { if(e.key === " " || e.key === "Enter") setOr
 /* en-tête : annuler, rétablir, aide des raccourcis */
 $("undoBtn").onclick = () => { histStep(false); };
 $("redoBtn").onclick = () => { histStep(true); };
-function showKeys(on){
-  const was = !$("keysHelp").hidden;
-  $("keysHelp").hidden = !on; $("keysBtn").setAttribute("aria-expanded", String(on));
-  if(on && !was) $("keysTtl").focus();                                   // la note est lue à l'ouverture
-  else if(!on && was){ const ae = document.activeElement; if($("keysHelp").contains(ae) || ae === document.body) $("keysBtn").focus(); }   // Échap : retour au bouton « ? »
-}
-$("keysBtn").onclick = e => { e.stopPropagation(); showKeys($("keysHelp").hidden); };
-document.addEventListener("click", e => { if(!$("keysHelp").hidden && !e.target.closest("#keysHelp")) showKeys(false); });
+const help = $("help");
+$("helpBtn").onclick = () => { setOriginal(false); help.showModal(); help.scrollTop = 0; $("helpTtl").focus(); };
+$("helpClose").onclick = () => { help.close(); };
+help.addEventListener("click", e => { if(e.target === help) help.close(); });      // un appui à côté ferme
+help.addEventListener("close", () => { $("helpBtn").focus({preventScroll:true}); });
 window.addEventListener("resize", () => { draw(); });
 /* « Annuler » proposé par un toast après une suppression ou un écrasement : par l'historique (histStep) si la photo n'a
    pas changé depuis, puis again() (resélection) ; sinon par repli(), qui remet l'objet à sa place comme une modification */
@@ -2693,12 +2829,13 @@ function colorTarget(p){ return (S.csrc && composition(p).find(x => x.q.id === S
 /* pellicule : chaque vignette a un nom accessible complet (fichier, état, rôle dans la composition) ; les pastilles
    (jaune : modifiée, verte : exportée) ont une légende discrète en fin de bande dès qu'une photo en porte une ;
    la vignette « + » reste visible au bord droit quand la bande défile */
+const ICO_COCHE = `<svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19 7"/></svg>`;
 function renderFilm(){
   const f = $("film"), roles = filmRoles();
   const nom = p => [p.name, p.modified ? "modifiée" : "", p.exported ? "exportée" : "", roles[p.id] ? `rôle : ${roles[p.id].toLowerCase()}` : ""].filter(Boolean).join(", ");
-  f.innerHTML = S.photos.map(p => `<button type="button" class="th" data-sel="${p.id}" aria-pressed="${p.id === S.sel}" title="${esc(p.name)}${roles[p.id] ? ` (${esc(roles[p.id])})` : ""}" aria-label="${esc(nom(p))}"><img src="${p.thumb}" alt="">${p.modified ? '<span class="dot" aria-hidden="true"></span>' : ''}${p.exported ? '<span class="ok" aria-hidden="true"></span>' : ''}${roles[p.id] ? `<span class="role" aria-hidden="true">${esc(roles[p.id])}</span>` : ''}</button>`).join("")
+  f.innerHTML = S.photos.map(p => `<button type="button" class="th" data-sel="${p.id}" aria-pressed="${p.id === S.sel}" title="${esc(p.name)}${roles[p.id] ? ` (${esc(roles[p.id])})` : ""}" aria-label="${esc(nom(p))}"><img src="${p.thumb}" alt="">${p.modified ? '<span class="dot" aria-hidden="true"></span>' : ''}${p.exported ? `<span class="ok" aria-hidden="true">${ICO_COCHE}</span>` : ''}${roles[p.id] ? `<span class="role" aria-hidden="true">${esc(roles[p.id])}</span>` : ''}</button>`).join("")
     + (S.videos || []).map(v => `<button type="button" class="th vid" data-vid="${v.id}" title="${esc(v.name)} : extraire des images" aria-label="${esc(`${v.name}, vidéo : extraire des images${v.n ? ` (${plur(v.n, "image")} déjà extraite${v.n > 1 ? "s" : ""})` : ""}`)}">${v.thumb ? `<img src="${v.thumb}" alt="">` : ""}<span class="play" aria-hidden="true">${v.err ? "!" : "&#9654;"}</span>${v.n ? `<span class="n" aria-hidden="true">${v.n}</span>` : ""}</button>`).join("")
-    + (S.photos.some(p => p.modified || p.exported) ? `<div class="flg" aria-hidden="true"><span><i class="dot"></i>modifiée</span><span><i class="ok"></i>exportée</span></div>` : "")
+    + (S.photos.some(p => p.modified || p.exported) ? `<div class="flg" aria-hidden="true"><span><i class="dot"></i>modifiée</span><span><i class="ok">${ICO_COCHE}</i>exportée</span></div>` : "")
     + `<button type="button" class="th add" data-add="1" aria-label="Ajouter des photos ou vidéos" title="Ajouter des photos ou vidéos">+</button>`;
 }
 $("film").addEventListener("click", e => {
@@ -2745,6 +2882,18 @@ $("tabs").addEventListener("keydown", e => {
 function chips(list, cur, attr, cls){ return `<div class="chips">${list.map(x => `<button type="button" class="chip ${cls || ''}" data-${attr}="${esc(x[0])}" aria-pressed="${x[0] === cur}">${esc(x[1])}${x[2] ? `<small>${esc(x[2])}</small>` : ''}</button>`).join("")}</div>`; }
 function swatches(cur, attr){ return `<div class="chips">${COULEURS.map(c => `<button type="button" class="sw" style="background:${c[0]}" data-${attr}="${c[0]}" aria-pressed="${c[0] === cur}" title="${c[1]}" aria-label="${c[1]}"></button>`).join("")}</div>`; }
 function range(lbl, attr, val, min, max, unit, step){ return `<div class="grp"><span class="lbl">${lbl}<span class="val">${val}${unit || ""}</span></span><input type="range" data-${attr} data-unit="${unit || ""}" min="${min}" max="${max}" step="${step || 1}" value="${val}"></div>`; }
+/* silhouette d'un format, à l'échelle dans 26 px (le format original prend celle de la photo) */
+function fmtForme(p, f){ const r = f.w ? f.w/f.h : srcW(p)/srcH(p), w = r >= 1 ? 26 : 26*r, h = r >= 1 ? 26/r : 26; return `<span class="fg" aria-hidden="true"><i style="width:${w.toFixed(1)}px;height:${h.toFixed(1)}px"></i></span>`; }
+/* vignette de la photo cadrée, rendue avec un filtre seul (sans les réglages) ; gardée tant que le cadre ne change pas */
+function filtreVignette(p, id){
+  const key = JSON.stringify([p.cfg.cadre, p.cfg.rotation]), k = p.filtKey === key ? p.filt : (p.filtKey = key, p.filt = {});
+  if(!k[id]){
+    const r = cropRect(p), w = 160, h = 120, z = Math.max(w/r.w, h/r.h), c = mkCanvas(w, h), x = c.getContext("2d");
+    x.imageSmoothingQuality = "high"; x.translate(w/2 - (r.x + r.w/2)*z, h/2 - (r.y + r.h/2)*z); drawRotated(x, p, z);
+    applyColor(c, colorParams({filtre:id, couleur:newCfg("").couleur})); k[id] = c.toDataURL("image/jpeg", 0.8);
+  }
+  return k[id];
+}
 function photoChips(p, cur, attr, exclSelf){
   const list = S.photos.filter(x => !exclSelf || x !== p);
   if(!list.length) return `<p class="hint">Chargez la photo à superposer (infrarouge) avec le bouton « + » de la pellicule.</p>`;
@@ -2758,7 +2907,7 @@ function renderPanel(){
   let h = "";
   if(S.tab === "cadre"){
     const f = fmtOf(c), m = maxCadre(p), zoom = f.w ? Math.round(c.cadre.w/m.w*100) : 100;
-    h += `<div class="grp"><span class="lbl">Format de publication</span>${chips(FORMATS.map(x => { const e = fmtById(x.id, c); return [x.id, x.nom, e.w ? `${x.res} · ${e.w} x ${e.h}` : x.res]; }), c.format, "fmt").replace('class="chips"', 'class="chips fmts"')}</div>`;
+    h += `<div class="grp"><span class="lbl">Format de publication</span><div class="chips fmts">${FORMATS.map(x => { const e = fmtById(x.id, c); return `<button type="button" class="chip" data-fmt="${x.id}" aria-pressed="${x.id === c.format}">${fmtForme(p, e)}<span>${esc(x.nom)}<small>${esc(x.res)}</small>${e.w ? `<small>${e.w} x ${e.h}</small>` : ""}</span></button>`; }).join("")}</div></div>`;
     if(f.n) h += `<div class="sub"><div class="lbl">Carrousel Instagram</div>${carrouselCtl(c)}<p class="hint">Découpée en ${f.n} diapositives aux pointillés jaunes ; « Exporter le carrousel » est dans l'onglet Export.</p></div>`;
     h += `<div class="grp"><span class="lbl">Orientation de la photo</span><div class="actions"><button type="button" class="btn small ghost" data-act="rotL">Tourner à gauche</button><button type="button" class="btn small ghost" data-act="rotR">Tourner à droite</button></div></div>`;
     if(!isBandes(p)){
@@ -2818,7 +2967,7 @@ function renderPanel(){
       h += `<div class="grp"><span class="lbl">Image à régler</span><div class="chips">${comp.map(x => `<button type="button" class="chip pic" data-ctarget="${x.q.id}" aria-pressed="${x.q === q}"><img src="${x.q.thumb}" alt=""><span>${esc(x.role ? `${x.role} · ` : "")}${esc(x.q.name)}</span></button>`).join("")}</div>`;
       h += `<p class="hint">${q === p ? "Les couleurs de la photo de base. Les autres photos du montage gardent leurs propres couleurs : choisissez-en une pour la régler en voyant le résultat dans le montage." : `Vous réglez les couleurs de ${esc(q.name)} telles qu'elles apparaissent dans ce montage (et partout où cette photo est utilisée : elles sont enregistrées dans sa fiche).`}</p></div>`;
     }
-    h += `<div class="grp"><span class="lbl">Filtre</span>${chips(FILTRES.map(x => [x.id, x.nom]), cq.filtre, "filtre")}</div>`;
+    h += `<div class="grp"><span class="lbl">Filtre</span><div class="chips filts">${FILTRES.map(x => `<button type="button" class="chip" data-filtre="${x.id}" aria-pressed="${x.id === cq.filtre}"><img src="${filtreVignette(q, x.id)}" alt=""><span>${esc(x.nom)}</span></button>`).join("")}</div></div>`;
     const sel = cq.selectif || readSelectif(null);
     h += `<div class="grp"><span class="lbl">Couleurs conservées</span>${chips([["0","Non"],["1","Oui : le reste en noir et blanc"]], sel.actif ? "1" : "0", "selact")}`;
     if(sel.actif){
@@ -2920,10 +3069,11 @@ function a11yPanel(root){
   Array.prototype.forEach.call(root.querySelectorAll(".sub > .lbl, .sub > .row > .lbl"), l => { if(l.tagName !== "LABEL" && !l.hasAttribute("role")){ l.setAttribute("role", "heading"); l.setAttribute("aria-level", "3"); } });
   Array.prototype.forEach.call(root.querySelectorAll("input[type=range]"), fillRange);
 }
-/* curseur : partie remplie (--p, pour la piste dessinée) et valeur lue avec son unité */
+/* curseur : position (--p), partie remplie depuis zéro (de --a à --b, pour la piste dessinée) et valeur lue avec son unité */
 function fillRange(t){
   const lo = +t.min || 0, hi = +t.max || 0, v = +t.value || 0;
-  t.style.setProperty("--p", `${hi > lo ? ((v - lo)/(hi - lo)*100).toFixed(2) : 0}%`);
+  const pc = x => hi > lo ? (x - lo)/(hi - lo)*100 : 0, z = pc(clamp(0, lo, hi)), k = pc(v);
+  t.style.setProperty("--p", `${k.toFixed(2)}%`); t.style.setProperty("--a", `${Math.min(z, k).toFixed(2)}%`); t.style.setProperty("--b", `${Math.max(z, k).toFixed(2)}%`);
   const u = t.dataset.unit; if(u !== undefined) t.setAttribute("aria-valuetext", `${t.value}${u === "%" ? " %" : u}`);
 }
 document.addEventListener("input", e => { if(e.target && e.target.type === "range") fillRange(e.target); }, true);
@@ -2945,6 +3095,8 @@ function alertes(p){
   const a = [], m = nomManque(p);
   if(!nbFlous(p)) a.push("aucune zone floutée");
   if(legendeVide(p)) a.push("légende sans nom d'animal");
+  if(calquesVides(p).length) a.push("texte vide, non exporté");
+  if(calquesCoupes(p).length) a.push("élément coupé par le bord");
   if(m.length) a.push(`nom de fichier sans ${m.join(" ni ")}`);
   return a;
 }
@@ -2961,6 +3113,9 @@ function exportChecks(p){
   if(g) h += li(false, " focus", `<b>Légende sans nom d'animal</b> : l'image porterait «&nbsp;ANIMAL&nbsp;». Complétez-la avant de publier.`,
     `<div class="actions">${btn("fixLegende", "Compléter la légende", "primary")}${btn("force", g.act === "share" ? "Partager quand même" : "Exporter quand même")}</div>`);
   else if(lv) h += li(false, "", "Légende : nom de l'animal manquant", btn("fixLegende", "Compléter"));
+  const cv0 = calquesVides(p), cc = calquesCoupes(p);
+  if(cv0.length) h += li(false, "", `${cv0.map(l => TYPES[l.type]).join(", ")} sans texte : absent${cv0.length > 1 ? "s" : ""} de l'image exportée`, btn("fixTexte", "Compléter"));
+  if(cc.length) h += li(false, "", `${cc.map(l => `«&nbsp;${esc(layerName(l))}&nbsp;»`).join(", ")} : coupé par le bord de l'image`, btn("fixBord", "Ajuster"));
   if(nm.length) h += li(false, "", `Nom du fichier : ${nm.join(" et ")} manquant${nm.length > 1 ? "s" : ""}`, btn("fixNom", "Compléter"));
   return h;
 }
@@ -3115,7 +3270,7 @@ function avapBlock(p){
 }
 const TAP2 = "Sur la photo, touchez-le deux fois pour le réécrire.";
 function layerEditor(l){
-  let h = `<div class="sub" id="leditor"><div class="row"><div class="lbl">${esc(TYPES[l.type])}</div><button type="button" class="btn small ghost" data-act="ldone" style="flex:none">Terminé</button></div>`;
+  let h = `<div class="sub" id="leditor"><div class="row"><div class="lbl">${esc(TYPES[l.type])}</div><button type="button" class="btn small ghost" data-act="ldone" style="flex:none">Terminé</button></div><div id="lover" hidden><span>Coupé par le bord de l'image.</span><button type="button" class="btn small ghost" data-act="lfit">Ajuster</button></div>`;
   if(l.type === "titre" || l.type === "texte" || l.type === "carte"){
     h += `<div class="grp"><textarea class="field" data-ltext="1" rows="2" aria-label="Texte" placeholder="${l.type === "titre" ? "Ex. : Chien secouru en Belledonne" : l.type === "carte" ? "Ex. : Drone" : "Ex. : 3 h de marche, 1 200 m de dénivelé"}">${esc(l.texte || "")}</textarea>`;
     h += `<p class="hint">${l.type === "titre" ? "Nouvelle ligne avec Entrée seulement." : l.type === "texte" ? "Le texte revient à la ligne dans la largeur de la zone (poignée blanche)." : "Le texte revient à la ligne dans la carte."} ${TAP2}</p></div>`;
@@ -3190,7 +3345,7 @@ function layerEditor(l){
 /* rend visible le réglage du calque choisi (sur téléphone, juste sous l'aperçu collant) */
 function revealEditor(){
   const sub = $("leditor"); if(!sub) return;
-  if(window.matchMedia("(min-width:1100px)").matches){ $("panel").scrollTop = 0; return; }
+  if(LARGE.matches){ $("panel").scrollTop = 0; return; }
   const top = document.querySelector(".left").getBoundingClientRect().bottom, r = sub.getBoundingClientRect();
   if(r.top < top || r.top > window.innerHeight - 140) window.scrollBy(0, r.top - top - 6);
 }
@@ -3361,6 +3516,13 @@ $("panel").addEventListener("click", e => {
     else if(a === "delZone"){ delZone(p); return; }
     else if(a === "delLayer"){ delLayer(p); return; }
     else if(a === "lcenter" && l){ l.x = 0.5; l.y = 0.5; }
+    else if(a === "lfit" && l){ ajuste(l, outSize(p)); }
+    else if(a === "fixTexte"){ const lt = calquesVides(p)[0]; if(!lt) return; S.csel = lt.id; goTab("calques"); focusEditor(); return; }
+    else if(a === "fixBord"){
+      const cs = calquesCoupes(p), avant = JSON.stringify(c, noPriv); if(!cs.length) return;
+      cs.forEach(x => ajuste(x, outSize(p))); persist(p); renderPanel(); draw();
+      undoToast(cs.length > 1 ? "Éléments ramenés dans l'image" : `${TYPES[cs[0].type]} ramené${FEM_T.indexOf(cs[0].type) >= 0 ? "e" : ""} dans l'image`, p, () => { applyCfg(p, JSON.parse(avant)); persist(p); if(selected() === p){ renderPanel(); draw(); } }); return;
+    }
     else if(a === "lreset" && l){ l.s = 1; l.rot = 0; l.ex = 1; l.ey = 1; if(l.type === "texte") l.larg = 0.8; if(l.ar) l.ar = defAr(l); if(l.hr) l.hr = 1; }
     else if(a === "lmiroir" && l){ l.miroir = !l.miroir; }
     else if(a === "ldone"){ S.csel = null; }
@@ -3516,7 +3678,22 @@ function refreshLayerList(p){
 }
 /* « Cette photo » de l'onglet Export et copies vers les autres photos : rien n'est perdu sur un appui malheureux,
    chaque action propose « Annuler » dans un toast (6 s) */
-function showMain(){ $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; document.body.classList.add("loaded"); }
+function showMain(){ $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; $("homeBtn").disabled = false; }
+function showHome(){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; $("homeBtn").disabled = true; }
+/* retour à l'accueil : la pellicule se referme, les réglages restent gardés ; « Rouvrir » la remet telle quelle */
+$("homeBtn").onclick = () => {
+  if(S.busy) return;
+  const v = {photos:S.photos, videos:S.videos, sel:S.sel, dirHandle:S.dirHandle, dirWritable:S.dirWritable}, sub = $("ttlSub").textContent;
+  ficheFlush();
+  setOriginal(false); S.lasso = false; S.pinceau = false; S.done = null; S.guard = null; S.modEdit = null;
+  Object.assign(S, {photos:[], videos:[], sel:null, fsel:null, csel:null, zsel:null, dirHandle:null, dirWritable:false}); $("ttlSub").textContent = "";
+  $("panel").innerHTML = ""; $("pname").textContent = ""; renderFilm(); updateHistUI(); showHome(); window.scrollTo(0, 0);
+  toast("Pellicule refermée, vos réglages sont gardés.", "Rouvrir", () => {
+    if(S.photos.length || S.videos.length) return;      // une autre série est déjà ouverte
+    Object.assign(S, v); $("ttlSub").textContent = sub; showMain(); renderFilm(); if(S.sel) select(S.sel); else emptyMain();
+  });
+  $("filesLbl").focus({preventScroll:true});
+};
 /* écran principal sans aucune photo (vidéo fermée sans capture, dernière photo retirée alors qu'une vidéo reste) : un vrai
    état vide qui dit quoi faire, onglets inactifs, ni aperçu ni « Original » ; la première photo choisie (select) le défait */
 function emptyMain(){
@@ -3536,7 +3713,7 @@ function removePhoto(p){
   const i = S.photos.indexOf(p); if(i < 0) return;
   const sel = {fsel:S.fsel, csel:S.csel, lsub:S.lsub, zsel:S.zsel};
   S.photos = S.photos.filter(x => x !== p);
-  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; updateHistUI(); if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; } else emptyMain(); renderFilm(); }
+  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; updateHistUI(); if(!S.videos.length) showHome(); else emptyMain(); renderFilm(); }
   else select(S.photos[Math.min(i, S.photos.length - 1)].id);
   toast(`${p.name} retirée de la liste`, "Annuler", () => {
     if(S.photos.indexOf(p) >= 0) return;
@@ -4114,8 +4291,7 @@ async function addVideos(items){
   });
   if(!S.photos.length && S.videos.length){
     // pas encore de photo : on ouvre directement la première vidéo pour en extraire des images
-    $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; document.body.classList.add("loaded");
-    renderFilm(); emptyMain(); openVideo(S.videos[S.videos.length - 1].id);
+    showMain(); renderFilm(); emptyMain(); openVideo(S.videos[S.videos.length - 1].id);
   } else renderFilm();
 }
 function videoThumb(v){
@@ -4260,7 +4436,7 @@ function showMaj(on){
   const pop = $("majPop"), b = $("majBtn");
   if(on) $("majTxt").textContent = majTexte();
   pop.hidden = !on; b.setAttribute("aria-expanded", String(on));
-  if(on){ showKeys(false); try { $("majGo").focus(); } catch(e){} } else try { b.focus(); } catch(e){}
+  if(on){ try { $("majGo").focus(); } catch(e){} } else try { b.focus(); } catch(e){}
 }
 function swInit(){
   let sw = null, reload = false;
@@ -4306,7 +4482,7 @@ function installInit(){
 }
 
 /* ---------- démarrage ---------- */
-$("verBadge").textContent = `v${APP_VERSION}`;
+$("verBadge").textContent = `v${APP_VERSION}`; $("helpVer").textContent = `Appli v${APP_VERSION}. Tout se passe dans cet appareil, rien n'est envoyé sur Internet.`;
 swInit();
 installInit();
 fichesReady();                                                     // purge et reprise des fiches gardées dans le navigateur
