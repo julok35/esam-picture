@@ -14,21 +14,21 @@ Téléphone ou PC ──► index.html ──► photos choisies (galerie, fichi
 
 ## 2. Carte de `index.html`
 
-Le CSS vient en premier (variables de la charte dans `:root`, mode sombre), puis le HTML (accueil, pellicule, scène, onglets, panneau, dialogue vidéo), puis le script. Chaque section du script porte un commentaire d'en-tête `/* ---------- nom ---------- */`.
+Le CSS vient en premier (couleurs de la charte puis rôles sémantiques dans `:root`, mode sombre ; voir la section 5), puis le HTML (accueil, pellicule, scène, onglets, panneau, dialogue vidéo), puis le script. Chaque section du script porte un commentaire d'en-tête `/* ---------- nom ---------- */`.
 
 | Section | Rôle | Fonctions d'entrée |
 |---|---|---|
-| utils | Échappement, slug, aléa déterministe, toast, téléchargement, texte multiligne | `esc`, `slug`, `rng`, `toast`, `download`, `wrapLines` |
-| modèle | État `S`, formats, filtres, fiche `cfg` par défaut, lecture tolérante d'une fiche, cadre maximal | `newCfg`, `defLayer`, `applyCfg`, `fixCadre`, `persist`, `restoreCfg` |
-| chargement | Décodage (orientation EXIF), image de travail, vignette, ajout à la pellicule | `decode`, `addPhotos` |
+| utils | Échappement, slug, pluriels, aléa déterministe, icônes dessinées, toast (avec action « Annuler », ou erreur qui reste jusqu'à sa fermeture), téléchargement, texte multiligne | `esc`, `slug`, `pl`, `rng`, `icon`, `toast`, `toastErr`, `download`, `wrapLines` |
+| modèle | État `S`, formats, filtres, fiche `cfg` par défaut, lecture tolérante d'une fiche, cadre maximal, historique d'annulation par photo | `newCfg`, `defLayer`, `applyCfg`, `fixCadre`, `persist`, `restoreCfg`, `undo`, `redo`, `undoMany`, `syncUndo` |
+| chargement | Décodage (orientation EXIF), image de travail, vignette, ajout à la pellicule, avancement, glisser-déposer, fichiers illisibles nommés dans un seul message | `decode`, `addPhotos`, `takeFiles`, `takeFiches`, `progress`, `showMain` |
 | dossier de travail | `showDirectoryPicker` (Chrome, Edge) avec reprise par IndexedDB, repli `webkitdirectory`, écriture des fiches et des exports | `openDir`, `walkDir`, `importFolder`, `writeInDir`, `scheduleFicheWrite` |
 | rendu : base | Rotation, recadrage, mise à l'échelle, couleurs par pixel (tables par canal, saturation, teinte, vignettage) | `baseCanvas`, `applyColor`, `colorParams` |
 | rendu : montage | Composition avec d'autres photos chargées : bandeaux (bandes égales, cadre et étiquette par bande) ou superposition (photo posée en transparence, mode de fusion, fenêtre aux bords fondus) ; photos manquantes remplacées par un panneau | `readMontage`, `fixMontage`, `paneRects`, `montageCanvas`, `drawBandes`, `drawFusion`, `prepCanvas`, `heatCanvas`, `fusionBox`, `fenetreBox` |
 | rendu : flous | Zones converties dans le repère de sortie ; doux, pixelisé, dynamique ; masque aux bords fondus | `applyBlurs`, `blurredCanvas`, `downUp` |
 | rendu : calques | Logo (cartouche ou seul), titre, texte, légende, flèche et cercle au crayon, éléments de cadre (signature, montagne, biais, coin, carte) ; boîte de chaque calque | `drawLayer`, `drawBrand`, `textBlock`, `drawLegende`, `drawFleche`, `drawCercle`, `drawForme`, `drawCoin`, `drawSignature`, `drawCarte`, `pencil`, `renderAll` |
 | aperçu | Vue « cadre » (photo entière + cadre) ou « sortie » (image finale + poignées) ; `V` décrit l'espace courant | `draw`, `drawOutView`, `drawCropView`, `layoutCanvas` |
-| interactions | Un doigt : déplacer ou poignée (taille, rotation, largeur) ; deux doigts : pincement ; molette ; clavier ; grille magnétique des calques ; double toucher = saisie du texte ; dans Montage : la photo d'une bande suit le doigt (son cadre va dans l'autre sens), la photo superposée ou sa fenêtre se manipule comme un calque | `curObj`, `pick`, `applyGesture`, `applyWidth`, `snapLayer`, `drawGrid`, événements `pointer*` |
-| pellicule et panneaux | Vignettes, sélection, onglets ; un panneau par onglet reconstruit par `renderPanel`, gestionnaires délégués sur `#panel` ; dans Calques, le réglage du calque choisi (`#leditor`) vient en tête du panneau | `renderFilm`, `select`, `renderPanel`, `layerEditor`, `revealEditor`, `focusEditor` |
+| interactions | Un doigt : déplacer ou poignée (taille, rotation, largeur ; posées juste hors de la boîte et ramenées dans l'image, `handlePts`) ; deux doigts : pincement ; molette ; clavier (flèches, Ctrl+Z, Ctrl+Y, Échap) ; grille magnétique des calques ; double toucher = saisie du texte ; dans Montage : la photo d'une bande suit le doigt (son cadre va dans l'autre sens), la photo superposée ou sa fenêtre se manipule comme un calque | `curObj`, `pick`, `applyGesture`, `applyWidth`, `snapLayer`, `drawGrid`, événements `pointer*` |
+| pellicule et panneaux | Vignettes (une pastille d'état : modifiée, exportée), sélection, onglets (rôles ARIA, flèches) ; un panneau par onglet reconstruit par `renderPanel` (le focus est rendu au même bouton ou curseur), gestionnaires délégués sur `#panel` ; dans Calques, le réglage du calque choisi (`#leditor`) vient en tête du panneau ; composants de panneau : `seg`, `chips`, `swatches`, `range`, `btn`, `acts`, `sec`, `grp`, `field` | `renderFilm`, `select`, `setTab`, `renderPanel`, `layerEditor`, `revealEditor`, `focusEditor` |
 | export | Rendu plein format dans un cache à part, JPEG 92 %, métadonnées ESAM à la place de celles d'origine, dossier ou téléchargement, partage, export groupé | `renderExport`, `withMeta`, `exifSeg`, `xmpSeg`, `exportPhoto`, `sharePhoto`, `exportAll` |
 | vidéos | Pellicule, dialogue `#vdlg`, capture de l'image courante en pleine résolution | `addVideos`, `openVideo`, `videoThumb` |
 
@@ -36,7 +36,7 @@ Conventions du script : rendu par `innerHTML` et gabarits avec `esc()` sur toute
 
 ## 3. Modèle de données
 
-`S.photos[]` : `{id, name, path, file, key, w, h, img, thumb, cfg, cache, modified, exported}`. `img` est un canvas de travail (côté long 2560 px au plus), `key` = nom, taille et date du fichier (clé localStorage). `S.videos[]` : `{id, name, path, file, url, thumb, n}`.
+`S.photos[]` : `{id, name, path, file, key, w, h, img, thumb, cfg, cache, modified, exported, hist, redo}`. `hist` est la pile des fiches successives (60 au plus, en JSON) alimentée par `persist` ; `undo` et `redo` relisent une fiche par `applyCfg`. `img` est un canvas de travail (côté long 2560 px au plus), `key` = nom, taille et date du fichier (clé localStorage). `S.videos[]` : `{id, name, path, file, url, thumb, n}`.
 
 `cfg`, la fiche de configuration (exportée telle quelle en JSON, `version: 1`) :
 
@@ -82,12 +82,24 @@ Métadonnées : le JPEG encodé par le canvas ne reprend rien de la photo d'orig
 
 Flous sans `ctx.filter` : la région est réduite en plusieurs passes puis remontée (`downUp`), ce qui approche un flou gaussien ; le pixelisé remonte sans lissage ; le dynamique superpose la région décalée le long de l'orientation. Le masque est la forme pleine légèrement réduite puis adoucie par `downUp`, d'où des bords fondus proportionnels à la zone.
 
-## 5. Tests
+## 5. Interface
 
-`node tests/test_fumee.mjs` : sert le dossier par HTTP, fabrique deux photos et une vidéo WebM dans le navigateur, puis en 390x844 (tactile) et 1400x900 : chargement, formats, zoom et déplacement du cadre, filtre et curseur de couleur, trois zones de flou, six calques, cinq éléments de cadre, saisie du texte à l'ajout, déplacement d'un calque à la souris, aimantation sur la grille et désactivation, montage (bandeaux : choix et cadrage d'une bande à la souris, étiquette, bandes empilées ; superposition : opacité, déplacement de la photo superposée, fenêtre ovale déplacée, export du montage avec son suffixe), export JPEG (nom, dimensions et métadonnées vérifiés : la photo de test porte un EXIF de téléphone avec auteur, date et GPS, absents de l'export), export de la fiche, reprise de la fiche dans une page vierge, extraction d'une image de vidéo. Captures dans `tests/captures/` (ignorées par git).
+Mode de travail (impeccable) : Operate. L'aperçu collant et les six onglets suivent l'ordre du rendu ; l'onglet Export commence par le bouton d'export.
 
-## 6. Changelog
+- Couleurs : les composants ne lisent que des rôles `--color-[élément]-[priorité]-[état]` (`--color-text-secondary`, `--color-border-control`, `--color-bg-fill-selected`...), eux-mêmes posés sur les couleurs de la charte (`--ink`, `--bg`, `--blue`, `--yellow`...). Le mode sombre ne redéfinit que les couleurs de la charte. Pas de couleur écrite en dur dans une règle de composant ; les poignées et repères dessinés dans le canvas gardent leurs couleurs fixes (ils sont posés sur la photo).
+- Séparation : par l'espace et un titre de section (`sec`), sans carte ni cadre ; les seules bordures sont celles des champs, des boutons, du focus et de la sélection (contraste 3:1 au moins, `--edge`). Les listes sont séparées par un filet.
+- Choix : exclusif et court = piste segmentée à colonnes égales (`seg`) ; long ou variable = pastilles (`chips`) ; couleur = pastilles rondes (`swatches`). La sélection est un fond bleu cerné d'encre, portée par `aria-pressed`.
+- Actions : `btn` (contour), un seul `btn primary` par écran ; un groupe de boutons est une grille à colonnes égales (`acts`, classe `actions`). Toute cible tactile fait 44 px au moins (`ib` pour un bouton icône, pastille de couleur de 30 px dans une zone de 44 px).
+- Textes : une aide tient sur une ligne ; une erreur dit la cause et la façon d'en sortir, et reste affichée (`toastErr`) ; toute suppression propose « Annuler ».
+- Mouvement : transitions de couleur et d'opacité seulement, coupées avec `prefers-reduced-motion`.
 
+## 6. Tests
+
+`node tests/test_fumee.mjs` : sert le dossier par HTTP, fabrique deux photos et une vidéo WebM dans le navigateur, puis en 390x844 (tactile) et 1400x900 : chargement, formats, zoom et déplacement du cadre, filtre et curseur de couleur, trois zones de flou, six calques, cinq éléments de cadre, saisie du texte à l'ajout, déplacement d'un calque à la souris, aimantation sur la grille et désactivation, montage (bandeaux : choix et cadrage d'une bande à la souris, étiquette, bandes empilées ; superposition : opacité, déplacement de la photo superposée, fenêtre ovale déplacée, export du montage avec son suffixe), export JPEG (nom, dimensions et métadonnées vérifiés : la photo de test porte un EXIF de téléphone avec auteur, date et GPS, absents de l'export), export de la fiche, reprise de la fiche dans une page vierge, extraction d'une image de vidéo, puis parcours et états : fichier illisible (message qui reste), montage avec une seule photo, suppression et « Annuler », bouton Annuler, Ctrl+Z et Ctrl+Y, légende sans nom signalée à l'export, Échap, état « Exportée », retrait de la dernière photo et son annulation, cibles tactiles de 44 px et absence de défilement horizontal dans chaque onglet. Captures dans `tests/captures/` (ignorées par git).
+
+## 7. Changelog
+
+- 0.5 (2026-12-31) : interface revue. Annulation partout (bouton dans l'en-tête, Ctrl+Z, « Annuler » après une suppression, un retrait ou une copie de réglages). L'onglet Export commence par « Exporter la photo », confirme l'export et signale une légende sans nom. Accueil plus court, glisser-déposer des fichiers sur PC, avancement du chargement, erreurs qui restent affichées et disent comment en sortir. Formats en grille avec leur silhouette, choix en pistes segmentées, boutons de même largeur, cibles tactiles de 44 px, contrastes relevés, panneaux sans cadres imbriqués, aides d'une ligne. Dans Calques, la liste suit l'ordre d'empilement (le dessus en haut). Poignées posées hors de l'élément, pour ne plus masquer un petit calque. Navigation au clavier dans les onglets, Échap referme un réglage.
 - 0.4 (2026-10-30) : onglet Montage. Bandeaux : plusieurs photos (vue large, zoom, infrarouge) sur une même image, côte à côte ou empilées, chaque bande cadrée au doigt avec une étiquette, séparateur réglable. Superposition : la photo infrarouge posée en transparence sur la photo et alignée dessus (déplacement, zoom, rotation fine, opacité, modes fondu, éclaircir, lumière, chaleur), limitée au besoin à une fenêtre rectangle ou ovale aux bords fondus. Photos DJI (_W, _Z, _T) proposées d'office.
 - 0.3 (2026-10-29) : les photos exportées et les images extraites des vidéos ne contiennent plus aucune métadonnée d'origine (localisation, date, auteur, appareil) ; elles portent à la place les métadonnées ESAM (auteur, droits, description facultative), réglables dans l'onglet Export.
 - 0.2 (2026-10-28) : grille magnétique pour les calques (large, moyenne, fine ou désactivée) ; éléments de cadre : signature ESAM, montagne, biais, coin aux bandes ESAM, carte ; le réglage du calque choisi s'affiche en haut du panneau, la saisie du texte s'ouvre à l'ajout ou d'un double toucher ; le titre ne revient plus à la ligne tout seul, le texte a une largeur de zone réglable (poignée blanche).

@@ -10,158 +10,230 @@
 @font-face{font-family:Anton;font-style:normal;font-weight:400;font-display:swap;src:local("Anton"),local("Anton-Regular"),url(vendor/anton-latin.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-style:normal;font-weight:400 700;font-display:swap;src:url(vendor/montserrat-latin.woff2) format("woff2")}
 /* Charte ESAM : Anton (titres) et Montserrat (texte), couleurs en variables ci-dessous (même charte que esam-rush).
-   Organisation : base, en-tête, boutons et champs, accueil, pellicule, scène (aperçu), onglets et panneaux, export ;
+   Deux étages de variables : les couleurs de la charte (--ink, --blue...), puis les rôles (--color-élément-priorité-état)
+   que les composants utilisent ; aucun composant ne porte de couleur en dur. Le mode sombre ne change que la charte.
+   Vocabulaire : un choix exclusif est une piste segmentée (.seg) ou une pilule teintée (.chip), la sélection est bleue
+   à bord encre ; une action est un bouton à contour (.btn), la principale est pleine (.btn.primary), une seule par vue.
+   On sépare par l'espace et un titre de groupe, sans cadre : pas de boîte dans une boîte.
+   Organisation : base, en-tête, boutons et champs, accueil, pellicule, scène (aperçu), onglets et panneaux, dialogue ;
    les règles pour écran large sont dans un seul bloc @media (min-width:1100px) à la fin. */
 :root{
   --ink:#171618; --onblue:#171618; --bg:#FFFFFF; --blue:#A8C8FB; --yellow:#F9DD10; --paleyellow:#FEF6C8;
-  --red:#E20C0F; --line:#E2E6EC; --soft:#F3F4F6; --muted:#55575d; --band:rgba(168,200,251,.42);
+  --red:#E20C0F; --redtext:#C60A0D; --green:#1E8747; --line:#E2E6EC; --edge:#80838B; --soft:#F3F4F6; --tint:#ECEEF2;
+  --muted:#55575d; --band:rgba(168,200,251,.42); --stage:#101012; --white:#FFFFFF; --scrim:rgba(23,22,24,.72); --shade:rgba(0,0,0,.6);
   --top:52px;
+  --color-bg-surface:var(--bg);
+  --color-bg-surface-tint:var(--tint);
+  --color-bg-stage:var(--stage);
+  --color-bg-scrim:var(--scrim);
+  --color-bg-backdrop:var(--shade);
+  --color-bg-fill-primary:var(--blue);
+  --color-bg-fill-selected:var(--blue);
+  --color-bg-fill-selected-soft:var(--band);
+  --color-bg-fill-pending:var(--yellow);
+  --color-bg-fill-success:var(--green);
+  --color-bg-fill-inverse:var(--ink);
+  --color-bg-fill-warning-soft:var(--paleyellow);
+  --color-text-success:var(--green);
+  --color-text-primary:var(--ink);
+  --color-text-secondary:var(--muted);
+  --color-text-danger:var(--redtext);
+  --color-text-on-primary:var(--onblue);
+  --color-text-on-image:var(--white);
+  --color-text-inverse:var(--bg);
+  --color-border-subtle:var(--line);
+  --color-border-control:var(--edge);
+  --color-border-strong:var(--ink);
+  --color-border-on-primary:var(--onblue);
+  --color-border-brand:var(--blue);
+  --color-focus-ring:var(--ink);
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
+  accent-color:var(--blue);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --soft:#1e1d21; --muted:#a6a8ae; --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
+    --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --edge:#7B7E86; --soft:#1e1d21; --tint:#26252b; --muted:#a6a8ae; --redtext:#FF8A8C; --green:#2FA75A;
+    --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --soft:#1e1d21; --muted:#a6a8ae; --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
+  --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --edge:#7B7E86; --soft:#1e1d21; --tint:#26252b; --muted:#a6a8ae; --redtext:#FF8A8C; --green:#2FA75A;
+  --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+body{margin:0;background:var(--color-bg-surface);color:var(--color-text-primary);font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+::selection{background:var(--color-bg-fill-selected);color:var(--color-text-on-primary)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:2px solid var(--color-focus-ring);outline-offset:2px}
 [hidden]{display:none!important}
-.hint{font-size:13px;color:var(--muted)}
-.miss{color:var(--red);font-weight:700}
+.hint{font-size:13px;color:var(--color-text-secondary);margin:8px 0 0;max-width:68ch}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- en-tête ---------- */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;height:var(--top);padding:0 10px;border-bottom:2px solid var(--blue)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--color-bg-surface);display:flex;align-items:center;gap:8px;height:var(--top);padding:0 4px 0 16px;border-bottom:2px solid var(--color-border-brand)}
 .top .logo{width:32px;height:32px;border-radius:50%;flex:none}
 .top .ttl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0;white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.top .ttl small{font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;color:var(--muted);margin-left:8px}
-.ver{flex:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:12px;padding:2px 8px;font-size:11px;font-weight:700;white-space:nowrap;min-height:24px}
-.top .ib{margin-left:auto}
+.top .ttl small{font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;color:var(--color-text-secondary);margin-left:8px}
+.ver{flex:none;color:var(--color-text-secondary);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 8px}
 
-/* ---------- boutons, champs, puces ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
-.btn.primary{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
-.btn.ghost{border-color:var(--line)}
-.btn.small{min-height:36px;padding:6px 10px;font-size:13px;border-width:1.5px}
-.btn.danger{color:var(--red)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.ib{border:0;background:none;padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px}
-.ib:hover{background:var(--soft)}
-.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- boutons, champs, choix ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--color-border-control);background:var(--color-bg-surface);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;line-height:20px;min-height:44px;text-align:center}
+.btn.primary{background:var(--color-bg-fill-primary);color:var(--color-text-on-primary);border-color:var(--color-border-on-primary);border-width:2px}
+.btn.danger{color:var(--color-text-danger)}
+.btn[disabled],.ib[disabled]{opacity:.4;cursor:not-allowed}
+.ib{border:0;background:none;padding:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.field{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
-.field:focus{border-color:var(--blue);outline:none}
-textarea.field{min-height:64px;resize:vertical}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.grp{margin:14px 0}
-.grp:first-child{margin-top:4px}
-.grp>.lbl{font-weight:700;font-size:13px;margin-bottom:8px;display:block}
-.grp>.lbl .val{font-weight:600;color:var(--muted);float:right;font-variant-numeric:tabular-nums}
+.field{display:block;width:100%;border:1.5px solid var(--color-border-control);border-radius:10px;padding:10px 12px;font:inherit;background:var(--color-bg-surface);color:var(--color-text-primary);min-height:44px}
+.field:focus-visible{border-color:var(--color-border-strong);outline-offset:0}
+.field::placeholder{color:var(--color-text-secondary);opacity:1}
+textarea.field{min-height:68px;resize:vertical}
+/* groupe de boutons : colonnes égales, calées sur la place disponible */
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:8px;margin-top:16px}
+.grp{display:block;margin-top:16px}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:13px;margin-bottom:8px}
+.lbl .val{font-weight:600;color:var(--color-text-secondary);font-variant-numeric:tabular-nums}
+.sec{margin-top:32px}
+.sec:first-child{margin-top:8px}
+.sec-t{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;font-size:16px;font-weight:700}
+.sec-t + .grp,.sec-t + .actions{margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:600;min-height:38px}
-.chip[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
-.chip.s[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
-.chip.add{border-style:dashed}
-.chip small{display:block;font-weight:500;font-size:11px;color:inherit;opacity:.8}
-.chip.pic{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px}
-.chip.pic img{width:32px;height:32px;border-radius:16px;object-fit:cover;display:block;background:var(--soft)}
+.chip{border:1.5px solid transparent;background:var(--color-bg-surface-tint);border-radius:22px;padding:8px 16px;font-size:14px;font-weight:600;line-height:20px;min-height:44px}
+.chip[aria-pressed="true"],.seg button[aria-pressed="true"],.opt[aria-pressed="true"]{background:var(--color-bg-fill-selected);color:var(--color-text-on-primary);border-color:var(--color-border-on-primary)}
+.chip.pic{display:inline-flex;align-items:center;gap:8px;padding:4px 16px 4px 4px}
+.chip.pic img{width:32px;height:32px;border-radius:16px;object-fit:cover;display:block}
 .chip.pic span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
-.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1;min-width:0}
-input[type=range]{width:100%;accent-color:var(--blue);min-height:36px;margin:0}
+/* choix exclusif court : piste segmentée, cases égales (rayon extérieur 13 = rayon intérieur 10 + marge 3) */
+.seg{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:3px;padding:3px;border-radius:13px;background:var(--color-bg-surface-tint)}
+.seg button{border:1.5px solid transparent;background:none;border-radius:10px;padding:4px 2px;font-size:13px;font-weight:600;line-height:17px;min-height:44px;text-wrap:balance}
+/* formats : deux colonnes égales, pictogramme du ratio puis nom et réseaux, alignés à gauche */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:8px;text-align:left;border:1.5px solid transparent;background:var(--color-bg-surface-tint);border-radius:12px;padding:10px 12px;min-height:66px;font-size:14px;line-height:20px}
+.opt b{display:block;font-weight:700}
+.opt small{display:block;font-size:12px;line-height:16px;font-weight:500;opacity:.82}
+.ratio{flex:none;width:20px;height:20px;display:grid;place-items:center}
+.ratio i{display:block;border:1.5px solid currentColor;border-radius:2px}
+/* pastilles de couleur : 30 px visibles dans une zone tactile de 44 px */
+.sws{display:flex;flex-wrap:wrap;align-items:center;margin:-7px}
+.sws .chip{margin:0 8px 0 7px}
+.sw{width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;display:grid;place-items:center}
+.sw::before{content:"";width:30px;height:30px;border-radius:50%;background:var(--c);border:1.5px solid var(--color-border-control)}
+.sw[aria-pressed="true"]::before{border-color:var(--color-border-strong);box-shadow:0 0 0 2px var(--color-bg-surface),0 0 0 4px var(--color-border-strong)}
+/* curseur : piste fine remplie depuis l'origine (le zéro au milieu pour les réglages de -100 à 100) */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:-8px 0;background:none;cursor:pointer;
+  --t:linear-gradient(to right,var(--color-border-control) calc(12px + (100% - 24px)*var(--a,0)),var(--color-text-primary) calc(12px + (100% - 24px)*var(--a,0)),var(--color-text-primary) calc(12px + (100% - 24px)*var(--b,0)),var(--color-border-control) calc(12px + (100% - 24px)*var(--b,0)))}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--t)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--t)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--color-bg-surface);border:2px solid var(--color-text-primary)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--color-bg-surface);border:2px solid var(--color-text-primary)}
 input[type=range]:focus-visible{outline:none}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:50;max-width:90vw;display:flex;align-items:center;gap:12px}
-.toast button{background:var(--blue);color:#171618;border:0;border-radius:6px;padding:5px 10px;font-weight:700;font-size:13px}
-@media (prefers-reduced-motion:no-preference){.toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}}
+input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--color-bg-fill-inverse);color:var(--color-text-inverse);padding:8px 8px 8px 16px;border-radius:12px;font-weight:600;font-size:14px;line-height:20px;z-index:50;width:max-content;max-width:min(92vw,520px);min-height:48px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px var(--color-bg-backdrop)}
+.toast span{flex:1;min-width:0;padding:6px 8px 6px 0;overflow-wrap:anywhere}
+.toast button{flex:none;background:var(--color-bg-fill-primary);color:var(--color-text-on-primary);border:0;border-radius:8px;padding:0 14px;min-height:36px;font-weight:700;font-size:14px;position:relative}
+.toast button::after{content:"";position:absolute;inset:-4px}
+@media (prefers-reduced-motion:no-preference){
+  .toast{animation:pop .2s cubic-bezier(.16,1,.3,1)}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}
+  .btn,.chip,.seg button,.opt,.tab,.ib{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out}
+  .film .th.load{animation:wait 1.2s ease-in-out infinite alternate}
+  @keyframes wait{to{opacity:.55}}
+}
+.btn:not([disabled]):active,.chip:active,.seg button:active,.opt:active,.ib:not([disabled]):active,.tab:active,.film .th:active{opacity:.72}
+@media (hover:hover){
+  .btn:not(.primary):not([disabled]):hover,.ib:not([disabled]):hover,.chip:not([aria-pressed="true"]):hover,.opt:not([aria-pressed="true"]):hover{background:var(--color-bg-surface-tint)}
+  .chip:not([aria-pressed="true"]):hover,.opt:not([aria-pressed="true"]):hover,.seg button:not([aria-pressed="true"]):hover{border-color:var(--color-border-control)}
+  .tab:hover{color:var(--color-text-primary)}
+}
 
 /* ---------- accueil ---------- */
-.empty{padding:36px 20px 60px;max-width:560px;margin:0 auto}
-.empty h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:1.05;margin:0 0 14px}
-.empty p{margin:0 0 22px;max-width:46ch}
-.empty .actions{flex-direction:column;align-items:stretch}
-.empty .actions .btn{width:100%}
-.empty ul{padding-left:18px;margin:0 0 16px;font-size:14px}
-.empty ul li{margin:4px 0}
-.progress{margin-top:16px;font-weight:600}
+.empty{padding:32px 20px 60px;max-width:560px;margin:0 auto}
+.empty h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:40px;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.empty p{margin:0;max-width:46ch}
+.empty .actions{grid-template-columns:1fr;max-width:22rem;margin-top:24px}
+.empty .hint{margin-top:16px}
+.progress{margin-top:24px;font-weight:600;max-width:22rem}
+.progress .bar{height:4px;border-radius:2px;background:var(--color-bg-surface-tint);margin-top:8px;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;background:var(--color-text-primary);border-radius:2px}
+body.drop .empty,body.drop .stage{outline:2px dashed var(--color-focus-ring);outline-offset:-8px}
 
 /* ---------- pellicule (vignettes) ---------- */
-.film{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);scrollbar-width:thin;scroll-snap-type:x proximity}
-.film .th{flex:none;width:72px;height:72px;border:2px solid var(--line);border-radius:8px;padding:0;background:var(--soft);position:relative;overflow:hidden;scroll-snap-align:start}
-.film .th img{width:100%;height:100%;object-fit:cover;display:block}
-.film .th[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--blue)}
-.film .th .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--yellow);border:1.5px solid #171618}
-.film .th .ok{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#2fa75a;border:1.5px solid #fff}
-.film .th.vid .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-shadow:0 1px 4px rgba(0,0,0,.8);background:rgba(0,0,0,.25)}
-.film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--yellow);color:#171618;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px}
-.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--muted);border-style:dashed}
+.film{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:thin;scrollbar-color:var(--color-border-control) transparent;scroll-snap-type:x proximity}
+.film .th{flex:none;width:72px;height:72px;border:2px solid transparent;border-radius:10px;padding:0;background:var(--color-bg-surface-tint);position:relative;overflow:hidden;scroll-snap-align:start;display:grid;place-items:center;color:var(--color-text-secondary);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.film .th img{width:100%;height:100%;object-fit:cover;display:block;grid-area:1/1}
+.film .th[aria-pressed="true"]{border-color:var(--color-border-strong);box-shadow:0 0 0 2px var(--color-bg-fill-selected)}
+/* un seul repère par vignette : rond jaune = modifiée, à exporter ; coche verte = exportée */
+.film .th .st{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--color-bg-fill-pending);border:1.5px solid var(--color-border-on-primary)}
+.film .th .st.ok{background:var(--color-bg-fill-success);border-color:var(--color-text-on-image);color:var(--color-text-on-image)}
+.film .th .st .ic{width:12px;height:12px;stroke-width:3}
+.film .th.vid .play{grid-area:1/1;position:relative;width:100%;height:100%;display:grid;place-items:center;color:var(--color-text-on-image);background:var(--color-bg-scrim)}
+.film .th.vid .n{position:absolute;right:4px;bottom:4px;background:var(--color-bg-fill-pending);color:var(--color-text-on-primary);font-size:11px;border-radius:8px;padding:0 5px}
+.film .th.add{border:1.5px dashed var(--color-border-control);background:none}
 
 /* ---------- scène (aperçu) ---------- */
 /* sur téléphone, la scène reste collée sous l'en-tête pour rester visible pendant les réglages */
-.left{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top));z-index:12;background:var(--bg)}
-.stage{position:relative;background:#101012;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;max-height:46vh;min-height:160px}
+.left{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top));z-index:12;background:var(--color-bg-surface)}
+.stage{position:relative;background:var(--color-bg-stage);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;max-height:46vh;min-height:160px}
 .stage canvas{display:block;max-width:100%;max-height:46vh}
-.stage .tag{position:absolute;left:8px;top:8px;background:rgba(23,22,24,.72);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;pointer-events:none}
-.stage .tag.r{left:auto;right:8px}
-.stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.35);pointer-events:none}
-.pname{padding:8px 12px 0;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .tag{position:absolute;left:50%;top:8px;transform:translateX(-50%);white-space:nowrap;background:var(--color-bg-scrim);color:var(--color-text-on-image);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:6px;pointer-events:none}
+.stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-on-image);font-weight:700;background:var(--color-bg-scrim);pointer-events:none}
+.main.none .left,.main.none .pname{display:none}
+.pname{display:none;padding:12px 16px 0;font-size:13px;font-weight:600;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- onglets et panneaux ---------- */
-.tabs{display:flex;border-bottom:2px solid var(--line);background:var(--bg)}
-.tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted)}
-.tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
-.panel{padding:8px 14px 120px}
-.panel h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:10px 0 4px}
-.sub{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin:10px 0}
-.sub>.lbl,.sub>.row>.lbl{font-weight:700;font-size:13px;margin:8px 0}
+.tabs{display:flex;border-bottom:1px solid var(--color-border-subtle);background:var(--color-bg-surface)}
+.tab{flex:1 1 auto;min-width:44px;border:0;background:none;padding:0 2px;min-height:44px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;color:var(--color-text-secondary)}
+.tab[aria-selected="true"]{border-bottom-color:var(--color-border-strong);color:var(--color-text-primary)}
+.tab:focus-visible{outline-offset:-3px}
+@media (max-width:359px){.tab{font-size:12px}}
+.panel{padding:8px 16px 120px}
+.panel>:first-child{margin-top:8px}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
-.list li button.sel{flex:1;text-align:left;border:0;background:none;padding:8px 4px;font-weight:600;border-radius:8px}
-.list li[aria-selected="true"] button.sel{background:var(--band)}
-.list li .meta{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
-.card{border:2px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.card.ok{border-color:#2fa75a}
-.kv{font-size:13px;color:var(--muted);margin:6px 0}
-.kv b{color:var(--ink)}
+.list li{display:flex;align-items:center;border-bottom:1px solid var(--color-border-subtle);padding:2px 0}
+.list li:last-child{border-bottom:0}
+.list li button.sel{flex:1;min-width:0;min-height:44px;text-align:left;border:0;background:none;padding:8px;margin-left:-8px;font-weight:600;border-radius:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li[aria-current="true"] button.sel{background:var(--color-bg-fill-selected-soft)}
+.kv{font-size:13px;color:var(--color-text-secondary);margin:8px 0 0;overflow-wrap:anywhere}
+.kv b{color:var(--color-text-primary);font-weight:600}
+.kv.state{display:flex;align-items:center;gap:8px;color:var(--color-text-success);font-weight:600;line-height:20px}
+.notice{display:flex;align-items:center;gap:8px;margin-top:12px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--color-bg-fill-warning-soft);font-size:13px;font-weight:600;line-height:20px}
+.notice span{flex:1;min-width:0}
+.notice .btn{flex:none;background:none}
 
 /* ---------- dialogue vidéo (extraction d'images) ---------- */
-dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(96vw,760px);max-height:94vh}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-.vd{padding:12px 14px 14px}
-.vd h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
-.vd .vn{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
-.vd video{width:100%;max-height:52vh;background:#000;border-radius:8px;display:block}
-.vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);margin:6px 0 2px}
-.vd .steps{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
-.vd .steps .btn{flex:1;min-width:0;padding:6px 4px}
-.vd .actions{margin-top:10px}
-.vd .actions .btn{flex:1}
-.vd .err{color:var(--red);font-size:13px;font-weight:600;margin:8px 0 0}
+dialog{border:0;border-radius:16px;padding:0;background:var(--color-bg-surface);color:var(--color-text-primary);width:min(96vw,760px);max-height:94vh}
+dialog::backdrop{background:var(--color-bg-backdrop)}
+.vd{padding:16px}
+.vd h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;line-height:1.2;margin:0}
+.vd .vn{font-size:13px;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 12px}
+.vd video{width:100%;max-height:52vh;background:var(--color-bg-stage);border-radius:8px;display:block}
+.vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-text-secondary);margin:8px 0 0}
+.vd .scrub{display:flex;align-items:center;gap:8px;margin-left:-8px}
+.vd .scrub input{flex:1;margin:0}
+.vd .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vd .steps .btn{padding:8px 2px;font-variant-numeric:tabular-nums}
+.vd .actions{grid-template-columns:1fr 1fr}
+.vd .err{color:var(--color-text-danger);font-size:13px;font-weight:600;margin:12px 0 0}
 
 /* ---------- écran large ---------- */
 @media (min-width:1100px){
   .main{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"film film" "stage name" "stage tabs" "stage panel";height:calc(100vh - var(--top) - env(safe-area-inset-top,0px))}
   .left,.right{display:contents}
-  .film{grid-area:film;border-bottom:2px solid var(--line)}
+  .film{grid-area:film}
   .film .th{width:84px;height:84px}
-  .stage{grid-area:stage;max-height:none;min-height:0;border-right:2px solid var(--line)}
+  .stage{grid-area:stage;max-height:none;min-height:0}
   .stage canvas{max-height:100%}
-  .pname{grid-area:name}
-  .tabs{grid-area:tabs}
-  .panel{grid-area:panel;overflow:auto;min-height:0}
-  .panel{padding-bottom:40px}
-  .empty{padding-top:70px}
-  .empty .actions{flex-direction:row}
-  .empty .actions .btn{width:auto}
+  .pname{grid-area:name;display:block}
+  .tabs{grid-area:tabs;padding:0 10px}
+  .panel{grid-area:panel;overflow:auto;min-height:0;padding:8px 20px 40px;scrollbar-width:thin;scrollbar-color:var(--color-border-control) transparent}
+  .pname{padding:12px 20px 0}
+  .empty{padding-top:72px}
+  .main.none{display:block;height:auto}
+  .main.none .panel{max-width:560px;padding:8px 16px 40px}
 }
 </style>
 </head>
@@ -169,65 +241,66 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 <header class="top">
   <img class="logo" src="data:image/jpeg;base64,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" alt="Logo ESAM">
   <h1 class="ttl">Photos ESAM <small id="ttlSub"></small></h1>
-  <button type="button" class="ib" id="addBtn" aria-label="Ajouter des photos" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   <span class="ver" id="verBadge"></span>
+  <button type="button" class="ib" id="undoBtn" aria-label="Annuler la dernière modification" title="Annuler (Ctrl+Z)" hidden disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
 </header>
 
 <section class="empty" id="home">
   <h2>Préparer les photos pour les réseaux</h2>
-  <p>Choisissez les photos d'une intervention (ou extrayez des images d'une vidéo), recadrez au format Instagram, Facebook ou LinkedIn, ajustez les couleurs, floutez visages et plaques, ajoutez le logo, un titre, des flèches ou une légende, puis exportez. Tout se passe dans cet appareil, rien n'est envoyé sur Internet.</p>
+  <p>Recadrez, floutez, signez puis exportez les photos d'une intervention. Tout reste sur cet appareil : rien n'est envoyé sur Internet.</p>
   <div class="actions">
     <label class="btn primary" id="filesLbl" tabindex="0">Choisir des photos ou vidéos<input type="file" id="fileIn" accept="image/*,video/*" multiple></label>
-    <button type="button" class="btn" id="dirOpen" hidden>Ouvrir un dossier de travail</button>
+    <button type="button" class="btn" id="dirOpen" hidden>Ouvrir un dossier</button>
     <button type="button" class="btn" id="dirResume" hidden>Reprendre</button>
-    <label class="btn ghost" tabindex="0">Importer une fiche de configuration<input type="file" id="ficheIn" accept=".json,application/json" multiple></label>
+    <label class="btn" tabindex="0">Importer une fiche<input type="file" id="ficheIn" accept=".json,application/json" multiple></label>
   </div>
-  <p class="hint" id="dirHint" hidden>Avec un dossier de travail ouvert dans Chrome ou Edge sur ordinateur, la configuration de chaque photo est enregistrée à côté d'elle (fichier .esam.json) et les photos exportées vont dans le sous-dossier « publication ».</p>
-  <p class="hint">Sur téléphone, « Choisir des photos ou vidéos » ouvre la galerie. Le travail en cours est gardé dans le navigateur ; la fiche de configuration de chaque photo peut être exportée pour reprendre plus tard sur un autre appareil.</p>
-  <div class="progress" id="prog" hidden></div>
+  <div class="progress" id="prog" hidden role="status"><span></span><div class="bar"><i></i></div></div>
+  <p class="hint" id="dirHint" hidden>Dossier de travail : les réglages sont enregistrés à côté des photos, les exports vont dans « publication ».</p>
+  <p class="hint" id="keepHint">Vos réglages restent dans ce navigateur ; une fiche les transporte vers un autre appareil.</p>
 </section>
 
 <div class="main" id="main" hidden>
   <div class="film" id="film"></div>
   <div class="left">
     <div class="stage" id="stage">
-      <canvas id="cv"></canvas>
+      <canvas id="cv" role="img" aria-label="Aperçu de la photo"></canvas>
       <span class="tag" id="tagFmt"></span>
-      <span class="tag r" id="tagMode"></span>
       <div class="busy" id="busy" hidden>Calcul...</div>
     </div>
-    <div class="tabs" role="tablist" id="tabs">
-      <button type="button" class="tab" role="tab" data-tab="cadre" aria-selected="true">Cadre</button>
-      <button type="button" class="tab" role="tab" data-tab="montage">Montage</button>
-      <button type="button" class="tab" role="tab" data-tab="couleur">Couleur</button>
-      <button type="button" class="tab" role="tab" data-tab="flous">Flous</button>
-      <button type="button" class="tab" role="tab" data-tab="calques">Calques</button>
-      <button type="button" class="tab" role="tab" data-tab="export">Export</button>
+    <div class="tabs" role="tablist" id="tabs" aria-label="Étapes de préparation">
+      <button type="button" class="tab" role="tab" id="tab-cadre" aria-controls="panel" data-tab="cadre" aria-selected="true">Cadre</button>
+      <button type="button" class="tab" role="tab" id="tab-montage" aria-controls="panel" data-tab="montage" aria-selected="false" tabindex="-1">Montage</button>
+      <button type="button" class="tab" role="tab" id="tab-couleur" aria-controls="panel" data-tab="couleur" aria-selected="false" tabindex="-1">Couleur</button>
+      <button type="button" class="tab" role="tab" id="tab-flous" aria-controls="panel" data-tab="flous" aria-selected="false" tabindex="-1">Flous</button>
+      <button type="button" class="tab" role="tab" id="tab-calques" aria-controls="panel" data-tab="calques" aria-selected="false" tabindex="-1">Calques</button>
+      <button type="button" class="tab" role="tab" id="tab-export" aria-controls="panel" data-tab="export" aria-selected="false" tabindex="-1">Export</button>
     </div>
   </div>
   <div class="right">
     <div class="pname" id="pname"></div>
-    <div class="panel" id="panel"></div>
+    <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-cadre"></div>
   </div>
 </div>
 
-<dialog id="vdlg">
+<dialog id="vdlg" aria-labelledby="vttl">
   <div class="vd">
-    <h3>Extraire une image de la vidéo</h3>
+    <h3 id="vttl">Extraire une image</h3>
     <div class="vn" id="vname"></div>
     <video id="vel" playsinline muted preload="auto"></video>
-    <div class="vt"><span id="vtime">0:00.00</span><span id="vres"></span><span id="vdur">0:00.00</span></div>
-    <input type="range" id="vrange" min="0" max="0" step="0.04" value="0" aria-label="Position dans la vidéo">
-    <div class="steps">
-      <button type="button" class="btn small ghost" data-vact="step" data-dt="-1">-1 s</button>
-      <button type="button" class="btn small ghost" data-vact="step" data-dt="-0.04">-1 image</button>
-      <button type="button" class="btn small" data-vact="play">Lecture / pause</button>
-      <button type="button" class="btn small ghost" data-vact="step" data-dt="0.04">+1 image</button>
-      <button type="button" class="btn small ghost" data-vact="step" data-dt="1">+1 s</button>
+    <div class="vt"><span id="vtime">0:00.00</span><span id="vdur">0:00.00</span></div>
+    <div class="scrub">
+      <button type="button" class="ib" id="vplay" data-vact="play" aria-label="Lire"></button>
+      <input type="range" id="vrange" min="0" max="0" step="0.04" value="0" aria-label="Position dans la vidéo">
     </div>
-    <p class="err" id="verr" hidden></p>
-    <div class="actions"><button type="button" class="btn primary" data-vact="capture">Capturer cette image</button><button type="button" class="btn ghost" data-vact="close">Fermer</button></div>
-    <p class="hint" id="vcount" style="margin:8px 0 0"></p>
+    <div class="steps">
+      <button type="button" class="btn" data-vact="step" data-dt="-1">-1 s</button>
+      <button type="button" class="btn" data-vact="step" data-dt="-0.04">-1 image</button>
+      <button type="button" class="btn" data-vact="step" data-dt="0.04">+1 image</button>
+      <button type="button" class="btn" data-vact="step" data-dt="1">+1 s</button>
+    </div>
+    <p class="err" id="verr" hidden role="alert"></p>
+    <div class="actions"><button type="button" class="btn primary" data-vact="capture">Capturer l'image</button><button type="button" class="btn" data-vact="close">Fermer</button></div>
+    <p class="hint" id="vcount"></p>
   </div>
 </dialog>
 <input type="file" id="dirIn" webkitdirectory multiple>
@@ -240,7 +313,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Photos ESAM : préparation d'images pour les réseaux sociaux. Un seul fichier, pas de build, ES2017.
    Sections : utils, modèle, formats, chargement, dossier de travail, rendu (base, couleur, flous, calques),
    aperçu et interactions, panneaux, export, démarrage. Voir docs/ARCHITECTURE.md. */
-const APP_VERSION = "0.4";
+const APP_VERSION = "0.5";
 const $ = id => document.getElementById(id);
 
 /* ---------- utils ---------- */
@@ -254,12 +327,25 @@ function rng(seed){ let a = seed || 1; return function(){ a |= 0; a = a + 0x6D2B
 function dateFr(iso){ const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : clean(iso); }
 function today(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
 function baseName(n){ return clean(n).replace(/\.[^.]+$/, ""); }
+function pl(n, one, many){ return `${n} ${n > 1 ? many : one}`; }
+/* icônes au trait (24 x 24, trait 2), une seule famille pour toute l'appli */
+const ICONS = {
+  plus:'<path d="M12 5v14M5 12h14"/>', up:'<path d="M12 19V5M5 12l7-7 7 7"/>', down:'<path d="M12 5v14M5 12l7 7 7-7"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>', play:'<path d="M8 5.5v13l10.5-6.5z"/>', pause:'<path d="M8 5v14M16 5v14"/>',
+  alert:'<path d="M12 4L2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/>'
+};
+function icon(n){ return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; }
+/* message bref en bas d'écran ; durée selon la longueur du texte. Avec une action (Annuler), il reste plus longtemps ;
+   une erreur (toastErr) reste jusqu'à ce qu'on la ferme : elle dit la cause et comment en sortir. */
 let toastT = 0;
-function toast(msg, actLabel, actFn){
-  const t = $("toast"); t.textContent = ""; t.appendChild(document.createTextNode(msg));
-  if(actLabel){ const b = document.createElement("button"); b.type = "button"; b.textContent = actLabel; b.onclick = () => { t.hidden = true; actFn(); }; t.appendChild(b); }
-  t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, actLabel ? 6000 : 2600);
+function toast(msg, actLabel, actFn, sticky){
+  const t = $("toast"), sp = document.createElement("span"); t.textContent = ""; sp.textContent = msg; t.appendChild(sp);
+  if(actLabel){ const b = document.createElement("button"); b.type = "button"; b.textContent = actLabel; b.onclick = () => { t.hidden = true; if(actFn) actFn(); }; t.appendChild(b); }
+  t.setAttribute("role", sticky ? "alert" : "status");
+  t.hidden = false; clearTimeout(toastT);
+  if(!sticky) toastT = setTimeout(() => { t.hidden = true; }, clamp(1400 + msg.length*55, 2600, 9000) + (actLabel ? 3500 : 0));
 }
+function toastErr(msg){ toast(msg, "OK", null, true); }
 function download(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -363,13 +449,50 @@ function maxCadre(p){ const f = fmtOf(p.cfg); return f.w ? maxCadreFor(srcW(p), 
 function fixCadre(p){ const f = fmtOf(p.cfg); p.cfg.cadre = f.w ? fitCadre(p.cfg.cadre, srcW(p), srcH(p), f.w/f.h) : {x:0, y:0, w:1, h:1}; }
 function selected(){ return S.photos.find(p => p.id === S.sel) || null; }
 function cfgKey(p){ return `esam-picture:${p.key}`; }
+/* enregistre la fiche (navigateur, dossier de travail) et l'ajoute à l'historique de la photo si elle a changé.
+   p.hist : fiches successives en JSON, la dernière est l'état courant ; p.redo : fiches annulées, à rétablir. */
+function snap(p){ return JSON.stringify(p.cfg, noPriv); }
 function persist(p){
   if(!p) return;
-  p.modified = true;
-  try { localStorage.setItem(cfgKey(p), JSON.stringify(p.cfg, noPriv)); } catch(e){}
+  const s = snap(p);
+  if(!p.hist) p.hist = [s];
+  else if(p.hist[p.hist.length - 1] !== s){ p.hist.push(s); if(p.hist.length > 60) p.hist.shift(); p.redo = []; p.modified = true; p.exported = false; }
+  try { localStorage.setItem(cfgKey(p), s); } catch(e){}
   if(S.dirWritable) scheduleFicheWrite(p);
-  renderFilm();
+  renderFilm(); syncUndo();
 }
+function restoreSnap(p, s){
+  applyCfg(p, JSON.parse(s)); fixMontage(p);
+  p.hist[p.hist.length - 1] = s = snap(p);                    // la fiche relue fait foi (bornes, champs par défaut)
+  p.modified = true; p.exported = false;
+  try { localStorage.setItem(cfgKey(p), s); } catch(e){}
+  if(S.dirWritable) scheduleFicheWrite(p);
+}
+/* annule la dernière modification de la photo ; vrai si quelque chose a changé */
+function undo(p, quiet){
+  if(!p || !p.hist) return false;
+  clearTimeout(S.inputT);
+  const cur = snap(p);
+  if(p.hist[p.hist.length - 1] !== cur){ p.hist.push(cur); p.redo = []; }   // saisie en cours, pas encore enregistrée
+  let ok = false;
+  while(p.hist.length > 1 && !ok){ (p.redo = p.redo || []).push(p.hist.pop()); restoreSnap(p, p.hist[p.hist.length - 1]); ok = snap(p) !== cur; }
+  if(!quiet) afterHist(p);
+  return ok;
+}
+function redo(p){
+  if(!p || !p.redo || !p.redo.length) return false;
+  p.hist.push(p.redo.pop()); restoreSnap(p, p.hist[p.hist.length - 1]); afterHist(p);
+  return true;
+}
+function afterHist(p){
+  if(p === selected()){
+    if(!p.cfg.flous.some(z => z.id === S.fsel)) S.fsel = null;
+    if(!p.cfg.calques.some(l => l.id === S.csel)) S.csel = null;
+    renderPanel(); draw();
+  }
+  renderFilm(); syncUndo();
+}
+function syncUndo(){ const p = selected(), b = $("undoBtn"); b.hidden = !S.photos.length; b.disabled = !(p && p.hist && p.hist.length > 1); }
 function restoreCfg(p){
   try { const s = localStorage.getItem(cfgKey(p)); if(s){ applyCfg(p, JSON.parse(s)); p.modified = true; return true; } } catch(e){}
   return false;
@@ -440,39 +563,71 @@ function makeThumb(img){
   return c.toDataURL("image/jpeg", 0.75);
 }
 /* items : [{path, file}] ; fiches : {basename -> objet JSON} trouvées dans le dossier */
+/* progression d'une lecture : barre à l'accueil, vignette d'attente dans la pellicule une fois des photos chargées */
+function progress(n, total, name){
+  const prog = $("prog");
+  S.loading = total ? {n:n, total:total} : null;
+  prog.hidden = !total;
+  if(total){ prog.firstChild.textContent = name ? `Lecture ${n}/${total} : ${name}` : name === "" ? "Lecture du dossier..." : `Lecture ${n}/${total}`; prog.lastChild.firstChild.style.width = `${Math.round(100*(n - 1)/total)}%`; }
+  if(!$("main").hidden) renderFilm();
+}
+function showMain(on){
+  $("home").hidden = on; $("main").hidden = !on;
+  document.body.classList.toggle("loaded", on);
+  if(on) $("main").classList.toggle("none", !S.photos.length);
+  syncUndo();
+}
+/* items : [{path, file}] ; fiches : {basename -> objet JSON} trouvées dans le dossier */
 async function addPhotos(items, fiches){
-  const prog = $("prog"); prog.hidden = false;
   let n = 0, first = null;
+  const bad = [];
   for(const it of items){
-    n++; prog.textContent = `Lecture ${n}/${items.length} : ${it.file.name}`;
+    n++; progress(n, items.length, it.file.name);
     const key = `${it.file.name}|${it.file.size}|${it.file.lastModified}`;
     if(S.photos.some(p => p.key === key)) continue;
     let img;
     try { img = await decode(it.file); }
-    catch(e){ toast(`${it.file.name} : ${e.message}`); continue; }
+    catch(e){ bad.push(it.file.name); continue; }
     const p = {id:uid(), name:it.file.name, path:it.path || it.file.name, file:it.file, key:key, w:img.width, h:img.height, img:img, thumb:makeThumb(img), cfg:newCfg(it.file.name), cache:{}, modified:false};
     fixCadre(p);
     const fiche = (fiches && (fiches[p.path] || fiches[p.name])) || pendingFiches[p.path] || pendingFiches[p.name];
     if(fiche){ if(applyCfg(p, fiche)) p.modified = true; }
     else restoreCfg(p);
+    p.hist = [snap(p)]; p.redo = [];
     S.photos.push(p);
     if(!first) first = p;
   }
-  prog.hidden = true;
-  if(!S.photos.length){ toast("Aucune photo lisible."); return; }
-  $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false;
-  document.body.classList.add("loaded");
+  progress(0, 0);
+  if(bad.length) toastErr(`${bad.length > 1 ? `${bad.length} fichiers illisibles` : "Fichier illisible"} : ${bad.slice(0, 3).join(", ")}${bad.length > 3 ? "..." : ""}. Ce navigateur ne lit pas ce format : convertissez en JPEG.`);
+  if(!S.photos.length) return;
+  showMain(true);
   if(first) select(first.id); else { renderFilm(); draw(); }
 }
-$("fileIn").addEventListener("change", e => {
-  const fl = Array.prototype.slice.call(e.target.files); e.target.value = "";
+/* fichiers choisis (galerie, fichiers) ou déposés sur la page : photos, vidéos et fiches */
+function takeFiles(fl){
   const vids = fl.filter(f => /^video\//.test(f.type) || VID_RE.test(f.name));
   const imgs = fl.filter(f => vids.indexOf(f) < 0 && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)));
+  const fiches = fl.filter(f => /\.json$/i.test(f.name));
+  if(fiches.length) takeFiches(fiches);
   if(imgs.length) addPhotos(imgs.map(f => ({path:f.name, file:f}))).then(() => { if(vids.length) addVideos(vids.map(f => ({path:f.name, file:f}))); });
   else if(vids.length) addVideos(vids.map(f => ({path:f.name, file:f})));
-  else toast("Aucune photo ni vidéo reconnue.");
+  else if(!fiches.length) toastErr("Aucune photo ni vidéo dans ce choix : prenez des fichiers JPEG, PNG, WebP, MP4 ou MOV.");
+}
+$("fileIn").addEventListener("change", e => { const fl = Array.prototype.slice.call(e.target.files); e.target.value = ""; takeFiles(fl); });
+let dragN = 0;
+function hasFiles(e){ return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
+document.addEventListener("dragenter", e => { if(hasFiles(e)){ dragN++; document.body.classList.add("drop"); } });
+document.addEventListener("dragleave", e => { if(hasFiles(e) && --dragN <= 0){ dragN = 0; document.body.classList.remove("drop"); } });
+document.addEventListener("dragover", e => { if(hasFiles(e)) e.preventDefault(); });
+document.addEventListener("drop", e => {
+  if(!hasFiles(e)) return;
+  e.preventDefault(); dragN = 0; document.body.classList.remove("drop");
+  takeFiles(Array.prototype.slice.call(e.dataTransfer.files));
 });
-$("addBtn").onclick = () => { $("fileIn").click(); };
+/* un bouton fait d'un <label> (choix de fichier) s'active aussi au clavier */
+document.addEventListener("keydown", e => {
+  if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("label.btn")){ e.preventDefault(); const i = e.target.control || e.target.querySelector("input"); if(i) i.click(); }
+});
 
 /* ---------- dossier de travail ----------
    Chrome / Edge sur ordinateur (showDirectoryPicker) : les photos du dossier (sous-dossiers compris, sauf « publication »)
@@ -482,7 +637,7 @@ $("addBtn").onclick = () => { $("fileIn").click(); };
 const canDir = typeof window.showDirectoryPicker === "function" && window.self === window.top;
 const canDirIn = !canDir && "webkitdirectory" in document.createElement("input");
 if(canDir || canDirIn){ $("dirOpen").hidden = false; $("dirHint").hidden = false; }
-if(canDirIn) $("dirHint").textContent = "Avec « Ouvrir un dossier de travail », toutes les photos du dossier sont importées et les fiches .esam.json qui s'y trouvent sont reprises. Sur ce navigateur, le dossier n'est pas modifiable : les exports sont téléchargés.";
+if(canDirIn) $("dirHint").textContent = "Dossier : ses photos et leurs fiches sont importées ; les exports sont téléchargés.";
 function idb(mode, fn){
   return new Promise((res, rej) => {
     const r = indexedDB.open("esam-picture", 1);
@@ -506,7 +661,7 @@ async function importFolder(items){
     try { const d = JSON.parse(await x.file.text()); fiches[x.path.replace(/\.esam\.json$/i, "")] = d; } catch(e){}
   }
   const vids = items.filter(x => VID_RE.test(x.path));
-  if(!imgs.length && !vids.length){ toast("Aucune photo ni vidéo dans ce dossier."); return false; }
+  if(!imgs.length && !vids.length){ toastErr("Aucune photo ni vidéo dans ce dossier : choisissez celui qui contient les fichiers JPEG, PNG, MP4 ou MOV."); return false; }
   // la fiche « Photo.jpg.esam.json » correspond à « Photo.jpg » ; on accepte aussi « Photo.esam.json »
   const byPath = {};
   imgs.forEach(x => { const f = fiches[x.path] || fiches[x.path.replace(/\.[^.]+$/, "")]; if(f) byPath[x.path] = f; });
@@ -515,30 +670,30 @@ async function importFolder(items){
   return true;
 }
 async function openDir(dir){
-  $("prog").hidden = false; $("prog").textContent = `Lecture du dossier « ${dir.name} »...`;
+  progress(1, 1, "");
   let items;
   try { items = await walkDir(dir, "", [], 0); }
-  catch(e){ $("prog").hidden = true; toast(`Lecture du dossier impossible : ${e.message}`); return; }
-  $("prog").hidden = true;
+  catch(e){ progress(0, 0); toastErr(`Lecture du dossier impossible (${e.message}) : rouvrez-le ou choisissez les photos une à une.`); return; }
+  progress(0, 0);
   S.dirHandle = dir; S.dirWritable = true;
   if(!(await importFolder(items))){ S.dirHandle = null; S.dirWritable = false; return; }
   $("ttlSub").textContent = dir.name;
   idb("readwrite", st => st.put(dir, "dossier")).catch(() => {});
-  toast(`Dossier « ${dir.name} » : les fiches sont enregistrées à côté des photos, les exports dans « publication ».`);
+  toast(`Dossier « ${dir.name} » ouvert : exports dans « publication ».`);
 }
 $("dirOpen").onclick = async () => {
   if(canDirIn){ $("dirIn").click(); return; }
   let dir;
   try { dir = await window.showDirectoryPicker({id:"esam-photos", mode:"readwrite"}); }
-  catch(e){ if(e && e.name !== "AbortError") toast(`Ouverture du dossier impossible : ${e.message}`); return; }
+  catch(e){ if(e && e.name !== "AbortError") toastErr(`Ouverture du dossier impossible (${e.message}) : choisissez les photos une à une.`); return; }
   openDir(dir);
 };
 if(canDir) idb("readonly", st => st.get("dossier")).then(dir => {
   if(!dir) return;
   const b = $("dirResume"); b.hidden = false; b.textContent = `Reprendre « ${dir.name} »`;
   b.onclick = async () => {
-    try { if((await dir.requestPermission({mode:"readwrite"})) !== "granted"){ toast("Autorisation refusée : rouvrez le dossier."); return; } }
-    catch(e){ toast("Dossier introuvable : rouvrez-le."); b.hidden = true; return; }
+    try { if((await dir.requestPermission({mode:"readwrite"})) !== "granted"){ toastErr("Autorisation refusée : rouvrez le dossier avec « Ouvrir un dossier »."); return; } }
+    catch(e){ toastErr("Dossier introuvable : rouvrez-le avec « Ouvrir un dossier »."); b.hidden = true; return; }
     openDir(dir);
   };
 }).catch(() => {});
@@ -563,16 +718,16 @@ function scheduleFicheWrite(p){
   clearTimeout(ficheTimers[p.id]);
   ficheTimers[p.id] = setTimeout(async () => {
     try { await writeInDir(`${p.path}.esam.json`, new Blob([ficheJson(p)], {type:"application/json"})); p.ficheOk = true; }
-    catch(e){ S.dirWritable = false; toast(`Fiche non enregistrée dans le dossier (${e.message}) : utilisez « Exporter la fiche ».`); }
+    catch(e){ S.dirWritable = false; toastErr(`Fiche non enregistrée dans le dossier (${e.message}) : utilisez « Exporter la fiche » dans l'onglet Export.`); }
     if(S.tab === "export") renderPanel();
   }, 800);
 }
 /* fiches importées à la main (bouton de l'accueil ou de l'onglet Export) */
-$("ficheIn").addEventListener("change", async e => {
-  const fl = Array.prototype.slice.call(e.target.files); e.target.value = "";
+$("ficheIn").addEventListener("change", e => { const fl = Array.prototype.slice.call(e.target.files); e.target.value = ""; takeFiches(fl); });
+async function takeFiches(fl){
   let n = 0, pending = 0;
   for(const f of fl){
-    let d; try { d = JSON.parse(await f.text()); } catch(err){ toast(`${f.name} : JSON illisible`); continue; }
+    let d; try { d = JSON.parse(await f.text()); } catch(err){ toastErr(`${f.name} n'est pas une fiche lisible : choisissez un fichier .esam.json exporté par l'appli.`); continue; }
     const list = Array.isArray(d) ? d : [d];
     list.forEach(c => {
       const p = S.photos.find(x => x.name === c.fichier || x.path === c.fichier) || (fl.length === 1 && list.length === 1 && selected());
@@ -580,9 +735,9 @@ $("ficheIn").addEventListener("change", async e => {
       else { pendingFiches[c.fichier || ""] = c; pending++; }
     });
   }
-  if(n){ toast(`${n} fiche(s) appliquée(s).`); draw(); renderPanel(); }
-  if(pending) toast(`${pending} fiche(s) en attente : chargez les photos correspondantes, elles seront appliquées.`);
-});
+  if(n){ toast(`${pl(n, "fiche appliquée", "fiches appliquées")}.`); draw(); renderPanel(); }
+  if(pending) toast(`${pl(pending, "fiche en attente", "fiches en attente")} : chargez ${pending > 1 ? "leurs photos" : "sa photo"}.`);
+}
 
 /* ---------- rendu : image de base (cadre + couleur) ----------
    baseCanvas(p, cw, ch) : la photo tournée, recadrée selon cfg.cadre, mise à l'échelle cw x ch, puis couleurs et filtre.
@@ -1114,16 +1269,25 @@ function dot(ctx, x, y, r, fill){
 }
 const HR = 14;   // rayon des poignées en px CSS, x dpr dans le canvas
 function handleR(){ return hx(HR*Math.min(2, window.devicePixelRatio || 1)); }
+/* position des poignées d'une boîte : taille et largeur juste hors de la boîte (elles ne masquent pas un petit élément),
+   rotation au-dessus ; toutes ramenées dans l'image pour rester attrapables près d'un bord */
+function handlePts(b){
+  const r = handleR(), off = r*0.7, c = Math.cos(b.rot || 0), s = Math.sin(b.rot || 0), m = r*0.9, W = cv.width/V.k, H = cv.height/V.k;
+  const at = (lx, ly) => ({x:clamp(b.cx + lx*c - ly*s, m, Math.max(m, W - m)), y:clamp(b.cy + lx*s + ly*c, m, Math.max(m, H - m))});
+  return {scale:at(b.hw + off, b.hh + off), wid:at(b.hw + off, 0), rot:at(0, -b.hh - r*2.4)};
+}
 /* boîte tournée d'un objet : centre (cx, cy), demi-tailles, rotation ; dessine le contour et les poignées
    (coin bas droit = taille, au-dessus = rotation, milieu du bord droit = largeur de la zone) */
 function drawBox(ctx, b, withRot, withWid){
   ctx.save(); ctx.translate(b.cx, b.cy); ctx.rotate(b.rot || 0);
   handleStyle(ctx); ctx.strokeRect(-b.hw, -b.hh, b.hw*2, b.hh*2);
-  const r = handleR();
-  if(withRot){ ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(0, -b.hh); ctx.lineTo(0, -b.hh - r*2.4); ctx.stroke(); dot(ctx, 0, -b.hh - r*2.4, r*0.8, "#A8C8FB"); }
-  dot(ctx, b.hw, b.hh, r*0.8, "#F9DD10");
-  if(withWid) dot(ctx, b.hw, 0, r*0.7, "#FFFFFF");
   ctx.restore();
+  const r = handleR(), h = handlePts(b);
+  if(withRot){ const c = Math.cos(b.rot || 0), s = Math.sin(b.rot || 0);
+    ctx.save(); handleStyle(ctx); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(b.cx + b.hh*s, b.cy - b.hh*c); ctx.lineTo(h.rot.x, h.rot.y); ctx.stroke(); ctx.restore();
+    dot(ctx, h.rot.x, h.rot.y, r*0.8, "#A8C8FB"); }
+  dot(ctx, h.scale.x, h.scale.y, r*0.8, "#F9DD10");
+  if(withWid) dot(ctx, h.wid.x, h.wid.y, r*0.7, "#FFFFFF");
 }
 function drawOutView(p){
   const o = outSize(p); layoutCanvas(o.W, o.H);
@@ -1162,8 +1326,7 @@ function drawOutView(p){
       if(fen && S.msub === "fenetre") drawBox(ctx, fenetreBox(p, f, o), false, false); else drawBox(ctx, b, true, false);
     }
   }
-  $("tagFmt").textContent = `${fmtOf(p.cfg).nom} · ${o.W} x ${o.H}`;
-  $("tagMode").textContent = S.tab === "flous" ? "Flous" : S.tab === "calques" ? "Calques" : S.tab === "montage" ? "Montage" : "";
+  $("tagFmt").textContent = `${fmtOf(p.cfg).nom} · ${o.W} x ${o.H}`; $("tagFmt").hidden = S.tab !== "cadre";
 }
 /* grille magnétique : pas carré de W/n, les bords et les axes médians de l'image servent aussi de repères */
 function gridOn(p){ return !!(p.cfg.grille && p.cfg.grille.aimant); }
@@ -1201,11 +1364,18 @@ function drawCropView(p){
   for(let i = 1; i < 3; i++){ ctx.beginPath(); ctx.moveTo(c.x + c.w*i/3, c.y); ctx.lineTo(c.x + c.w*i/3, c.y + c.h); ctx.moveTo(c.x, c.y + c.h*i/3); ctx.lineTo(c.x + c.w, c.y + c.h*i/3); ctx.stroke(); }
   ctx.restore();
   ctx.save(); handleStyle(ctx); ctx.setLineDash([]); ctx.lineWidth = hx(2.5); ctx.strokeStyle = "#F9DD10"; ctx.strokeRect(c.x, c.y, c.w, c.h); ctx.restore();
-  const r = handleR();
-  [[c.x, c.y], [c.x + c.w, c.y], [c.x, c.y + c.h], [c.x + c.w, c.y + c.h]].forEach(q => dot(ctx, q[0], q[1], r*0.8, "#F9DD10"));
+  // poignées : équerres épaisses à l'intérieur des coins (toujours entières, même quand le cadre touche le bord)
+  if(fmtOf(p.cfg).w){
+    const dpr = Math.min(2, window.devicePixelRatio || 1), r = Math.min(handleR()*1.5, c.w/3, c.h/3), t = hx(4*dpr);
+    ctx.save(); ctx.lineWidth = t; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#F9DD10"; ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = hx(4);
+    [[c.x, c.y, 1, 1], [c.x + c.w, c.y, -1, 1], [c.x, c.y + c.h, 1, -1], [c.x + c.w, c.y + c.h, -1, -1]].forEach(q => {
+      const x = q[0] + q[2]*t/2, y = q[1] + q[3]*t/2;
+      ctx.beginPath(); ctx.moveTo(x + q[2]*r, y); ctx.lineTo(x, y); ctx.lineTo(x, y + q[3]*r); ctx.stroke();
+    });
+    ctx.restore();
+  }
   const o = outSize(p);
-  $("tagFmt").textContent = `${fmtOf(p.cfg).nom} · ${o.W} x ${o.H}`;
-  $("tagMode").textContent = fmtOf(p.cfg).w ? "Glissez le cadre, pincez ou tirez un coin" : "Format original : pas de recadrage";
+  $("tagFmt").textContent = `${fmtOf(p.cfg).nom} · ${o.W} x ${o.H}`; $("tagFmt").hidden = false;
 }
 
 /* ---------- interactions sur l'aperçu ----------
@@ -1232,10 +1402,14 @@ function inBox(b, q, margin){
 }
 function handleAt(b, q, withRot){
   const r = handleR()*1.6, c = Math.cos(b.rot), s = Math.sin(b.rot);
-  const corners = b.kind === "cadre" ? [[-b.hw, -b.hh], [b.hw, -b.hh], [-b.hw, b.hh], [b.hw, b.hh]] : [[b.hw, b.hh]];
-  for(const k of corners){ const x = b.cx + k[0]*c - k[1]*s, y = b.cy + k[0]*s + k[1]*c; if(Math.hypot(q.x - x, q.y - y) <= r) return {h:"scale", cx:k[0], cy:k[1]}; }
-  if(b.wid && Math.hypot(q.x - (b.cx + b.hw*c), q.y - (b.cy + b.hw*s)) <= r) return {h:"wid"};
-  if(withRot){ const ry = -b.hh - handleR()*2.4, x = b.cx - ry*s, y = b.cy + ry*c; if(Math.hypot(q.x - x, q.y - y) <= r) return {h:"rot"}; }
+  if(b.kind === "cadre"){
+    for(const k of [[-b.hw, -b.hh], [b.hw, -b.hh], [-b.hw, b.hh], [b.hw, b.hh]]){ const x = b.cx + k[0]*c - k[1]*s, y = b.cy + k[0]*s + k[1]*c; if(Math.hypot(q.x - x, q.y - y) <= r) return {h:"scale", cx:k[0], cy:k[1]}; }
+    return null;
+  }
+  const h = handlePts(b), near = pt => Math.hypot(q.x - pt.x, q.y - pt.y) <= r;
+  if(near(h.scale)) return {h:"scale", cx:b.hw, cy:b.hh};
+  if(b.wid && near(h.wid)) return {h:"wid"};
+  if(withRot && near(h.rot)) return {h:"rot"};
   return null;
 }
 /* sélection par toucher : calque ou zone sous le doigt (le dernier dessiné d'abord) */
@@ -1306,7 +1480,8 @@ cv.addEventListener("pointerdown", e => {
   if(G.ptrs.size > 1) return;
   let b = curObj(p);
   const h = b && !b.nohand && handleAt(b, q, b.kind !== "cadre" && !b.norot);
-  if(h){ G.act = {kind:h.h, b:b, o0:snapshot(b), start:q, d0:Math.max(1, Math.hypot(q.x - b.cx, q.y - b.cy)), a0:Math.atan2(q.y - b.cy, q.x - b.cx)}; return; }
+  if(h){ G.act = {kind:h.h, b:b, o0:snapshot(b), start:q, d0:Math.max(1, Math.hypot(q.x - b.cx, q.y - b.cy)), a0:Math.atan2(q.y - b.cy, q.x - b.cx),
+    lx0:Math.max(1, Math.abs((q.x - b.cx)*Math.cos(b.rot) + (q.y - b.cy)*Math.sin(b.rot)))}; return; }
   let picked = false;
   if(S.tab !== "cadre"){
     // l'objet déjà choisi garde la main s'il est sous le doigt ; sinon on prend celui qui s'y trouve
@@ -1335,7 +1510,7 @@ cv.addEventListener("pointermove", e => {
     applyGesture(p, a.b, a.o0, q.x - a.start.x, q.y - a.start.y, 1, 0);
   } else if(a.kind === "wid"){
     const c = Math.cos(a.b.rot), s = Math.sin(a.b.rot), lx = (q.x - a.b.cx)*c + (q.y - a.b.cy)*s;
-    applyWidth(a.b.ref, a.o0, Math.max(0.05, Math.abs(lx)/Math.max(1, a.b.hw)));
+    applyWidth(a.b.ref, a.o0, Math.max(0.05, Math.abs(lx)/a.lx0));   // relatif au point de prise : la poignée est hors de la boîte
   } else if(a.kind === "scale"){
     applyGesture(p, a.b, a.o0, 0, 0, Math.hypot(q.x - a.b.cx, q.y - a.b.cy)/a.d0, 0);
   } else if(a.kind === "rot"){
@@ -1370,7 +1545,12 @@ cv.addEventListener("wheel", e => {
   draw(); clearTimeout(G.wheelT); G.wheelT = setTimeout(() => { persist(p); renderPanel(); }, 300);
 }, {passive:false});
 document.addEventListener("keydown", e => {
-  const p = selected(); if(!p || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const p = selected(), inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== "range";
+  if(!p || $("vdlg").open) return;
+  if(e.key === "Escape" && (S.csel || S.fsel)){ S.csel = null; S.fsel = null; renderPanel(); draw(); return; }   // referme le réglage en cours, même depuis un champ
+  if(inField) return;
+  if((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z" || e.key === "y")){ e.preventDefault(); if(e.key === "y" || e.shiftKey) redo(p); else undo(p); return; }
+  if(document.activeElement.type === "range") return;       // les flèches règlent le curseur qui a le focus
   const b = curObj(p); if(!b) return;
   if(e.key === "Delete" || e.key === "Backspace"){ if(b.kind === "flou") delZone(p); else if(b.kind === "calque") delLayer(p); else return; e.preventDefault(); return; }
   const step = e.shiftKey ? 10 : 2, d = {ArrowLeft:[-step, 0], ArrowRight:[step, 0], ArrowUp:[0, -step], ArrowDown:[0, step]}[e.key];
@@ -1381,15 +1561,21 @@ document.addEventListener("keydown", e => {
   persist(p); draw();
 });
 window.addEventListener("resize", () => { draw(); });
-function delZone(p){ p.cfg.flous = (p.cfg.flous || []).filter(z => z.id !== S.fsel); S.fsel = null; persist(p); renderPanel(); draw(); }
-function delLayer(p){ p.cfg.calques = p.cfg.calques.filter(l => l.id !== S.csel); S.csel = null; persist(p); renderPanel(); draw(); }
+function delZone(p){ p.cfg.flous = (p.cfg.flous || []).filter(z => z.id !== S.fsel); S.fsel = null; persist(p); renderPanel(); draw(); toast("Zone supprimée.", "Annuler", () => undo(p)); }
+function delLayer(p){
+  const l = p.cfg.calques.find(x => x.id === S.csel); if(!l) return;
+  p.cfg.calques = p.cfg.calques.filter(x => x !== l); S.csel = null; persist(p); renderPanel(); draw();
+  toast(`${TYPES[l.type]} supprimé${FEMININ[l.type] ? "e" : ""}.`, "Annuler", () => undo(p));
+}
 
 /* ---------- pellicule et sélection ---------- */
 function renderFilm(){
   const f = $("film");
-  f.innerHTML = S.photos.map(p => `<button type="button" class="th" data-sel="${p.id}" aria-pressed="${p.id === S.sel}" title="${esc(p.name)}"><img src="${p.thumb}" alt="">${p.modified ? '<span class="dot" title="Modifiée"></span>' : ''}${p.exported ? '<span class="ok" title="Exportée"></span>' : ''}</button>`).join("")
-    + (S.videos || []).map(v => `<button type="button" class="th vid" data-vid="${v.id}" title="${esc(v.name)} : extraire des images">${v.thumb ? `<img src="${v.thumb}" alt="">` : ""}<span class="play">${v.err ? "!" : "&#9654;"}</span>${v.n ? `<span class="n">${v.n}</span>` : ""}</button>`).join("")
-    + `<button type="button" class="th add" data-add="1" aria-label="Ajouter des photos ou vidéos">+</button>`;
+  const st = p => p.exported ? ["Exportée", `<span class="st ok">${icon("check")}</span>`] : p.modified ? ["Modifiée, à exporter", '<span class="st"></span>'] : ["", ""];
+  f.innerHTML = S.photos.map(p => { const e = st(p), nm = esc(p.name) + (e[0] ? ` : ${e[0].toLowerCase()}` : ""); return `<button type="button" class="th" data-sel="${p.id}" aria-pressed="${p.id === S.sel}" title="${nm}" aria-label="${nm}"><img src="${p.thumb}" alt="">${e[1]}</button>`; }).join("")
+    + (S.videos || []).map(v => `<button type="button" class="th vid" data-vid="${v.id}" title="${esc(v.name)} : extraire des images" aria-label="Vidéo ${esc(v.name)} : extraire des images">${v.thumb ? `<img src="${v.thumb}" alt="">` : ""}<span class="play">${icon(v.err ? "alert" : "play")}</span>${v.n ? `<span class="n">${v.n}</span>` : ""}</button>`).join("")
+    + (S.loading ? `<span class="th load" role="status" aria-label="Lecture en cours">${S.loading.n}/${S.loading.total}</span>` : "")
+    + `<button type="button" class="th add" data-add="1" aria-label="Ajouter des photos ou vidéos" title="Ajouter des photos ou vidéos">${icon("plus")}</button>`;
 }
 $("film").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
@@ -1401,164 +1587,201 @@ function select(id){
   S.sel = id; S.fsel = null; S.csel = null; S.msel = 0; S.msub = "calque";
   const p = selected(); if(!p) return;
   $("pname").textContent = `${p.path}  ·  ${p.w} x ${p.h}`;
-  renderFilm(); renderPanel(); draw();
+  $("main").classList.remove("none");
+  renderFilm(); renderPanel(); draw(); syncUndo();
   const th = $("film").querySelector(`[data-sel="${id}"]`); if(th && th.scrollIntoView) th.scrollIntoView({block:"nearest", inline:"nearest"});
 }
-$("tabs").addEventListener("click", e => {
-  const b = e.target.closest(".tab"); if(!b) return;
+function setTab(b){
   S.tab = b.dataset.tab;
-  Array.prototype.forEach.call($("tabs").children, t => t.setAttribute("aria-selected", t === b));
+  Array.prototype.forEach.call($("tabs").children, t => { t.setAttribute("aria-selected", t === b); t.tabIndex = t === b ? 0 : -1; });
+  $("panel").setAttribute("aria-labelledby", b.id);
   renderPanel(); draw();
+  if(window.matchMedia("(min-width:1100px)").matches) $("panel").scrollTop = 0;
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if(b) setTab(b); });
+$("tabs").addEventListener("keydown", e => {
+  const d = {ArrowRight:1, ArrowLeft:-1}[e.key], ts = Array.prototype.slice.call($("tabs").children), i = ts.indexOf(document.activeElement);
+  if(i < 0 || !(d || e.key === "Home" || e.key === "End")) return;
+  e.preventDefault(); e.stopPropagation();
+  const t = ts[e.key === "Home" ? 0 : e.key === "End" ? ts.length - 1 : (i + d + ts.length) % ts.length]; t.focus(); setTab(t);
 });
+$("undoBtn").onclick = () => { const p = selected(); if(p && !undo(p)) syncUndo(); };
 
 /* ---------- panneaux ----------
    renderPanel() reconstruit le panneau de l'onglet courant ; les gestionnaires sont posés une fois sur #panel
    et lisent des attributs data-*. */
-function chips(list, cur, attr, cls){ return `<div class="chips">${list.map(x => `<button type="button" class="chip ${cls || ''}" data-${attr}="${esc(x[0])}" aria-pressed="${x[0] === cur}">${esc(x[1])}${x[2] ? `<small>${esc(x[2])}</small>` : ''}</button>`).join("")}</div>`; }
-function swatches(cur, attr){ return `<div class="chips">${COULEURS.map(c => `<button type="button" class="sw" style="background:${c[0]}" data-${attr}="${c[0]}" aria-pressed="${c[0] === cur}" title="${c[1]}" aria-label="${c[1]}"></button>`).join("")}</div>`; }
-function range(lbl, attr, val, min, max, unit, step){ return `<div class="grp"><span class="lbl">${lbl}<span class="val">${val}${unit || ""}</span></span><input type="range" data-${attr} data-unit="${unit || ""}" min="${min}" max="${max}" step="${step || 1}" value="${val}"></div>`; }
+/* briques des panneaux : un groupe (.grp) a un libellé (.lbl) et un contrôle ; une section (.sec) a un titre (.sec-t).
+   chips = pilules (choix parmi une liste longue ou variable), seg = piste segmentée (choix exclusif court, cases égales),
+   swatches = pastilles de couleur, range = curseur étiqueté, acts = groupe de boutons en colonnes égales. */
+function chips(list, cur, attr, cls){ return `<div class="chips">${list.map(x => `<button type="button" class="chip ${cls || ''}" data-${attr}="${esc(x[0])}" aria-pressed="${x[0] === cur}">${esc(x[1])}</button>`).join("")}</div>`; }
+function seg(list, cur, attr, n){ return `<div class="seg" style="--n:${n || list.length}">${list.map(x => `<button type="button" data-${attr}="${esc(x[0])}" aria-pressed="${x[0] === cur}">${esc(x[1])}</button>`).join("")}</div>`; }
+function swatches(cur, attr, lead){ return `<div class="sws">${lead || ""}${COULEURS.map(c => `<button type="button" class="sw" style="--c:${c[0]}" data-${attr}="${c[0]}" aria-pressed="${c[0] === cur}" title="${c[1]}" aria-label="${c[1]}"></button>`).join("")}</div>`; }
+function grp(lbl, body, hint){ return `<div class="grp" role="group" aria-label="${esc(lbl)}"><div class="lbl">${esc(lbl)}</div>${body}${hint ? `<p class="hint">${hint}</p>` : ""}</div>`; }
+function field(lbl, attrs, hint){ return `<label class="grp"><span class="lbl">${esc(lbl)}</span><input class="field" ${attrs}>${hint ? `<span class="hint" style="display:block">${hint}</span>` : ""}</label>`; }
+/* part remplie de la piste : de l'origine (le zéro s'il est dans l'intervalle, sinon le minimum) jusqu'à la valeur */
+function rangeFill(min, max, v){ const f = (v - min)/((max - min) || 1), z = min < 0 && max > 0 ? -min/(max - min) : 0; return `--a:${Math.min(f, z).toFixed(4)};--b:${Math.max(f, z).toFixed(4)}`; }
+function range(lbl, attr, val, min, max, unit, step){ return `<label class="grp"><span class="lbl">${esc(lbl)}<span class="val">${val}${unit || ""}</span></span><input type="range" data-${attr} data-unit="${unit || ""}" min="${min}" max="${max}" step="${step || 1}" value="${val}" style="${rangeFill(min, max, val)}"></label>`; }
+function btn(lbl, act, cls, more){ return `<button type="button" class="btn ${cls || ""}" data-act="${act}"${more || ""}>${lbl}</button>`; }
+function acts(){ return `<div class="actions">${Array.prototype.join.call(arguments, "")}</div>`; }
+function sec(title, body, id){ return `<section class="sec"${id ? ` id="${id}"` : ""}><h2 class="sec-t">${title}</h2>${body}</section>`; }
+function ratioIcon(f){ const r = f.w ? f.w/f.h : 0, w = !r ? 14 : r >= 1 ? 18 : Math.round(18*r), h = !r ? 14 : r >= 1 ? Math.round(18/r) : 18; return `<span class="ratio" aria-hidden="true"><i style="width:${w}px;height:${h}px${r ? "" : ";border-style:dashed"}"></i></span>`; }
 function photoChips(p, cur, attr, exclSelf){
   const list = S.photos.filter(x => !exclSelf || x !== p);
-  if(!list.length) return `<p class="hint">Chargez la photo à superposer (infrarouge) avec le bouton « + » de la pellicule.</p>`;
+  if(!list.length) return `<p class="hint" style="margin-top:0">Aucune autre photo chargée.</p>${acts(btn(`${icon("plus")}Ajouter des photos`, "addFiles"))}`;
   return `<div class="chips">${list.map(x => `<button type="button" class="chip pic" data-${attr}="${x.id}" aria-pressed="${x === cur}"><img src="${x.thumb}" alt=""><span>${esc(x.name)}</span></button>`).join("")}</div>`;
 }
 function curPane(p){ const m = p.cfg.montage; return m && m.mode === "bandes" && m.bandes.length ? m.bandes[clamp(S.msel, 0, m.bandes.length - 1)] : null; }
 function setMontageMode(p, mode){ p.cfg.montage.mode = mode; S.msel = 0; S.msub = "calque"; fixMontage(p); }
+const FUSION_AIDE = {fondu:"Transparence simple.", eclaircir:"Seules les parties plus claires que la photo ressortent.", ecran:"Ajoute la lumière de l'infrarouge.", chaleur:"Ne garde que les zones plus claires que le seuil."};
+const FEMININ = {legende:1, fleche:1, signature:1, montagne:1, carte:1};
 function renderPanel(){
-  const p = selected(), box = $("panel"); if(!p){ box.innerHTML = ""; return; }
+  const p = selected(), box = $("panel");
+  if(!p){
+    // pas de photo (des vidéos seulement, ou tout a été retiré) : l'action suivante, pas un écran vide
+    box.innerHTML = S.videos && S.videos.length ? `<p>Aucune photo pour l'instant. Extrayez une image d'une vidéo ou ajoutez des photos.</p>${acts(btn("Ouvrir la vidéo", "openVid", "primary"), btn("Ajouter des photos", "addFiles"))}` : "";
+    return;
+  }
   const c = p.cfg;
   let h = "";
   if(S.tab === "cadre"){
     const f = fmtOf(c), m = maxCadre(p), zoom = f.w ? Math.round(c.cadre.w/m.w*100) : 100;
-    h += `<div class="grp"><span class="lbl">Format de publication</span>${chips(FORMATS.map(x => [x.id, x.nom, x.w ? `${x.res} · ${x.w} x ${x.h}` : x.res]), c.format, "fmt")}</div>`;
-    h += `<div class="grp"><span class="lbl">Orientation de la photo</span><div class="actions"><button type="button" class="btn small ghost" data-act="rotL">Tourner à gauche</button><button type="button" class="btn small ghost" data-act="rotR">Tourner à droite</button></div></div>`;
-    if(isBandes(p)) h += `<p class="hint">En bandeaux, le cadrage de chaque bande se règle dans l'onglet Montage : glissez la photo dans sa bande, pincez pour zoomer.</p>`;
+    h += grp("Format", `<div class="opts">${FORMATS.map(x => `<button type="button" class="opt" data-fmt="${x.id}" aria-pressed="${x.id === c.format}">${ratioIcon(x)}<span><b>${esc(x.nom)}</b><small>${esc(x.res)}</small></span></button>`).join("")}</div>`);
+    h += acts(btn("Tourner à gauche", "rotL"), btn("Tourner à droite", "rotR"));
+    if(isBandes(p)) h += `<p class="hint">En bandeaux, chaque bande se cadre dans l'onglet Montage.</p>`;
     else if(f.w){
       h += range("Zoom du cadre", "zoom", zoom, 10, 100, " %");
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="center">Centrer le cadre</button><button type="button" class="btn small ghost" data-act="maxc">Cadre maximal</button></div>`;
-      h += `<p class="hint">Sur l'image : glissez le cadre, pincez ou tirez un coin pour le redimensionner. Le cadre garde les proportions du format choisi.</p>`;
-    } else h += `<p class="hint">Format original : la photo est exportée entière (côté long limité à 2048 px).</p>`;
+      h += acts(btn("Centrer", "center"), btn("Cadre maximal", "maxc"));
+      h += `<p class="hint">Sur l'image, glissez le cadre ou tirez un coin.</p>`;
+    } else h += `<p class="hint">La photo est exportée entière, côté long limité à 2048 px.</p>`;
   } else if(S.tab === "montage"){
     fixMontage(p);
     const m = c.montage;
-    h += `<div class="grp"><span class="lbl">Composition</span>${chips(MODES_MONTAGE, m.mode, "mmode")}<p class="hint">${m.mode === "bandes" ? "Plusieurs photos sur une même image (vue large, zoom, infrarouge), en bandes côte à côte ou empilées." : m.mode === "fusion" ? "Une photo (l'infrarouge) posée en transparence sur celle-ci et alignée dessus : une sorte de réalité augmentée." : "Combinez cette photo avec d'autres photos chargées : bandeaux côte à côte ou superposition infrarouge."}</p></div>`;
+    if(m.mode === "aucun" && S.photos.length < 2) h += `<p style="margin:8px 0 0">Un montage réunit plusieurs vues du même moment : large, zoom, infrarouge.</p>${acts(btn(`${icon("plus")}Ajouter des photos`, "addFiles", "primary"))}`;
+    else h += grp("Composition", seg(MODES_MONTAGE, m.mode, "mmode"), m.mode === "bandes" ? "Plusieurs vues sur une même image : large, zoom, infrarouge." : m.mode === "fusion" ? "L'infrarouge en transparence sur la photo, aligné dessus." : "");
     if(m.mode === "bandes"){
       const i = clamp(S.msel, 0, m.bandes.length - 1), b = m.bandes[i], q = photoOf(p, b.src), o = outSize(p), rect = paneRects(m, m.bandes.length, o.W, o.H)[i];
-      h += `<div class="grp"><span class="lbl">Disposition</span>${chips([["v","Côte à côte"],["h","Empilées"]], m.sens, "msens")}</div>`;
-      h += `<div class="grp"><span class="lbl">Bandes</span><div class="chips">${m.bandes.map((x, j) => `<button type="button" class="chip" data-msel="${j}" aria-pressed="${j === i}">Bande ${j + 1}</button>`).join("")}${m.bandes.length < 4 ? `<button type="button" class="chip add" data-act="madd">+ Ajouter une bande</button>` : ""}</div></div>`;
-      h += `<div class="sub"><div class="lbl">Bande ${i + 1}</div><div class="grp"><span class="lbl">Photo</span>${photoChips(p, q, "mpick")}</div>`;
-      h += `<div class="grp"><span class="lbl">Étiquette</span><input class="field" data-metq="1" value="${esc(b.etiquette)}" maxlength="40" placeholder="Ex. : Vue large, Zoom, Infrarouge"></div>`;
-      if(q && b.cadre){ const mx = maxCadreFor(srcW(q), srcH(q), rect.ratio); h += range("Zoom", "mzoom", Math.round(b.cadre.w/mx.w*100), 10, 100, " %"); }
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mmax">Cadre maximal</button>${m.bandes.length > 2 ? `<button type="button" class="btn small ghost danger" data-act="mdel">Retirer cette bande</button>` : ""}</div>`;
-      h += `<p class="hint">Sur l'image : touchez une bande pour la choisir, glissez la photo dans sa bande pour la cadrer, pincez ou molette pour zoomer. Les couleurs de chaque bande sont celles réglées sur sa photo.</p></div>`;
-      h += range("Séparateur", "msep", m.sep, 0, 40) + `<div class="grp"><span class="lbl">Couleur du séparateur</span>${swatches(m.sepCouleur, "msepc")}</div>`;
+      h += grp("Disposition", seg([["v","Côte à côte"],["h","Empilées"]], m.sens, "msens"));
+      h += range("Séparateur", "msep", m.sep, 0, 40) + grp("Couleur du séparateur", swatches(m.sepCouleur, "msepc"));
+      let s = grp("Bande à régler", seg(m.bandes.map((x, j) => [String(j), `Bande ${j + 1}`]), String(i), "msel") + (m.bandes.length < 4 ? acts(btn(`${icon("plus")}Ajouter une bande`, "madd")) : ""));
+      s += grp("Photo", photoChips(p, q, "mpick"));
+      s += field("Étiquette", `data-metq="1" value="${esc(b.etiquette)}" maxlength="40" placeholder="Ex. : Vue large, Zoom, Infrarouge"`);
+      if(q && b.cadre){ const mx = maxCadreFor(srcW(q), srcH(q), rect.ratio); s += range("Zoom", "mzoom", Math.round(b.cadre.w/mx.w*100), 10, 100, " %"); }
+      s += acts(btn("Centrer", "mcenter"), btn("Cadre maximal", "mmax"), m.bandes.length > 2 ? btn("Retirer la bande", "mdel", "danger") : "");
+      s += `<p class="hint">Sur l'image, touchez une bande puis glissez sa photo pour la cadrer.</p>`;
+      h += sec("Bandes", s);
     } else if(m.mode === "fusion" && m.fusion){
       const f = m.fusion, q = photoOf(p, f.src), w = f.fenetre;
-      h += `<div class="grp"><span class="lbl">Photo superposée</span>${photoChips(p, q, "mfsrc", true)}</div>`;
-      h += `<div class="grp"><span class="lbl">Mode</span>${chips(FUSIONS, f.mode, "mblend")}<p class="hint">Fondu : transparence simple. Éclaircir : seules les parties plus claires que la photo ressortent (points chauds en blanc). Lumière : ajoute la lumière de l'infrarouge. Chaleur : seules les zones plus claires que le seuil restent visibles.</p></div>`;
+      h += grp("Photo superposée", photoChips(p, q, "mfsrc", true));
+      h += grp("Mode", seg(FUSIONS, f.mode, "mblend"), FUSION_AIDE[f.mode]);
       if(f.mode === "chaleur") h += range("Seuil de chaleur", "mseuil", f.seuil, 0, 100, " %");
       h += range("Opacité", "mop", f.op, 0, 100, " %") + range("Taille", "ms", Math.round(f.s*100), 10, 800, " %") + range("Rotation", "mrot", f.rot, -180, 180, "°", 0.5);
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mfcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mfit">Même largeur que l'image</button></div>`;
-      h += `<div class="sub"><div class="lbl">Fenêtre</div>${chips([["non","Toute la photo"],["rect","Rectangle"],["ellipse","Ovale"]], w.forme, "mforme")}`;
+      h += acts(btn("Centrer", "mfcenter"), btn("Pleine largeur", "mfit"));
+      h += `<p class="hint">Baissez l'opacité pour aligner les deux photos, en glissant celle du dessus.</p>`;
+      let s = grp("Zone gardée", seg([["non","Toute la photo"],["rect","Rectangle"],["ellipse","Ovale"]], w.forme, "mforme"), "Ne garde que la zone utile : l'animal, le point chaud.");
       if(w.forme !== "non"){
-        h += `<div class="grp"><span class="lbl">Régler sur l'image</span>${chips([["calque","L'alignement de la photo"],["fenetre","La fenêtre"]], S.msub, "msub")}</div>`;
-        h += range("Largeur de la fenêtre", "mfw", Math.round(w.w*100), 5, 150, " %") + range("Hauteur de la fenêtre", "mfh", Math.round(w.h*100), 5, 150, " %");
-        h += `<div class="grp"><span class="lbl">Bords</span>${chips([["1","Fondus"],["0","Nets"]], w.fondu ? "1" : "0", "mfondu")}</div>`;
-        h += `<div class="grp"><span class="lbl">Contour</span><div class="chips"><button type="button" class="chip" data-mcont="aucun" aria-pressed="${!w.contour}">Aucun</button>${COULEURS.map(x => `<button type="button" class="sw" style="background:${x[0]}" data-mcont="${x[0]}" aria-pressed="${x[0] === w.contour}" title="${x[1]}" aria-label="${x[1]}"></button>`).join("")}</div></div>`;
+        s += grp("Sur l'image, déplacer", seg([["calque","La photo"],["fenetre","La fenêtre"]], S.msub, "msub"));
+        s += range("Largeur", "mfw", Math.round(w.w*100), 5, 150, " %") + range("Hauteur", "mfh", Math.round(w.h*100), 5, 150, " %");
+        s += grp("Bords", seg([["1","Fondus"],["0","Nets"]], w.fondu ? "1" : "0", "mfondu"));
+        s += grp("Contour", swatches(w.contour, "mcont", `<button type="button" class="chip" data-mcont="aucun" aria-pressed="${!w.contour}">Aucun</button>`));
       }
-      h += `<p class="hint">La fenêtre suit la photo superposée : elle ne garde que la zone utile (l'animal, le point chaud).</p></div>`;
-      h += `<p class="hint">Sur l'image : glissez la photo superposée, pincez ou tirez la poignée jaune pour sa taille, la bleue pour l'orienter, jusqu'à retrouver le même cadrage que la photo du dessous (baissez l'opacité pour voir les deux). Molette : taille.</p>`;
-    } else if(S.photos.length < 2) h += `<p class="hint">Chargez aussi les autres vues du même moment (zoom, infrarouge) avec le bouton « + » de la pellicule, puis choisissez une composition.</p>`;
+      h += sec("Fenêtre", s);
+    }
   } else if(S.tab === "couleur"){
     const u = c.couleur;
-    h += `<div class="grp"><span class="lbl">Filtre</span>${chips(FILTRES.map(x => [x.id, x.nom]), c.filtre, "filtre")}</div>`;
+    h += grp("Filtre", seg(FILTRES.map(x => [x.id, x.nom]), c.filtre, "filtre", 4));
     h += range("Luminosité", "col=\"lum\"", u.lum, -100, 100) + range("Contraste", "col=\"contraste\"", u.contraste, -100, 100) + range("Saturation", "col=\"sat\"", u.sat, -100, 100)
-      + range("Température (froid à chaud)", "col=\"temp\"", u.temp, -100, 100) + range("Vignettage", "col=\"vignette\"", u.vignette, 0, 100);
-    h += `<div class="actions"><button type="button" class="btn small ghost" data-act="colReset">Réinitialiser</button><button type="button" class="btn small ghost" data-act="colAll"${S.photos.length > 1 ? "" : " disabled"}>Appliquer à toutes les photos</button></div>`;
+      + range("Température", "col=\"temp\"", u.temp, -100, 100) + range("Vignettage", "col=\"vignette\"", u.vignette, 0, 100);
+    h += acts(btn("Réinitialiser", "colReset"), S.photos.length > 1 ? btn("Appliquer à toutes", "colAll") : "");
   } else if(S.tab === "flous"){
-    const zs = c.flous || [], z = zs.find(x => x.id === S.fsel);
-    h += `<div class="grp"><span class="lbl">Zones floutées (visages, plaques, lieux)</span><div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-fsel="${x.id}" aria-pressed="${x === z}">Flou ${i + 1}</button>`).join("")}<button type="button" class="chip add" data-act="addZone">+ Ajouter une zone</button></div>`;
-    h += `<p class="hint">${zs.length ? "Glissez la zone sur ce qu'il faut cacher, pincez ou tirez la poignée jaune pour la taille, la poignée bleue pour l'orienter." : "Ajoutez une zone, puis glissez-la sur ce qu'il faut cacher."}</p></div>`;
+    const zs = c.flous || [], z = zs.find(x => x.id === S.fsel), zi = zs.indexOf(z);
+    h += grp("Zones floutées", (zs.length ? `<div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-fsel="${x.id}" aria-pressed="${x === z}">Flou ${i + 1}</button>`).join("")}</div>` : "") + `<div class="actions"${zs.length ? "" : ' style="margin-top:0"'}>${btn(`${icon("plus")}Ajouter une zone`, "addZone", zs.length ? "" : "primary")}</div>`,
+      zs.length ? "Glissez la zone sur ce qu'il faut cacher : visage, plaque, lieu." : "Cachez un visage, une plaque ou un lieu reconnaissable.");
     if(z){
-      h += `<div class="sub"><div class="grp"><span class="lbl">Type de flou</span>${chips(MODES_FLOU, z.mode, "fmode")}<p class="hint">Doux : fondu discret. Pixelisé : mosaïque. Dynamique : filé dans le sens de l'orientation.</p></div>`;
-      h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(z.force), "fforce")}</div>`;
-      h += `<div class="grp"><span class="lbl">Forme</span>${chips([["ellipse","Ovale"],["rect","Rectangle"]], z.forme, "fforme")}</div>`;
-      h += range("Largeur", "fw", Math.round(z.w*100), 2, 100, " %") + range("Hauteur", "fh", Math.round(z.h*100), 2, 100, " %") + range("Orientation", "fa", Math.round(z.angle || 0), -90, 90, "°");
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="dupZone">Dupliquer</button><button type="button" class="btn small ghost danger" data-act="delZone">Supprimer cette zone</button></div></div>`;
+      let s = grp("Type de flou", seg(MODES_FLOU, z.mode, "fmode"));
+      s += grp("Intensité", seg([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(z.force), "fforce"));
+      s += grp("Forme", seg([["ellipse","Ovale"],["rect","Rectangle"]], z.forme, "fforme"));
+      s += range("Largeur", "fw", Math.round(z.w*100), 2, 100, " %") + range("Hauteur", "fh", Math.round(z.h*100), 2, 100, " %") + range("Orientation", "fa", Math.round(z.angle || 0), -90, 90, "°");
+      s += acts(btn("Dupliquer", "dupZone"), btn("Supprimer", "delZone", "danger"));
+      h += sec(`Flou ${zi + 1}`, s);
     }
   } else if(S.tab === "calques"){
     // le réglage du calque choisi vient en premier : sur téléphone, il apparaît juste sous l'aperçu, sans descendre
     const ls = c.calques, l = ls.find(x => x.id === S.csel);
     if(l) h += layerEditor(l);
-    h += `<div class="grp"><span class="lbl">Ajouter sur la photo</span><div class="chips">${PHOTO_T.map(t => `<button type="button" class="chip add" data-addl="${t}">+ ${TYPES[t]}</button>`).join("")}</div></div>`;
-    h += `<div class="grp"><span class="lbl">Éléments de cadre</span><div class="chips">${DECOR_T.map(t => `<button type="button" class="chip add" data-addl="${t}">+ ${TYPES[t]}</button>`).join("")}</div><p class="hint">Signature avec les bandes jaune et rouge, montagne, biais, coin aux bandes ESAM, carte à barre de couleur.</p></div>`;
-    const g = c.grille || readGrille(null);
-    h += `<div class="grp"><span class="lbl">Grille magnétique</span>${chips([["0","Désactivée"],["6","Large"],["12","Moyenne"],["24","Fine"]], g.aimant ? String(g.n) : "0", "grille")}<p class="hint">Les bords et le centre des éléments s'alignent sur la grille, les bords et le milieu de l'image ; les angles ronds (tous les 15°) sont aimantés. Flèches du clavier : une case par appui.</p></div>`;
+    const adds = list => `<div class="actions" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0">${list.map(t => `<button type="button" class="btn" data-addl="${t}">${TYPES[t]}</button>`).join("")}</div>`;
+    h += sec("Ajouter", grp("Sur la photo", adds(PHOTO_T)) + grp("Éléments de cadre", adds(DECOR_T)));
     if(ls.length){
-      h += `<ul class="list">${ls.map((x, i) => `<li aria-selected="${x === l}"><button type="button" class="sel" data-csel="${x.id}">${esc(layerName(x))}</button><button type="button" class="ib" data-lup="${x.id}" aria-label="Dessous"${i ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button type="button" class="ib" data-ldown="${x.id}" aria-label="Dessus"${i < ls.length - 1 ? "" : " disabled"}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button><button type="button" class="ib" data-ldel="${x.id}" aria-label="Supprimer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join("")}</ul>`;
-      h += `<p class="hint">Sur l'image : touchez un élément pour le choisir (deux fois pour écrire son texte), glissez pour le déplacer, pincez ou tirez la poignée jaune pour la taille, la blanche pour la largeur, la bleue pour l'orienter. L'ordre de la liste est l'ordre de dessin (le dernier est au-dessus).</p>`;
-    } else h += `<p class="hint">Aucun élément pour l'instant : ajoutez le logo, un titre, un texte, une légende, une flèche, un cercle ou des éléments de cadre.</p>`;
+      // le dessus de la pile en premier, comme on le voit sur l'image
+      const top = ls.length - 1;
+      h += sec("Éléments", `<ul class="list">${ls.slice().reverse().map((x, k) => { const i = top - k; return `<li aria-current="${x === l}"><button type="button" class="sel" data-csel="${x.id}">${esc(layerName(x))}</button><button type="button" class="ib" data-lup="${x.id}" title="Passer au-dessus" aria-label="Passer au-dessus"${i < top ? "" : " disabled"}>${icon("up")}</button><button type="button" class="ib" data-ldown="${x.id}" title="Passer au-dessous" aria-label="Passer au-dessous"${i ? "" : " disabled"}>${icon("down")}</button><button type="button" class="ib" data-ldel="${x.id}" title="Supprimer" aria-label="Supprimer ${esc(layerName(x))}">${icon("x")}</button></li>`; }).join("")}</ul><p class="hint">Sur l'image, touchez un élément pour le régler, deux fois pour écrire son texte.</p>`);
+    }
+    const g = c.grille || readGrille(null);
+    h += sec("Grille magnétique", seg([["0","Aucune"],["6","Large"],["12","Moyenne"],["24","Fine"]], g.aimant ? String(g.n) : "0", "grille") + `<p class="hint">Aligne les éléments entre eux et sur les bords de l'image.</p>`);
   } else if(S.tab === "export"){
-    const o = outSize(p), f = fmtOf(c), name = outName(p);
-    h += `<div class="card"><div class="kv">Photo : <b>${esc(p.path)}</b></div><div class="kv">Format : <b>${esc(f.nom)}</b> (${esc(f.res)}), <b>${o.W} x ${o.H}</b> px, JPEG</div><div class="kv">Fichier exporté : <b>${esc(name)}</b></div>`;
-    if(isMontage(p)){ const m = c.montage, fq = m.fusion ? photoOf(p, m.fusion.src) : null; h += `<div class="kv">Montage : <b>${m.mode === "bandes" ? `${m.bandes.length} bandeaux ${m.sens === "h" ? "empilés" : "côte à côte"}` : `superposition de ${esc(fq ? fq.name : (m.fusion && m.fusion.src) || "photo manquante")}`}</b></div>`; }
-    if(S.dirWritable) h += `<div class="kv">Dossier de travail : les exports vont dans <b>publication/</b>, la fiche est enregistrée à côté de la photo ${p.ficheOk ? "(à jour)" : ""}.</div>`;
-    h += `</div>`;
+    const o = outSize(p), f = fmtOf(c), name = outName(p), n = S.photos.filter(x => x.modified && !x.exported).length;
+    h += `<div class="actions" style="margin-top:0">${btn("Exporter la photo", "export", "primary")}${navigator.canShare ? btn("Partager", "share") : ""}</div>`;
+    const nz = (c.flous || []).length, nl = c.calques.length, vide = c.calques.some(l => l.type === "legende" && !clean(l.animal).trim());
+    if(p.exported) h += `<p class="kv state">${icon("check")}Exportée${S.dirWritable ? " dans publication/" : ""}</p>`;
+    h += `<p class="kv"><b>${esc(name)}</b> · ${o.W} x ${o.H} · JPEG${nz ? ` · ${pl(nz, "zone floutée", "zones floutées")}` : ""}${nl ? ` · ${pl(nl, "élément", "éléments")}` : ""}</p>`;
+    if(vide) h += `<div class="notice">${icon("alert")}<span>La légende n'a pas de nom d'animal.</span>${btn("Compléter", "fixLegende")}</div>`;
+    if(isMontage(p)){ const m = c.montage, fq = m.fusion ? photoOf(p, m.fusion.src) : null; h += `<p class="kv">Montage : <b>${m.mode === "bandes" ? `${m.bandes.length} bandeaux ${m.sens === "h" ? "empilés" : "côte à côte"}` : `superposition de ${esc(fq ? fq.name : (m.fusion && m.fusion.src) || "photo manquante")}`}</b></p>`; }
+    if(S.dirWritable) h += `<p class="kv">Enregistrée dans <b>publication/</b>${p.ficheOk ? " · fiche à jour" : ""}</p>`;
     const m = c.meta || readMeta(null);
-    h += `<div class="grp"><span class="lbl">Métadonnées du fichier exporté</span><p class="hint">Rien n'est repris de la photo d'origine : ni localisation GPS, ni date de prise de vue, ni auteur, ni appareil. Le fichier porte à la place les informations ci-dessous.</p></div>`
-      + `<div class="grp"><span class="lbl">Auteur</span><input class="field" data-meta="auteur" value="${esc(m.auteur)}"></div>`
-      + `<div class="grp"><span class="lbl">Droits</span><input class="field" data-meta="droits" value="${esc(m.droits)}"></div>`
-      + `<div class="grp"><span class="lbl">Description (facultative)</span><input class="field" data-meta="description" value="${esc(m.description)}" placeholder="Ex. : Chien secouru par l'ESAM"><p class="hint">Évitez d'y mettre un lieu précis ou une date.</p></div>`;
-    h += `<div class="actions"><button type="button" class="btn primary" data-act="export">Exporter la photo</button>${navigator.canShare ? `<button type="button" class="btn" data-act="share">Partager...</button>` : ""}</div>`;
-    h += `<div class="grp"><span class="lbl">Fiche de configuration (pour reprendre l'édition plus tard)</span><div class="actions"><button type="button" class="btn small ghost" data-act="fiche">Exporter la fiche (JSON)</button><label class="btn small ghost" tabindex="0" for="ficheIn">Importer une fiche</label></div><p class="hint">La fiche décrit tout ce qui a été fait sur la photo (format, cadre, couleurs, flous, calques). Avec un dossier de travail ouvert sur ordinateur, elle est enregistrée automatiquement (${esc(p.name)}.esam.json) et reprise à l'ouverture suivante.</p></div>`;
-    h += `<div class="grp"><span class="lbl">Toutes les photos</span><div class="actions"><button type="button" class="btn small ghost" data-act="exportAll">Exporter toutes les photos modifiées</button><button type="button" class="btn small ghost" data-act="ficheAll">Exporter toutes les fiches</button><button type="button" class="btn small ghost" data-act="applyAll"${S.photos.length > 1 ? "" : " disabled"}>Copier les réglages de cette photo vers les autres</button></div><p class="hint">« Copier les réglages » reporte le format, les couleurs, le filtre, le logo, la légende, l'auteur et les droits (pas le cadre, ni les flous, ni les flèches, ni la description).</p></div>`;
-    h += `<div class="grp"><span class="lbl">Cette photo</span><div class="actions"><button type="button" class="btn small ghost" data-act="reset">Tout réinitialiser</button><button type="button" class="btn small ghost danger" data-act="remove">Retirer de la liste</button></div></div>`;
+    h += sec("Dans le fichier", `<p class="hint" style="margin-top:0">Lieu, date, auteur et appareil d'origine sont retirés.</p>`
+      + field("Auteur", `data-meta="auteur" value="${esc(m.auteur)}"`) + field("Droits", `data-meta="droits" value="${esc(m.droits)}"`)
+      + field("Description (facultative)", `data-meta="description" value="${esc(m.description)}" placeholder="Ex. : Chien secouru par l'ESAM"`, "Sans lieu précis ni date."));
+    if(S.photos.length > 1) h += sec("Toutes les photos", `<p class="kv" style="margin-top:0">${n ? pl(n, "photo modifiée à exporter", "photos modifiées à exporter") : "Aucune photo modifiée à exporter"}</p><div class="actions" style="margin-top:12px">${btn("Tout exporter", "exportAll", "", n ? "" : " disabled")}${btn("Copier ces réglages", "applyAll")}</div><p class="hint">La copie reprend format, couleurs, logo, légende, auteur et droits.</p>`);
+    h += sec("Fiche de réglages", `<div class="actions" style="margin-top:0">${btn("Exporter la fiche", "fiche")}<label class="btn" tabindex="0" for="ficheIn">Importer une fiche</label>${S.photos.length > 1 ? btn("Toutes les fiches", "ficheAll") : ""}</div><p class="hint">Pour reprendre ces réglages plus tard ou sur un autre appareil.</p>`);
+    h += sec("Cette photo", `<div class="actions" style="margin-top:0">${btn("Réinitialiser", "reset")}${btn("Retirer", "remove", "danger")}</div>`);
   }
+  // le panneau est reconstruit : le bouton ou le curseur qui avait le focus le retrouve (clavier)
+  const act = document.activeElement, k = act && box.contains(act) && (act.tagName === "BUTTON" || act.type === "range") ? Object.keys(act.dataset)[0] : "";
+  const key = k ? `${act.tagName.toLowerCase()}[data-${k}="${act.dataset[k]}"]` : "";
   box.innerHTML = h;
+  if(key){ const el = box.querySelector(key); if(el && !el.disabled) try { el.focus({preventScroll:true}); } catch(e){ el.focus(); } }
 }
 function layerEditor(l){
-  let h = `<div class="sub" id="leditor"><div class="row"><div class="lbl">${esc(TYPES[l.type])}</div><button type="button" class="btn small ghost" data-act="ldone" style="flex:none">Terminé</button></div>`;
+  let h = "";
   if(l.type === "titre" || l.type === "texte" || l.type === "carte"){
     h += `<div class="grp"><textarea class="field" data-ltext="1" rows="2" aria-label="Texte" placeholder="${l.type === "titre" ? "Ex. : Chien secouru en Belledonne" : l.type === "carte" ? "Ex. : Drone" : "Ex. : 3 h de marche, 1 200 m de dénivelé"}">${esc(l.texte || "")}</textarea>`;
-    h += `<p class="hint">${l.type === "titre" ? "Le titre ne revient à la ligne que là où vous appuyez sur Entrée : sa taille se règle seule, avec la poignée jaune ou le curseur Taille." : l.type === "texte" ? "Le texte revient à la ligne dans la largeur de la zone (poignée blanche ou curseur), indépendamment de sa taille." : "Le texte revient à la ligne dans la carte ; la poignée blanche règle sa largeur."}</p></div>`;
+    h += `</div>`;
   }
   if(l.type === "signature") h += `<div class="grp"><input class="field" data-ltext="1" aria-label="Texte de la signature" value="${esc(l.texte || "")}"></div>`;
-  if(l.type === "logo") h += `<div class="grp"><span class="lbl">Présentation</span>${chips([["cartouche","Cartouche ESAM"],["logo","Logo seul"]], l.mode, "lmode")}</div>`;
+  if(l.type === "logo") h += grp("Présentation", seg([["cartouche","Cartouche ESAM"],["logo","Logo seul"]], l.mode, "lmode"));
   if(l.type === "titre" || l.type === "texte"){
-    h += `<div class="grp"><span class="lbl">Couleur</span>${swatches(l.couleur, "lcol")}</div>`;
-    h += `<div class="grp"><span class="lbl">Fond</span>${chips([["ombre","Ombre"],["contour","Contour"],["bande","Bande"],["boite","Boîte"],["aucun","Aucun"]], l.fond, "lfond")}</div>`;
+    h += grp("Couleur", swatches(l.couleur, "lcol"));
+    h += grp("Fond", seg([["ombre","Ombre"],["contour","Contour"],["bande","Bande"],["boite","Boîte"],["aucun","Aucun"]], l.fond, "lfond"));
     if(l.type === "texte") h += range("Largeur de la zone", "llarg", Math.round((l.larg || 0.8)*100), 10, 150, " %");
   }
   if(l.type === "legende"){
-    h += `<div class="grp"><span class="lbl">Nom de l'animal</span><input class="field" data-lfield="animal" value="${esc(l.animal || "")}" placeholder="Ex. : Rex, chien de berger"></div>`;
-    h += `<div class="grp"><span class="lbl">Date de l'intervention</span><input class="field" type="date" data-lfield="date" value="${esc(l.date || "")}"></div>`;
-    h += `<div class="grp"><span class="lbl">Secteur</span><input class="field" data-lfield="secteur" list="secteurs" value="${esc(l.secteur || "")}" placeholder="Ex. : Belledonne, lac du Crozet"><datalist id="secteurs">${S.secteurs.map(s => `<option value="${esc(s)}">`).join("")}</datalist></div>`;
-    h += `<div class="grp"><span class="lbl">Couleur de la barre</span>${swatches(l.couleur, "lcol")}</div>`;
+    h += field("Nom de l'animal", `data-lfield="animal" value="${esc(l.animal || "")}" placeholder="Ex. : Rex, chien de berger"`);
+    h += field("Date de l'intervention", `type="date" data-lfield="date" value="${esc(l.date || "")}"`);
+    h += field("Secteur", `data-lfield="secteur" list="secteurs" value="${esc(l.secteur || "")}" placeholder="Ex. : Belledonne, lac du Crozet"`) + `<datalist id="secteurs">${S.secteurs.map(s => `<option value="${esc(s)}">`).join("")}</datalist>`;
+    h += grp("Couleur de la barre", swatches(l.couleur, "lcol"));
   }
   if(l.type === "fleche" || l.type === "cercle"){
-    h += `<div class="grp"><span class="lbl">Couleur</span>${swatches(l.couleur, "lcol")}</div>`;
-    h += `<div class="grp"><span class="lbl">Trait</span>${chips([["1","Fin"],["2","Moyen"],["3","Épais"]], String(l.epais || 2), "lepais")}</div>`;
-    if(l.type === "cercle") h += range("Largeur du cercle", "lar", Math.round((l.ar || 1.3)*100), 30, 300, " %");
+    h += grp("Couleur", swatches(l.couleur, "lcol"));
+    h += grp("Trait", seg([["1","Fin"],["2","Moyen"],["3","Épais"]], String(l.epais || 2), "lepais"));
+    if(l.type === "cercle") h += range("Largeur", "lar", Math.round((l.ar || 1.3)*100), 30, 300, " %");
   }
-  if(l.type === "signature") h += `<div class="grp"><span class="lbl">Couleur du texte</span>${swatches(l.couleur, "lcol")}</div>`;
+  if(l.type === "signature") h += grp("Couleur du texte", swatches(l.couleur, "lcol"));
   if(l.type === "montagne" || l.type === "biais"){
-    h += `<div class="grp"><span class="lbl">Couleur</span>${swatches(l.couleur, "lcol")}</div>`;
+    h += grp("Couleur", swatches(l.couleur, "lcol"));
     h += range("Largeur", "lar", Math.round((l.ar || 1)*100), 30, 300, " %") + range("Opacité", "lop", Math.round(l.op == null ? 100 : l.op), 10, 100, " %");
-    h += `<div class="actions"><button type="button" class="btn small ghost" data-act="lmiroir">Retourner (miroir)</button></div>`;
   }
   if(l.type === "coin"){
-    h += `<div class="grp"><span class="lbl">Position</span>${chips([["hg","Haut gauche"],["hd","Haut droite"],["bg","Bas gauche"],["bd","Bas droite"]], l.coin || "bd", "lcoin")}</div>`;
-    h += `<div class="grp"><span class="lbl">Couleur de la pointe</span>${swatches(l.couleur, "lcol")}</div>`;
+    h += grp("Angle", seg([["hg","Haut gauche"],["hd","Haut droite"],["bg","Bas gauche"],["bd","Bas droite"]], l.coin || "bd", "lcoin", 2));
+    h += grp("Couleur de la pointe", swatches(l.couleur, "lcol"));
   }
   if(l.type === "carte"){
-    h += `<div class="grp"><span class="lbl">Style</span>${chips([["barre","Barre en haut"],["plein","Fond plein"]], l.style || "barre", "lstyle")}</div>`;
-    h += `<div class="grp"><span class="lbl">Couleur</span>${swatches(l.couleur, "lcol")}</div>`;
+    h += grp("Style", seg([["barre","Barre en haut"],["plein","Fond plein"]], l.style || "barre", "lstyle"));
+    h += grp("Couleur", swatches(l.couleur, "lcol"));
     h += range("Largeur", "lar", Math.round((l.ar || 1)*100), 30, 300, " %");
   }
   h += range("Taille", "ls", Math.round(l.s*100), 20, 400, " %");
   if(l.type !== "coin") h += range("Rotation", "lrot", Math.round(l.rot || 0), -180, 180, "°");
-  h += `<div class="actions">${l.type !== "coin" ? `<button type="button" class="btn small ghost" data-act="lcenter">Centrer</button>` : ""}<button type="button" class="btn small ghost" data-act="lreset">Taille et rotation d'origine</button><button type="button" class="btn small ghost danger" data-act="delLayer">Supprimer</button></div></div>`;
-  return h;
+  h += acts(l.type !== "coin" ? btn("Centrer", "lcenter") : "", l.type === "montagne" || l.type === "biais" ? btn("Retourner", "lmiroir") : "", btn("Taille d'origine", "lreset"), btn("Supprimer", "delLayer", "danger"));
+  return `<section class="sec" id="leditor"><h2 class="sec-t">${esc(TYPES[l.type])}${btn("Terminé", "ldone")}</h2>${h}</section>`;
 }
 /* rend visible le réglage du calque choisi (sur téléphone, juste sous l'aperçu collant) */
 function revealEditor(){
@@ -1569,7 +1792,7 @@ function revealEditor(){
 }
 function focusEditor(){
   revealEditor();
-  const f = $("panel").querySelector("#leditor [data-ltext]"); if(!f) return;
+  const f = $("panel").querySelector('#leditor [data-ltext], #leditor [data-lfield="animal"]'); if(!f) return;
   try { f.focus({preventScroll:true}); } catch(e){ f.focus(); }
   if(f.setSelectionRange){ const n = f.value.length; f.setSelectionRange(n, n); }
 }
@@ -1584,7 +1807,6 @@ try { S.secteurs = JSON.parse(localStorage.getItem("esam-picture:secteurs") || "
 function addZone(p){
   const c = cropRef(p), z = {id:uid(), forme:"ellipse", mode:"doux", force:2, x:c.x + c.w/2, y:c.y + c.h/2, w:c.w*0.22, h:c.h*0.22, angle:0};
   p.cfg.flous = (p.cfg.flous || []).concat([z]); S.fsel = z.id;
-  toast("Zone ajoutée au centre : glissez-la sur ce qu'il faut cacher.");
 }
 function addLayer(p, type){
   const l = defLayer(type);
@@ -1595,6 +1817,9 @@ function addLayer(p, type){
 }
 $("panel").addEventListener("click", e => {
   const b = e.target.closest("button, label"); if(!b || b.tagName === "LABEL") return;
+  if(b.dataset.act === "addFiles"){ $("fileIn").click(); return; }
+  if(b.dataset.act === "fixLegende"){ const p = selected(), l = p && p.cfg.calques.find(x => x.type === "legende" && !clean(x.animal).trim()); if(l){ S.csel = l.id; setTab($("tab-calques")); focusEditor(); } return; }
+  if(b.dataset.act === "openVid"){ if(S.videos.length) openVideo(S.videos[0].id); return; }
   const p = selected(); if(!p) return;
   const d = b.dataset, c = p.cfg;
   let redraw = true;
@@ -1604,7 +1829,8 @@ $("panel").addEventListener("click", e => {
   else if(d.fmode || d.fforce || d.fforme){ const z = c.flous.find(x => x.id === S.fsel); if(z){ if(d.fmode) z.mode = d.fmode; if(d.fforce) z.force = +d.fforce; if(d.fforme) z.forme = d.fforme; } }
   else if(d.addl){
     addLayer(p, d.addl); persist(p); renderPanel(); draw();
-    if(d.addl === "titre" || d.addl === "texte" || d.addl === "carte") focusEditor(); else revealEditor();   // on écrit tout de suite le texte
+    const nl = c.calques[c.calques.length - 1];
+    if(d.addl === "titre" || d.addl === "texte" || d.addl === "carte" || (d.addl === "legende" && !nl.animal)) focusEditor(); else revealEditor();   // on écrit tout de suite le texte
     return;
   }
   else if(d.grille){ const n = +d.grille; c.grille = {aimant:n > 0, n:n > 0 ? n : (c.grille && c.grille.n) || 12}; try { localStorage.setItem("esam-picture:grille", JSON.stringify(c.grille)); } catch(err){} }
@@ -1626,7 +1852,7 @@ $("panel").addEventListener("click", e => {
   }
   else if(d.msepc){ c.montage.sepCouleur = d.msepc; }
   else if(d.csel){ S.csel = d.csel; }
-  else if(d.lup || d.ldown){ const id = d.lup || d.ldown, i = c.calques.findIndex(x => x.id === id), j = d.lup ? i - 1 : i + 1; if(i >= 0 && j >= 0 && j < c.calques.length){ const t = c.calques[i]; c.calques[i] = c.calques[j]; c.calques[j] = t; } }
+  else if(d.lup || d.ldown){ const id = d.lup || d.ldown, i = c.calques.findIndex(x => x.id === id), j = d.lup ? i + 1 : i - 1; if(i >= 0 && j >= 0 && j < c.calques.length){ const t = c.calques[i]; c.calques[i] = c.calques[j]; c.calques[j] = t; } }
   else if(d.ldel){ S.csel = d.ldel; delLayer(p); return; }
   else if(d.lmode || d.lcol || d.lfond || d.lepais || d.lcoin || d.lstyle){ const l = c.calques.find(x => x.id === S.csel); if(l){ if(d.lmode) l.mode = d.lmode; if(d.lcol) l.couleur = d.lcol; if(d.lfond) l.fond = d.lfond; if(d.lepais) l.epais = +d.lepais; if(d.lcoin) l.coin = d.lcoin; if(d.lstyle) l.style = d.lstyle; } }
   else if(d.act){
@@ -1639,7 +1865,7 @@ $("panel").addEventListener("click", e => {
     else if(a === "center"){ const m = maxCadre(p); c.cadre.x = m.x + (m.w - c.cadre.w)/2; c.cadre.y = m.y + (m.h - c.cadre.h)/2; fixCadre(p); }
     else if(a === "maxc"){ c.cadre = null; fixCadre(p); }
     else if(a === "colReset"){ c.couleur = newCfg().couleur; c.filtre = "aucun"; }
-    else if(a === "colAll"){ S.photos.forEach(x => { if(x !== p){ x.cfg.couleur = Object.assign({}, c.couleur); x.cfg.filtre = c.filtre; x.cache = {}; persist(x); } }); toast("Couleurs et filtre appliqués à toutes les photos."); }
+    else if(a === "colAll"){ const others = S.photos.filter(x => x !== p); others.forEach(x => { x.cfg.couleur = Object.assign({}, c.couleur); x.cfg.filtre = c.filtre; x.cache = {}; persist(x); }); toast(`Couleurs appliquées à ${pl(others.length, "autre photo", "autres photos")}.`, "Annuler", () => undoMany(others)); }
     else if(a === "addZone") addZone(p);
     else if(a === "dupZone"){ const z = c.flous.find(x => x.id === S.fsel); if(z){ const n = Object.assign({}, z, {id:uid(), x:clamp(z.x + z.w*0.6, 0, 1)}); c.flous.push(n); S.fsel = n.id; } }
     else if(a === "delZone"){ delZone(p); return; }
@@ -1649,17 +1875,26 @@ $("panel").addEventListener("click", e => {
     else if(a === "lmiroir" && l){ l.miroir = !l.miroir; }
     else if(a === "ldone"){ S.csel = null; }
     else if(a === "madd"){ const m = c.montage, last = m.bandes[m.bandes.length - 1]; if(m.bandes.length < 4){ m.bandes.push({src:last ? last.src : null, cadre:null, etiquette:""}); S.msel = m.bandes.length - 1; } }
-    else if(a === "mdel"){ const m = c.montage; if(m.bandes.length > 2){ m.bandes.splice(clamp(S.msel, 0, m.bandes.length - 1), 1); S.msel = clamp(S.msel, 0, m.bandes.length - 1); } }
+    else if(a === "mdel"){ const m = c.montage; if(m.bandes.length > 2){ m.bandes.splice(clamp(S.msel, 0, m.bandes.length - 1), 1); S.msel = clamp(S.msel, 0, m.bandes.length - 1); toast("Bande retirée.", "Annuler", () => undo(p)); } }
     else if(a === "mcenter" || a === "mmax"){ const b = curPane(p); if(b){ if(a === "mmax" || !b.cadre) b.cadre = null; else { const q = photoOf(p, b.src); if(q){ const o = outSize(p), mx = maxCadreFor(srcW(q), srcH(q), paneRects(c.montage, c.montage.bandes.length, o.W, o.H)[clamp(S.msel, 0, c.montage.bandes.length - 1)].ratio); b.cadre.x = mx.x + (mx.w - b.cadre.w)/2; b.cadre.y = mx.y + (mx.h - b.cadre.h)/2; } } } }
     else if(a === "mfcenter" && c.montage.fusion){ c.montage.fusion.x = 0.5; c.montage.fusion.y = 0.5; }
     else if(a === "mfit" && c.montage.fusion){ c.montage.fusion.s = 1; c.montage.fusion.rot = 0; }
-    else if(a === "export"){ exportPhoto(p); redraw = false; }
-    else if(a === "share"){ sharePhoto(p); redraw = false; }
+    else if(a === "export" || a === "share"){
+      // le bouton dit ce qui se passe et ne se déclenche pas deux fois
+      const lbl = b.textContent; b.disabled = true; b.textContent = a === "export" ? "Export..." : "Préparation...";
+      (a === "export" ? exportPhoto(p) : sharePhoto(p)).then(() => { if(S.tab === "export" && selected() === p) renderPanel(); else { b.disabled = false; b.textContent = lbl; } });
+      redraw = false;
+    }
     else if(a === "fiche"){ download(new Blob([ficheJson(p)], {type:"application/json"}), `${p.name}.esam.json`); redraw = false; }
     else if(a === "ficheAll"){ download(new Blob([JSON.stringify(S.photos.map(x => x.cfg), noPriv, 1)], {type:"application/json"}), `esam-photos_fiches_${today()}.json`); redraw = false; }
     else if(a === "exportAll"){ exportAll(); redraw = false; }
     else if(a === "applyAll"){ applyAll(p); redraw = false; }
-    else if(a === "reset"){ p.cfg = newCfg(p.name); fixCadre(p); S.fsel = null; S.csel = null; p.modified = false; try { localStorage.removeItem(cfgKey(p)); } catch(err){} }
+    else if(a === "reset"){
+      p.cfg = newCfg(p.name); fixCadre(p); S.fsel = null; S.csel = null; p.cache = {}; persist(p);
+      p.modified = false; try { localStorage.removeItem(cfgKey(p)); } catch(err){}
+      renderFilm(); renderPanel(); draw(); toast("Réglages de la photo effacés.", "Annuler", () => undo(p));
+      return;
+    }
     else if(a === "remove"){ removePhoto(p); return; }
     else redraw = false;
   } else return;
@@ -1707,6 +1942,7 @@ $("panel").addEventListener("input", e => {
     else return;
   }
   if(lbl) lbl.textContent = `${t.value}${d.unit || ""}`;
+  if(t.type === "range") t.style.cssText = rangeFill(+t.min, +t.max, v);
   draw();
   clearTimeout(S.inputT); S.inputT = setTimeout(() => { persist(p); if(d.ltext !== undefined || d.lfield) refreshLayerList(p); }, 400);
 });
@@ -1717,10 +1953,14 @@ function refreshLayerList(p){
   Array.prototype.forEach.call($("panel").querySelectorAll("[data-csel]"), b => { const l = p.cfg.calques.find(x => x.id === b.dataset.csel); if(l) b.textContent = layerName(l); });
 }
 function removePhoto(p){
+  const i = S.photos.indexOf(p);
   S.photos = S.photos.filter(x => x !== p);
-  if(!S.photos.length){ S.sel = null; $("panel").innerHTML = ""; $("pname").textContent = ""; if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; $("addBtn").hidden = true; } renderFilm(); return; }
-  select(S.photos[0].id);
+  toast("Photo retirée de la liste.", "Annuler", () => { S.photos.splice(Math.min(i, S.photos.length), 0, p); showMain(true); select(p.id); });
+  if(S.photos.length){ select(S.photos[Math.min(i, S.photos.length - 1)].id); return; }
+  S.sel = null; $("pname").textContent = "";
+  showMain(S.videos.length > 0); renderFilm(); renderPanel();
 }
+function undoMany(list){ list.forEach(x => undo(x, true)); afterHist(selected() || list[0]); }
 function applyAll(p){
   const c = p.cfg;
   S.photos.forEach(x => {
@@ -1731,7 +1971,8 @@ function applyAll(p){
     x.cfg.calques = x.cfg.calques.filter(l => l.type !== "logo" && l.type !== "legende").concat(c.calques.filter(l => l.type === "logo" || l.type === "legende").map(l => Object.assign({}, l, {id:uid()})));
     x.cache = {}; persist(x);
   });
-  toast(`Réglages copiés vers ${S.photos.length - 1} photo(s).`);
+  const others = S.photos.filter(x => x !== p);
+  toast(`Réglages copiés vers ${pl(others.length, "photo", "photos")}.`, "Annuler", () => undoMany(others));
 }
 
 /* ---------- export ---------- */
@@ -1798,10 +2039,10 @@ async function exportPhoto(p, silent){
     const blob = await renderExport(p), name = outName(p);
     if(S.dirWritable){
       try { await writeInDir(`publication/${name}`, blob); p.exported = true; if(!silent) toast(`Photo enregistrée : publication/${name}`); }
-      catch(e){ download(blob, name); p.exported = true; if(!silent) toast(`Écriture dans le dossier impossible (${e.message}) : photo téléchargée.`); }
+      catch(e){ download(blob, name); p.exported = true; if(!silent) toastErr(`Écriture dans le dossier impossible (${e.message}) : la photo a été téléchargée à la place.`); }
     } else { download(blob, name); p.exported = true; if(!silent) toast(`Photo téléchargée : ${name}`); }
     renderFilm();
-  } catch(e){ toast(`Export impossible : ${e.message}`); }
+  } catch(e){ toastErr(`Export impossible (${e.message}) : fermez d'autres onglets pour libérer de la mémoire, puis réessayez.`); }
   $("busy").hidden = true;
 }
 async function sharePhoto(p){
@@ -1810,15 +2051,16 @@ async function sharePhoto(p){
     const blob = await renderExport(p), file = new File([blob], outName(p), {type:"image/jpeg"});
     if(!navigator.canShare || !navigator.canShare({files:[file]})) throw new Error("ce navigateur ne sait pas partager une image");
     await navigator.share({files:[file], title:"Photo ESAM"}); p.exported = true; renderFilm();
-  } catch(e){ if(e.name !== "AbortError") toast(`Partage impossible : ${e.message}. Utilisez « Exporter la photo ».`); }
+  } catch(e){ if(e.name !== "AbortError") toastErr(`Partage impossible (${e.message}) : utilisez « Exporter la photo ».`); }
   $("busy").hidden = true;
 }
 async function exportAll(){
-  const list = S.photos.filter(p => p.modified);
-  if(!list.length){ toast("Aucune photo modifiée : réglez au moins une photo, ou exportez-la depuis son onglet Export."); return; }
+  const list = S.photos.filter(p => p.modified && !p.exported);
+  if(!list.length) return;
   for(let i = 0; i < list.length; i++){ $("busy").textContent = `Export ${i + 1}/${list.length}...`; await exportPhoto(list[i], true); if(!S.dirWritable) await new Promise(r => setTimeout(r, 400)); }
   $("busy").textContent = "Calcul...";
-  toast(`${list.length} photo(s) exportée(s)${S.dirWritable ? " dans publication/" : ""}.`);
+  toast(`${pl(list.length, "photo exportée", "photos exportées")}${S.dirWritable ? " dans publication/" : ""}.`);
+  if(S.tab === "export") renderPanel();
 }
 
 /* ---------- vidéos : extraction d'images ----------
@@ -1838,8 +2080,7 @@ async function addVideos(items){
   });
   if(!S.photos.length && S.videos.length){
     // pas encore de photo : on ouvre directement la première vidéo pour en extraire des images
-    $("home").hidden = true; $("main").hidden = false; $("addBtn").hidden = false; document.body.classList.add("loaded");
-    renderFilm(); openVideo(S.videos[S.videos.length - 1].id);
+    showMain(true); renderFilm(); renderPanel(); openVideo(S.videos[S.videos.length - 1].id);
   } else renderFilm();
 }
 function videoThumb(v){
@@ -1850,7 +2091,7 @@ function videoThumb(v){
       try { const k = 160/Math.min(el.videoWidth, el.videoHeight), c = mkCanvas(Math.min(160, el.videoWidth*k), Math.min(160, el.videoHeight*k)), x = c.getContext("2d");
         const sw = c.width/k, sh = c.height/k; x.drawImage(el, (el.videoWidth - sw)/2, (el.videoHeight - sh)/2, sw, sh, 0, 0, c.width, c.height);
         v.thumb = c.toDataURL("image/jpeg", 0.7); v.dur = el.duration; renderFilm(); res(); } catch(e){ rej(e); }
-      el.src = "";
+      el.onerror = null; el.removeAttribute("src"); el.load();
     };
     el.onerror = () => { v.err = true; renderFilm(); rej(new Error("vidéo non lisible")); };
   });
@@ -1861,25 +2102,29 @@ const vd = $("vdlg"), vel = $("vel"), vrange = $("vrange");
 let VCUR = null;
 function openVideo(id){
   const v = S.videos.find(x => x.id === id); if(!v) return;
-  VCUR = v; $("vname").textContent = v.path; $("vcount").textContent = v.n ? `${v.n} image(s) capturée(s)` : "";
-  vel.src = v.url; vel.currentTime = 0; vrange.value = 0; $("vtime").textContent = "0:00.00";
+  VCUR = v; $("vname").textContent = v.path; vcount();
+  vel.src = v.url; vel.currentTime = 0; vrange.value = 0; vfill(); vplay(); $("vtime").textContent = "0:00.00";
   $("verr").hidden = true;
   if(typeof vd.showModal === "function"){ if(!vd.open) vd.showModal(); } else vd.setAttribute("open", "");
 }
-vel.addEventListener("loadedmetadata", () => { vrange.max = vel.duration || 0; vrange.step = 1/FPS; $("vdur").textContent = tshow(vel.duration || 0); $("vres").textContent = `${vel.videoWidth} x ${vel.videoHeight}`; });
-vel.addEventListener("timeupdate", () => { if(!vel.seeking) vrange.value = vel.currentTime; $("vtime").textContent = tshow(vel.currentTime); });
+function vcount(){ $("vcount").textContent = VCUR && VCUR.n ? pl(VCUR.n, "image capturée", "images capturées") : ""; }
+function vfill(){ vrange.style.cssText = rangeFill(0, +vrange.max || 1, +vrange.value); }
+function vplay(){ const b = $("vplay"), on = !vel.paused && !vel.ended; b.innerHTML = icon(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Mettre en pause" : "Lire"); }
+vel.addEventListener("loadedmetadata", () => { vrange.max = vel.duration || 0; vrange.step = 1/FPS; vfill(); $("vdur").textContent = tshow(vel.duration || 0); if(VCUR) $("vname").textContent = `${VCUR.path} · ${vel.videoWidth} x ${vel.videoHeight}`; });
+vel.addEventListener("timeupdate", () => { if(!vel.seeking) vrange.value = vel.currentTime; vfill(); $("vtime").textContent = tshow(vel.currentTime); });
 vel.addEventListener("seeked", () => { $("vtime").textContent = tshow(vel.currentTime); });
-vel.addEventListener("error", () => { $("verr").hidden = false; $("verr").textContent = "Ce navigateur ne sait pas lire cette vidéo (format ou codec). Essayez Chrome ou Edge, ou convertissez-la en MP4 H.264."; });
-vrange.addEventListener("input", () => { vel.pause(); vel.currentTime = +vrange.value; });
+["play", "pause", "ended"].forEach(ev => vel.addEventListener(ev, vplay));
+vel.addEventListener("error", () => { if(!vel.getAttribute("src")) return; $("verr").hidden = false; $("verr").textContent = "Ce navigateur ne lit pas cette vidéo. Essayez Chrome ou Edge, ou convertissez-la en MP4 H.264."; });
+vrange.addEventListener("input", () => { vel.pause(); vel.currentTime = +vrange.value; vfill(); });
 function vstep(dt){ vel.pause(); vel.currentTime = clamp(vel.currentTime + dt, 0, vel.duration || 0); }
 vd.addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
   const a = b.dataset.vact;
-  if(a === "close"){ vel.pause(); vel.removeAttribute("src"); vel.load(); vd.close(); if(S.photos.length){ renderFilm(); if(!selected()) select(S.photos[0].id); } else if(!S.videos.length){ $("main").hidden = true; $("home").hidden = false; } return; }
+  if(a === "close"){ vel.pause(); vel.removeAttribute("src"); vel.load(); vd.close(); if(S.photos.length){ renderFilm(); if(!selected()) select(S.photos[0].id); } else { showMain(S.videos.length > 0); renderPanel(); } return; }
   if(a === "play"){ if(vel.paused) vel.play(); else vel.pause(); return; }
   if(a === "step") { vstep(+b.dataset.dt); return; }
   if(a === "capture"){
-    if(!vel.videoWidth){ toast("Vidéo pas encore chargée."); return; }
+    if(!vel.videoWidth){ toast("La vidéo charge encore : réessayez dans un instant."); return; }
     vel.pause();
     b.disabled = true;
     try {
@@ -1888,12 +2133,12 @@ vd.addEventListener("click", async e => {
       if(!raw) throw new Error("image vide (vidéo protégée ou non décodée)");
       const blob = await withMeta(raw, metaPref());      // rien de la vidéo d'origine (lieu, date, appareil) dans l'image extraite
       const name = `${baseName(VCUR.name)}_${tcode(vel.currentTime)}.jpg`, file = new File([blob], name, {type:"image/jpeg", lastModified:Date.now()});
-      VCUR.n++; $("vcount").textContent = `${VCUR.n} image(s) capturée(s)`;
+      VCUR.n++; vcount();
       const dirPart = VCUR.path.split("/").slice(0, -1).join("/");
       await addPhotos([{path:(dirPart ? `${dirPart}/` : "") + name, file:file}]);
       if(S.dirWritable){ try { await writeInDir(`${dirPart ? `${dirPart}/` : ""}${name}`, blob); } catch(err){} }   // l'image extraite rejoint le dossier de travail
       toast(`Image capturée à ${tshow(vel.currentTime)} : ${name}`);
-    } catch(err){ toast(`Capture impossible : ${err.message}`); }
+    } catch(err){ toastErr(`Capture impossible (${err.message}) : avancez d'une image et réessayez.`); }
     b.disabled = false;
   }
 });
@@ -1904,7 +2149,9 @@ $("verBadge").textContent = `v${APP_VERSION}`;
 $("logoImg").src = document.querySelector(".top .logo").src;      // une seule copie du logo dans la page
 $("logoImg").onload = () => { draw(); };
 fontsReady().then(() => { draw(); });
-if(location.protocol === "file:") $("dirHint").textContent += " (Fichier ouvert directement : préférez la version en ligne ou un petit serveur local pour les polices.)";
+if(location.protocol === "file:") $("dirHint").textContent += " Fichier ouvert directement : préférez la version en ligne.";
+try { if(Object.keys(localStorage).some(k => /^esam-picture:.+\|\d+\|\d+$/.test(k))) $("keepHint").textContent = "Vos réglages sont gardés : rechoisissez les mêmes photos pour reprendre."; } catch(e){}
+syncUndo();
 })();
 </script>
 </body>

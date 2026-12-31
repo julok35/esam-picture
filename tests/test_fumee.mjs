@@ -269,6 +269,81 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   const pn = await vpage.textContent("#pname");
   check(/DJI_0002_00m0[01]s\d\d\.jpg/.test(pn), `nom de l'image extraite : ${pn.trim()}`);
 
+  // Parcours et états (0.5) : erreur qui reste, états vides, annulation, garde-fous, cibles tactiles
+  const upage = await ctxB.newPage();
+  upage.on("pageerror", e => errors.push(String(e)));
+  await upage.goto(base);
+  await upage.setInputFiles("#fileIn", [{ name: "IMG_0042.heic", mimeType: "image/heic", buffer: Buffer.from("pas une image") }]);
+  await upage.waitForSelector('#toast[role="alert"]');
+  await upage.waitForTimeout(1200);
+  check((await upage.textContent("#toast")).includes("IMG_0042.heic") && await upage.isVisible("#toast button"), "fichier illisible : message nommé, qui reste jusqu'à sa fermeture");
+  await upage.screenshot({ path: path.join(caps, `${label}_erreur.png`) });
+  await upage.click("#toast button");
+  await upage.setInputFiles("#fileIn", [await fakePhoto(ctxB, 1600, 1200, "DJI_0003.jpg")]);
+  await upage.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 1);
+  check(await upage.isDisabled("#undoBtn"), "rien à annuler au départ");
+  const cibles = async nom => {
+    const m = await upage.evaluate(() => {
+      const petits = [];
+      document.querySelectorAll("button, .btn, input, textarea").forEach(el => {
+        const r = el.getBoundingClientRect(); if (!r.width || el.type === "file" || el.closest("[hidden]")) return;
+        const a = getComputedStyle(el, "::after"), plus = a.content !== "none" && a.position === "absolute" ? -2 * (parseFloat(a.top) || 0) : 0;
+        if (r.width + plus < 43.5 || r.height + plus < 43.5) petits.push(`${(el.textContent || el.getAttribute("aria-label") || el.className).trim().slice(0, 20)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      });
+      return { petits, large: document.documentElement.scrollWidth - innerWidth };
+    });
+    check(m.petits.length === 0 && m.large <= 0, `${nom} : cibles de 44 px au moins, pas de défilement horizontal (${m.petits.join(", ")})`);
+  };
+  await cibles("cadre");
+  await upage.click('[data-tab="montage"]');
+  check(await upage.isVisible('#panel [data-act="addFiles"]') && (await upage.$$("[data-mmode]")).length === 0, "montage avec une seule photo : invitation à en ajouter, pas de réglage sans effet");
+  await upage.screenshot({ path: path.join(caps, `${label}_montage_vide.png`) });
+  await upage.click('[data-tab="flous"]');
+  await upage.click('[data-act="addZone"]');
+  await cibles("flous");
+  await upage.click('[data-act="delZone"]');
+  check((await upage.$$("[data-fsel]")).length === 0 && await upage.isVisible("#toast button"), "zone supprimée, annulation proposée");
+  await upage.click("#toast button");
+  check((await upage.$$("[data-fsel]")).length === 1, "Annuler rétablit la zone");
+  await upage.click('[data-tab="couleur"]');
+  await upage.click('[data-filtre="esam"]');
+  await cibles("couleur");
+  check(await upage.isEnabled("#undoBtn"), "bouton Annuler actif après un réglage");
+  await upage.click("#undoBtn");
+  check(await upage.getAttribute('[data-filtre="aucun"]', "aria-pressed") === "true", "le bouton Annuler défait le filtre");
+  await upage.keyboard.press("Control+y");
+  check(await upage.getAttribute('[data-filtre="esam"]', "aria-pressed") === "true", "Ctrl+Y le rétablit");
+  await upage.keyboard.press("Control+z");
+  check(await upage.getAttribute('[data-filtre="aucun"]', "aria-pressed") === "true", "Ctrl+Z défait");
+  await upage.click('[data-tab="calques"]');
+  await upage.click('[data-addl="legende"]');
+  await upage.waitForTimeout(200);
+  check(await upage.evaluate(() => document.activeElement.dataset.lfield === "animal"), "légende ajoutée : le curseur est dans le nom de l'animal");
+  await cibles("calques");
+  await upage.keyboard.press("Tab");
+  await upage.keyboard.press("Escape");
+  check((await upage.$$("#leditor")).length === 0, "Échap referme le réglage de l'élément");
+  await upage.click('[data-tab="export"]');
+  check(await upage.isVisible('#panel [data-act="fixLegende"]'), "export : légende sans nom signalée");
+  await cibles("export");
+  await upage.screenshot({ path: path.join(caps, `${label}_garde_fou.png`) });
+  await upage.click('[data-act="fixLegende"]');
+  await upage.waitForTimeout(200);
+  check(await upage.getAttribute("#tab-calques", "aria-selected") === "true" && await upage.evaluate(() => document.activeElement.dataset.lfield === "animal"), "Compléter ramène au champ du nom");
+  await upage.keyboard.type("Rex");
+  await upage.waitForTimeout(500);
+  await upage.click('[data-tab="export"]');
+  check((await upage.$$('#panel [data-act="fixLegende"]')).length === 0, "nom saisi : plus d'alerte à l'export");
+  const [dl3] = await Promise.all([upage.waitForEvent("download"), upage.click('[data-act="export"]')]);
+  await dl3.path();
+  await upage.waitForSelector("#panel .kv.state");
+  check((await upage.textContent("#panel .kv.state")).includes("Exportée") && (await upage.$$("#film .th .st.ok")).length === 1, "après l'export : état « Exportée » dans le panneau et sur la vignette");
+  await upage.click('[data-act="remove"]');
+  check(await upage.isVisible("#home") && await upage.isVisible("#toast button"), "dernière photo retirée : retour à l'accueil, annulation proposée");
+  await upage.click("#toast button");
+  await upage.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 1);
+  check(await upage.isVisible("#cv"), "Annuler rend la photo retirée");
+
   check(errors.length === 0, `aucune erreur de page (${errors.join(" | ").slice(0, 300)})`);
   await ctxB.close();
 }
