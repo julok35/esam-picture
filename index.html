@@ -75,7 +75,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top #addBtn{margin-left:auto}
 .top .kb{font-weight:700;font-size:18px;line-height:1}
 /* aide des raccourcis clavier (PC) : bouton « ? » de l'en-tête, masqué sur écran tactile ou étroit */
-.keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--color-bg-surface);color:var(--color-text-primary);border:1.5px solid var(--color-border-control);border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px var(--color-bg-backdrop);font-size:13px;width:min(92vw,400px)}
+.keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--color-bg-surface);color:var(--color-text-primary);border:1.5px solid var(--color-border-control);border-radius:22px;padding:10px 14px 12px;box-shadow:0 6px 24px var(--color-bg-backdrop);font-size:13px;width:min(92vw,400px)}
 #majPop .actions{grid-template-columns:1fr}   /* « Recharger maintenant » tient sur une ligne : boutons empilés, pleine largeur */
 .keys-help h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:18px;margin:0 0 8px}
 .keys-help h2:focus{outline:none}
@@ -129,7 +129,7 @@ textarea.field{min-height:64px;resize:vertical}
 .chips.fmts .chip{text-align:left;border-radius:12px;min-width:0;padding:8px 12px}
 /* mise en garde courte (intensité « Légère ») : fond jaune pâle, bordure complète */
 .hint.warn{color:var(--color-text-primary);background:var(--color-bg-fill-accent-soft);border-radius:8px;padding:6px 10px;margin:8px 0 0}
-.chip .pastille{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid var(--color-border-control)}
+.chip .pastille{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid var(--color-border-control)}
 .chip small{display:block;font-weight:500;font-size:12px;color:inherit;opacity:.8}
 .chip.ck{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
 .chip.ck input,.ckl input{width:18px;height:18px;margin:0;accent-color:var(--color-border-brand);flex:none}
@@ -153,7 +153,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 /* retours (toast) : posé en haut de l'aperçu, sous ses étiquettes, quand une photo est ouverte (il ne couvre ni le panneau, ni « Original »,
    ni les boutons d'export), en bas de l'écran sur l'accueil, dans le dialogue vidéo quand il est ouvert ; information sur
    fond sombre, qui part seule (durée selon la longueur) ; erreur sur fond clair bordé de rouge, qui reste jusqu'à « Fermer » */
-.toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:min(calc(100% - 24px),560px);background:var(--color-bg-fill-inverse);color:var(--color-text-inverse);padding:9px 10px 9px 14px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.4;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px var(--color-bg-backdrop)}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:min(calc(100% - 24px),560px);background:var(--color-bg-fill-inverse);color:var(--color-text-inverse);padding:9px 10px 9px 14px;border-radius:16px;font-weight:600;font-size:14px;line-height:1.4;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px var(--color-bg-backdrop)}
 .stage>.toast,.vd>.toast{position:absolute;top:48px;bottom:auto;left:8px;right:8px;max-width:calc(100% - 16px);z-index:3}
 @media (min-width:600px){.stage>.toast{top:40px}}   /* sous les étiquettes de la scène (format, consigne), qui restent lisibles */
 .vd>.toast{position:sticky;top:0;margin-bottom:8px}
@@ -179,7 +179,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .empty .priv svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .empty .actions+.hint{margin:10px 0 14px}
 /* second plan : dossier de travail, fiche importée, détail à la demande */
-.empty .alt{margin-top:26px;padding-top:14px;border-top:1px solid var(--color-border-subtle)}
+.empty .alt{margin-top:40px}
 .empty .altl{margin:0 0 14px}
 .empty .alt .hint{margin:6px 0 0}
 .empty .alt details .hint{margin:4px 0 8px}
@@ -206,13 +206,12 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--color-bg-fill-accent);color:var(--color-text-on-accent);font-size:12px;font-weight:700;border-radius:8px;padding:0 5px}
 .film .th .role{position:absolute;left:0;right:0;bottom:0;background:var(--color-bg-scrim);color:var(--color-text-accent);font-size:12px;font-weight:700;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .pair{display:flex;gap:8px;flex-wrap:wrap}
-.slot{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;background:var(--color-bg-surface-tint);border-radius:12px;padding:6px 10px}
+.slot{flex:1;min-width:150px;display:flex;align-items:center;gap:12px}
 .slot>div{min-width:0}
 .slot img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--color-bg-surface-soft);flex:none}
 .slot b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .slot span{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot small{display:block;font-size:12px;color:var(--color-text-secondary)}
-.slot.dessus{background:var(--color-bg-fill-accent-soft)}
 .film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--color-text-secondary);border:1.5px dashed var(--color-border-control);position:sticky;right:0;z-index:1;background:var(--color-bg-surface);box-shadow:-8px 0 0 var(--color-bg-surface)}
 /* légende des pastilles (jaune : modifiée, verte : exportée), en fin de bande */
 .film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--color-text-secondary);padding:0 2px;white-space:nowrap}
@@ -256,7 +255,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .list li[aria-current="true"] button.sel{background:var(--color-bg-fill-selected-soft);box-shadow:inset 0 0 0 2px var(--color-border-strong)}   /* choisi : fond et contour, lisible sans la couleur seule */
 .list li .meta{font-weight:500;font-size:12px;color:var(--color-text-secondary);margin-left:6px}
 .card{margin:8px 0 0}
-.card.ok{background:var(--color-bg-surface-tint);border-radius:12px;padding:12px;margin:14px 0 0}
+.card.ok{background:var(--color-bg-surface-tint);border-radius:22px;padding:12px;margin:14px 0 0}
 .kv{font-size:13px;color:var(--color-text-secondary);margin:6px 0}
 .kv b{color:var(--color-text-primary)}
 /* bloc repliable (Carrousel de l'onglet Export) et modèles de mise en page (onglet Calques) */
@@ -286,12 +285,17 @@ details.sub>summary .sv{font-weight:600;color:var(--color-text-secondary);min-wi
 .chk li.ok .t b{color:var(--color-text-primary)}
 .chk svg,.done-h svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .chk li.ok svg,.done-h svg{color:var(--color-text-success)}
-.chk li.focus{background:var(--color-bg-fill-accent-soft);color:var(--color-text-primary);border-radius:10px;padding:8px 10px;margin:6px 0}
+.chk li.focus{background:var(--color-bg-fill-accent-soft);color:var(--color-text-primary);border-radius:18px;padding:8px;margin:6px 0}
 .chk li.focus .actions{flex-basis:100%;grid-template-columns:1fr}
 /* l'action principale reste à portée : épinglée en bas tant que sa place est sous l'écran (contrôles nombreux, petit téléphone) */
-.xact{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(min(10.5rem,100%),1fr));position:sticky;bottom:0;z-index:2;background:var(--color-bg-surface);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.xact{margin-top:6px;display:flex;flex-wrap:wrap;position:sticky;bottom:0;z-index:2;background:var(--color-bg-surface);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.xact .btn{flex:1 1 10.5rem}
+.xact.pin{box-shadow:0 -1px 0 var(--color-border-subtle)}   /* épinglé : un filet le sépare de ce qui défile dessous */
+.xact .xn{display:none;flex-basis:100%;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--color-text-danger)}
+.xact.pin .xn:not(:empty){display:flex}
+.xact .xn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .xact+.hint{margin:0}
-html:has(.xact),.panel:has(>.xact){scroll-padding-bottom:72px}   /* un élément révélé (focus, clavier) ne se pose pas sous le bouton épinglé */
+html:has(.xact),.panel:has(>.xact){scroll-padding-bottom:104px}   /* un élément révélé (focus, clavier) ne se pose pas sous le bouton épinglé */
 .done-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .card.ok .actions{margin-top:8px}
 .card.ok:focus{outline:none}
@@ -316,16 +320,16 @@ html:has(.xact),.panel:has(>.xact){scroll-padding-bottom:72px}   /* un élément
 .mod>.actions{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mod .ckl{margin-top:8px}
 /* saisie du nom et confirmation de suppression, dans le bloc Modèles (à la place des dialogues du navigateur) */
-.modform{margin:10px 0 4px;padding:10px 12px;background:var(--color-bg-surface-tint);border-radius:10px}
+.modform{margin:10px 0 4px;padding:10px;background:var(--color-bg-surface-tint);border-radius:20px}
 .modform .lbl{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
 .modform .hint{margin:4px 0 8px}
 .modform .field[aria-invalid="true"]{border-color:var(--color-border-danger)}
 .ferr{color:var(--color-text-danger);font-size:13px;font-weight:600;margin:4px 0 8px}   /* rouge éclairci sur fond sombre (--redtxt, 4,5:1 au moins) */
-.modconf{margin:6px 0 2px;padding:10px 12px;background:var(--color-bg-surface-tint);border-radius:10px}
+.modconf{margin:6px 0 2px;padding:10px;background:var(--color-bg-surface-tint);border-radius:20px}
 .modconf p{margin:0 0 8px;font-size:13px}
 
 /* ---------- dialogue vidéo (extraction d'images) ---------- */
-dialog{border:0;border-radius:14px;padding:0;background:var(--color-bg-surface);color:var(--color-text-primary);width:min(96vw,760px);max-height:94vh;overflow:auto}
+dialog{border:0;border-radius:24px;padding:0;background:var(--color-bg-surface);color:var(--color-text-primary);width:min(96vw,760px);max-height:94vh;overflow:auto}
 dialog::backdrop{background:var(--color-bg-backdrop)}
 .vd{padding:12px 14px 14px}
 .vd h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
@@ -2783,7 +2787,6 @@ function renderPanel(){
     else if(f.w){
       h += range("Zoom du cadre", "zoom", zoom, 10, 100, " %");
       h += `<div class="actions"><button type="button" class="btn small ghost" data-act="center">Centrer le cadre</button><button type="button" class="btn small ghost" data-act="maxc">Cadre maximal</button></div>`;
-      h += `<p class="hint">Sur l'image : glissez le cadre, pincez ou tirez un coin.</p>`;
     } else h += `<p class="hint">Photo exportée entière : côté long de 2048 px en Réseaux, 4096 px au plus sinon.</p>`;
   } else if(S.tab === "montage"){
     fixMontage(p);
@@ -2805,8 +2808,8 @@ function renderPanel(){
     } else if(m.mode === "fusion" && m.fusion){
       const f = m.fusion, q = photoOf(p, f.src), w = f.fenetre;
       h += `<div class="grp"><span class="lbl">Qui est sur qui</span><div class="pair">`
-        + `<div class="slot"><img src="${p.thumb}" alt=""><div><b>Dessous</b><span>${esc(p.name)}</span><small>la photo choisie dans la pellicule</small></div></div>`
-        + `<div class="slot dessus"><img src="${q ? q.thumb : ""}" alt=""><div><b>Dessus</b><span>${q ? esc(q.name) : `<span class="miss">${esc(f.src || "aucune photo")}</span>`}</span><small>posée en transparence, à aligner</small></div></div></div>`
+        + `<div class="slot"><img src="${p.thumb}" alt=""><div><b>Dessous</b><span>${esc(p.name)}</span><small>choisie dans la pellicule</small></div></div>`
+        + `<div class="slot dessus"><img src="${q ? q.thumb : ""}" alt=""><div><b>Dessus</b><span>${q ? esc(q.name) : `<span class="miss">${esc(f.src || "aucune photo")}</span>`}</span><small>en transparence, à aligner</small></div></div></div>`
         + (q && q !== p ? `<div class="actions" style="margin-top:8px"><button type="button" class="btn small ghost" data-act="mswap" title="Met ${esc(q.name)} dessous">Inverser</button><button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs du dessus</button><button type="button" class="btn small ghost" data-ctab="${p.id}">Couleurs du dessous</button></div>` : "") + `</div>`;
       h += `<div class="grp"><span class="lbl">Photo du dessus</span>${photoChips(p, q, "mfsrc", true)}</div>`;
       h += `<div class="grp"><span class="lbl">Voir sur l'aperçu</span>${chips([["deux","Les deux"],["dessous","Le dessous seul"],["dessus","Le dessus seul"]], S.mview, "mview")}<p class="hint">Pour vérifier l'alignement ; l'export contient toujours les deux.</p></div>`;
@@ -2902,6 +2905,7 @@ function renderPanel(){
   } else if(S.tab === "export") h += exportPanel(p);
   box.innerHTML = `<h2 class="sr">${esc(TAB_NOMS[S.tab] || "")}</h2>` + h;
   a11yPanel(box);
+  watchXact();
   updateHistUI();
 }
 const TAB_NOMS = {cadre:"Cadre", montage:"Montage", couleur:"Couleur", flous:"Flous", calques:"Calques", export:"Export"};
@@ -2911,6 +2915,16 @@ const TAB_NOMS = {cadre:"Cadre", montage:"Montage", couleur:"Couleur", flous:"Fl
    - rubrique d'un groupe de boutons (pastilles, nuancier) : titre de niveau 3 qui nomme le groupe (role group) ;
    - titre d'un sous-bloc (.sub > .lbl) : titre de niveau 3. */
 let A11Y_N = 0;
+/* bouton d'export épinglé en bas (.xact) : tant que l'aide qui le suit est hors de vue, il est décollé de sa place et
+   peut masquer des contrôles ; la classe .pin fait alors apparaître le rappel du nombre d'avertissements */
+let XIO = null;
+function watchXact(){
+  if(XIO){ XIO.disconnect(); XIO = null; }
+  const pn = $("panel"), bar = pn.querySelector(".xact"), fin = bar && bar.nextElementSibling;
+  if(!bar || !fin || !window.IntersectionObserver) return;
+  XIO = new IntersectionObserver(es => { bar.classList.toggle("pin", !es[es.length - 1].isIntersecting); }, {root: getComputedStyle(pn).overflowY === "auto" ? pn : null});
+  XIO.observe(fin);
+}
 function a11yPanel(root){
   Array.prototype.forEach.call(root.querySelectorAll(".grp"), g => {
     const l = g.firstElementChild; if(!l || !l.classList.contains("lbl") || l.tagName !== "SPAN") return;
@@ -2965,6 +2979,8 @@ function alertes(p){
 function nextToExport(p){ const n = S.photos.length, i = S.photos.indexOf(p); for(let k = 1; k < n; k++){ const q = S.photos[(i + k) % n]; if(!q.exported) return q; } return null; }
 const plur = (n, s) => `${n} ${s}${n > 1 ? "s" : ""}`;
 /* lignes de contrôle de la carte récapitulative, chacune avec le bouton qui mène au bon endroit */
+/* rappel du nombre d'avertissements, montré dans la barre d'export tant qu'elle est épinglée (elle peut en masquer) */
+function xRappel(p){ const n = (nbFlous(p) ? 0 : 1) + (legendeVide(p) ? 1 : 0) + (nomManque(p).length ? 1 : 0); return n ? `${ICO_ALERTE}${n} point${n > 1 ? "s" : ""} à vérifier` : ""; }
 function exportChecks(p){
   const nf = nbFlous(p), lv = legendeVide(p), nm = nomManque(p), g = S.guard && S.guard.pid === p.id && lv ? S.guard : null;
   const li = (ok, cls, txt, acts) => `<li class="${ok ? "ok" : "miss"}${cls || ""}">${ok ? ICO_OK : ICO_ALERTE}<span class="t">${txt}</span>${acts || ""}</li>`;
@@ -2992,7 +3008,7 @@ function exportPanel(p){
   h += `<ul class="chk" aria-label="Contrôles avant publication">${exportChecks(p)}</ul></div>`;
   // actions : sur téléphone, partager est la vraie fin (le fichier va directement dans l'appli de publication)
   const share = !!navigator.canShare, garde = !!(S.guard && S.guard.pid === p.id && legendeVide(p));   // garde-fou affiché : son bouton est le seul principal
-  h += `<div class="actions xact">${share ? `<button type="button" class="btn${garde ? "" : " primary"}" data-act="share"${dis}>Partager...</button>` : ""}<button type="button" class="btn${share || garde ? "" : " primary"}" data-act="export"${dis}>Exporter la photo</button></div>`
+  h += `<div class="actions xact"><span class="xn" aria-hidden="true">${xRappel(p)}</span>${share ? `<button type="button" class="btn${garde ? "" : " primary"}" data-act="share"${dis}>Partager...</button>` : ""}<button type="button" class="btn${share || garde ? "" : " primary"}" data-act="export"${dis}>Exporter la photo</button></div>`
     + `<p class="hint">${S.dirWritable ? "La photo et son texte vont dans publication/. " : ""}Ni localisation GPS, ni date de prise de vue, ni appareil dans le fichier.</p>`;
   const d = S.done && S.done.pid === p.id ? S.done : null;
   if(d){
@@ -3441,7 +3457,7 @@ $("panel").addEventListener("input", e => {
     if(d.nom === "secteur") rememberSecteur(t.value);
     const nm = exportName(p), ul = $("panel").querySelector(".chk");
     Array.prototype.forEach.call($("panel").querySelectorAll("[data-outname]"), el => { el.textContent = nm; });
-    if(ul) ul.innerHTML = exportChecks(p);   // contrôles de la carte récapitulative à jour pendant la saisie
+    if(ul){ ul.innerHTML = exportChecks(p); const xn = $("panel").querySelector(".xact .xn"); if(xn) xn.innerHTML = xRappel(p); }   // contrôles de la carte récapitulative à jour pendant la saisie
     clearTimeout(S.inputT); S.inputT = setTimeout(() => { S.inputT = 0; persist(p); }, 400);
     return;
   }

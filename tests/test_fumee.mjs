@@ -1599,7 +1599,9 @@ await section("accessibilite 390x844", async () => {
       await pg.goto(base);
       const fi = await pg.evaluate(() => [...document.querySelectorAll("input[type=file]")].every(i => i.tabIndex === -1));
       await pg.focus("#filesLbl");
-      const [fc] = await Promise.all([pg.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null), pg.keyboard.press("Enter")]);
+      // l'écoute du sélecteur est armée avant la touche : lancées ensemble, la touche pouvait passer la première (échec intermittent)
+      const att = pg.waitForEvent("filechooser", { timeout: 3000 }).catch(() => null); await pg.waitForTimeout(150);
+      await pg.keyboard.press("Enter"); const fc = await att;
       check(fi && !!fc, "accueil : champs fichier hors de la tabulation, Entrée sur « Choisir des photos » ouvre le sélecteur");
       const pc = await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 || document.documentElement.scrollHeight - document.getElementById("home").getBoundingClientRect().bottom - scrollY < 2);
       check(pc, "accueil : pas de défilement parasite sous la page (champs fichier hors du flux)");
@@ -1757,7 +1759,7 @@ await section("sobriete 390x844", async () => {
     const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, panel = document.getElementById("panel");
     const prim = [...panel.querySelectorAll(".btn.primary")].filter(vis).length;
     const boites = [...panel.querySelectorAll(".sub,.card,.slot,.modform,.modconf,.chk li")].filter(vis).filter(el => parseFloat(getComputedStyle(el).borderLeftWidth) > 0).length;
-    const inegaux = [...panel.querySelectorAll(".actions:not(.lacts)")].filter(vis).filter(g => { const w = [...g.children].filter(vis).map(b => Math.round(b.getBoundingClientRect().width)); return Math.max(...w) - Math.min(...w) > 1; }).map(g => g.textContent.trim().slice(0, 30));
+    const inegaux = [...panel.querySelectorAll(".actions:not(.lacts)")].filter(vis).filter(g => { const w = [...g.children].filter(b => vis(b) && b.matches(".btn")).map(b => Math.round(b.getBoundingClientRect().width)); return Math.max(...w) - Math.min(...w) > 1; }).map(g => g.textContent.trim().slice(0, 30));
     const coupes = [...panel.querySelectorAll(".btn")].filter(vis).filter(b => !b.querySelector("svg") && b.getBoundingClientRect().height > 52).map(b => b.textContent.trim().slice(0, 30));
     return { prim, boites, inegaux, coupes };
   });
@@ -1771,6 +1773,13 @@ await section("sobriete 390x844", async () => {
       await pg.evaluate(() => window.scrollTo(0, 0));
       const xb = await pg.evaluate(() => { const r = document.querySelector('[data-act="export"]').getBoundingClientRect(), g = document.querySelector(".left").getBoundingClientRect(); return { haut: Math.round(r.top), bas: Math.round(r.bottom), sous: Math.round(g.bottom), n: document.querySelectorAll(".chk li").length }; });
       check(xb.haut >= xb.sous && xb.bas <= 844, `export : « Exporter la photo » visible sans défiler (de ${xb.haut} à ${xb.bas} px, ${xb.n} contrôles au-dessus)`);
+      // épinglé, le bouton peut masquer des contrôles : il en rappelle le nombre ; le rappel disparaît quand le bouton retrouve sa place
+      await pg.setViewportSize({ width: 390, height: 560 }); await pg.waitForTimeout(250);
+      const rap = await pg.evaluate(() => { const x = document.querySelector(".xact .xn"), n = document.querySelectorAll(".chk li.miss").length; return { vu: !!x && x.getBoundingClientRect().height > 0, txt: x ? x.textContent.trim() : "", n }; });
+      await pg.evaluate(() => document.querySelector(".xact + .hint").scrollIntoView({ block: "center" })); await pg.waitForTimeout(250);
+      const rap2 = await pg.evaluate(() => { const x = document.querySelector(".xact .xn"); return !!x && x.getBoundingClientRect().height > 0; });
+      check(rap.n > 0 && rap.vu && rap.txt.startsWith(`${rap.n} point`) && !rap2, `export : bouton épinglé sur un petit écran, rappel « ${rap.txt} » (${rap.n} avertissements), retiré une fois le bouton à sa place`);
+      await pg.setViewportSize({ width: 390, height: 844 }); await pg.evaluate(() => window.scrollTo(0, 0)); await pg.waitForTimeout(150);
       await pg.$$eval("#panel details", ds => ds.forEach(d => { d.open = true; }));
     }
     const e = await etat();
