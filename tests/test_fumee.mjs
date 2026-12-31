@@ -1766,7 +1766,13 @@ await section("sobriete 390x844", async () => {
     await pg.click(`[data-tab="${tab}"]`);
     if (tab === "montage") await pg.click('[data-mmode="fusion"]').catch(() => {});
     if (tab === "flous") await pg.click('[data-act="addZone"]');
-    if (tab === "export") await pg.$$eval("#panel details", ds => ds.forEach(d => { d.open = true; }));
+    if (tab === "export") {
+      // l'action principale est dans le premier écran, épinglée en bas quand les contrôles la repoussent sous l'écran
+      await pg.evaluate(() => window.scrollTo(0, 0));
+      const xb = await pg.evaluate(() => { const r = document.querySelector('[data-act="export"]').getBoundingClientRect(), g = document.querySelector(".left").getBoundingClientRect(); return { haut: Math.round(r.top), bas: Math.round(r.bottom), sous: Math.round(g.bottom), n: document.querySelectorAll(".chk li").length }; });
+      check(xb.haut >= xb.sous && xb.bas <= 844, `export : « Exporter la photo » visible sans défiler (de ${xb.haut} à ${xb.bas} px, ${xb.n} contrôles au-dessus)`);
+      await pg.$$eval("#panel details", ds => ds.forEach(d => { d.open = true; }));
+    }
     const e = await etat();
     bilan.push(`${tab} ${e.prim}`);
     check(e.prim <= 1 && e.boites === 0 && !e.inegaux.length && !e.coupes.length, `${tab} : ${e.prim} bouton principal, ${e.boites} boîte bordée, groupes de boutons de même largeur${e.inegaux.length ? ` (inégaux : ${e.inegaux.join(" | ")})` : ""}, libellés sur une ligne${e.coupes.length ? ` (sur deux : ${e.coupes.join(" | ")})` : ""}`);

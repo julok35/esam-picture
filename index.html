@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .top .kb{font-weight:700;font-size:18px;line-height:1}
 /* aide des raccourcis clavier (PC) : bouton « ? » de l'en-tête, masqué sur écran tactile ou étroit */
 .keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--color-bg-surface);color:var(--color-text-primary);border:1.5px solid var(--color-border-control);border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px var(--color-bg-backdrop);font-size:13px;width:min(92vw,400px)}
+#majPop .actions{grid-template-columns:1fr}   /* « Recharger maintenant » tient sur une ligne : boutons empilés, pleine largeur */
 .keys-help h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:18px;margin:0 0 8px}
 .keys-help h2:focus{outline:none}
 .keys-help dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}
@@ -108,7 +109,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 .field{width:100%;border:2px solid var(--color-border-control);border-radius:10px;padding:10px 12px;font:inherit;background:var(--color-bg-surface);color:var(--color-text-primary)}
 .field:focus{border-color:var(--color-focus-ring);outline:none;box-shadow:0 0 0 1px var(--color-focus-ring)}
 textarea.field{min-height:64px;resize:vertical}
-.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,100%),1fr));gap:8px}
+/* boutons d'un même groupe : colonnes égales, empilés en pleine largeur quand deux ne tiennent pas (écran de moins de 380 px) */
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(10.5rem,100%),1fr));gap:8px}
 .grp{margin:14px 0}
 .grp:first-child{margin-top:4px}
 .grp>.lbl{font-weight:700;font-size:13px;margin-bottom:8px;display:block}
@@ -286,8 +288,10 @@ details.sub>summary .sv{font-weight:600;color:var(--color-text-secondary);min-wi
 .chk li.ok svg,.done-h svg{color:var(--color-text-success)}
 .chk li.focus{background:var(--color-bg-fill-accent-soft);color:var(--color-text-primary);border-radius:10px;padding:8px 10px;margin:6px 0}
 .chk li.focus .actions{flex-basis:100%;grid-template-columns:1fr}
-.xact{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr))}
-.xact+.hint{margin:8px 0 0}
+/* l'action principale reste à portée : épinglée en bas tant que sa place est sous l'écran (contrôles nombreux, petit téléphone) */
+.xact{margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(min(10.5rem,100%),1fr));position:sticky;bottom:0;z-index:2;background:var(--color-bg-surface);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.xact+.hint{margin:0}
+html:has(.xact),.panel:has(>.xact){scroll-padding-bottom:72px}   /* un élément révélé (focus, clavier) ne se pose pas sous le bouton épinglé */
 .done-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .card.ok .actions{margin-top:8px}
 .card.ok:focus{outline:none}
@@ -333,6 +337,7 @@ dialog::backdrop{background:var(--color-bg-backdrop)}
 .vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-text-secondary);margin:6px 0 2px}
 .vd .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
 .vd .steps .btn{min-width:0;padding:6px 4px}
+@media (max-width:359px){.vd .steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vd .actions{margin-top:10px}
 .vd .err{color:var(--color-text-danger);font-size:13px;font-weight:600;margin:8px 0 0}
 /* rafale : début, fin, pas, progression */
