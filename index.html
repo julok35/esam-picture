@@ -26,6 +26,19 @@
   /* dérivées de la charte pour le contraste (0.22) : focus 5,5:1 sur blanc, bordure de champ et contour de pastille 3,4:1,
      rouge de texte (4,9:1 en clair, éclairci en sombre), piste non remplie des curseurs allégée */
   --focus:#2B66C9; --fline:#868b94; --redtxt:#E20C0F; --track:#c9ccd2;
+  --green:#1E8747; --tint:#ECEEF2; --stage:#101012; --white:#FFFFFF; --black:#171618; --scrim:rgba(23,22,24,.76); --shade:rgba(0,0,0,.6); --veil:rgba(127,127,127,.14);
+  /* rôles : les composants ne lisent que ces variables (color-[élément]-[priorité]-[état]), posées sur la charte ci-dessus */
+  --color-bg-surface:var(--bg); --color-bg-surface-soft:var(--soft); --color-bg-surface-tint:var(--tint); --color-bg-stage:var(--stage);
+  --color-bg-scrim:var(--scrim); --color-bg-backdrop:var(--shade); --color-bg-veil:var(--veil); --color-bg-track:var(--track);
+  --color-bg-fill-primary:var(--blue); --color-bg-fill-selected:var(--blue); --color-bg-fill-selected-soft:var(--band);
+  --color-bg-fill-accent:var(--yellow); --color-bg-fill-accent-soft:var(--paleyellow); --color-bg-fill-success:var(--green);
+  --color-bg-fill-inverse:var(--ink); --color-bg-fill-pressed:var(--line); --color-bg-fill-range:var(--ink);
+  --color-text-primary:var(--ink); --color-text-secondary:var(--muted); --color-text-inverse:var(--bg); --color-text-danger:var(--redtxt);
+  --color-text-success:var(--green); --color-text-accent:var(--yellow); --color-text-on-primary:var(--onblue); --color-text-on-accent:var(--black);
+  --color-text-on-image:var(--white); --color-icon-danger:var(--red);
+  --color-border-subtle:var(--line); --color-border-control:var(--fline); --color-border-strong:var(--ink); --color-border-brand:var(--blue);
+  --color-border-on-primary:var(--onblue); --color-border-on-accent:var(--black); --color-border-accent:var(--yellow); --color-border-danger:var(--red);
+  --color-border-on-image:var(--white); --color-focus-ring:var(--focus);
   --top:52px;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -35,45 +48,45 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --soft:#1e1d21; --muted:#a6a8ae; --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
-    --focus:#A8C8FB; --fline:#76787f; --redtxt:#ff7a7c; --track:#4a4b52;
+    --focus:#A8C8FB; --fline:#76787f; --redtxt:#ff7a7c; --track:#4a4b52; --green:#2FA75A; --tint:#26252b;
   }
 }
 :root[data-theme="dark"]{
   --ink:#F1F2F4; --bg:#141316; --line:#2d2e34; --soft:#1e1d21; --muted:#a6a8ae; --paleyellow:#3b3510; --band:rgba(168,200,251,.28); color-scheme:dark;
-  --focus:#A8C8FB; --fline:#76787f; --redtxt:#ff7a7c; --track:#4a4b52;
+  --focus:#A8C8FB; --fline:#76787f; --redtxt:#ff7a7c; --track:#4a4b52; --green:#2FA75A; --tint:#26252b;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+body{margin:0;background:var(--color-bg-surface);color:var(--color-text-primary);font-family:Montserrat,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,label.btn:focus-visible,label.btn:focus-within,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-::placeholder{color:var(--muted);opacity:1}
-::selection{background:var(--band);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,label.btn:focus-visible,label.btn:focus-within,[tabindex]:focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}
+::placeholder{color:var(--color-text-secondary);opacity:1}
+::selection{background:var(--color-bg-fill-selected-soft);color:var(--color-text-primary)}
 [hidden]{display:none!important}
-.hint{font-size:13px;color:var(--muted)}
-.miss{color:var(--redtxt);font-weight:700}
+.hint{font-size:13px;color:var(--color-text-secondary);max-width:70ch}
+.miss{color:var(--color-text-danger);font-weight:700}
 
 /* ---------- en-tête ---------- */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;height:var(--top);padding:0 10px;border-bottom:2px solid var(--blue)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--color-bg-surface);display:flex;align-items:center;gap:10px;height:var(--top);padding:0 10px;border-bottom:2px solid var(--color-border-brand)}
 .top .logo{width:32px;height:32px;border-radius:50%;flex:none}
 .top .ttl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0;white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.top .ttl small{font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;color:var(--muted);margin-left:8px}
-.ver{flex:none;border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:12px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap;min-height:24px}
+.top .ttl small{font-family:Montserrat,sans-serif;font-weight:600;font-size:12px;color:var(--color-text-secondary);margin-left:8px}
+.ver{flex:none;border:0;background:none;color:var(--color-text-secondary);padding:2px 4px;font-size:12px;font-weight:700;white-space:nowrap;min-height:24px}
 .top #addBtn{margin-left:auto}
 .top .kb{font-weight:700;font-size:18px;line-height:1}
 /* aide des raccourcis clavier (PC) : bouton « ? » de l'en-tête, masqué sur écran tactile ou étroit */
-.keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--bg);color:var(--ink);border:2px solid var(--blue);border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:13px;width:min(92vw,400px)}
+.keys-help{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--top) + 6px);right:10px;z-index:40;background:var(--color-bg-surface);color:var(--color-text-primary);border:1.5px solid var(--color-border-control);border-radius:12px;padding:10px 14px 12px;box-shadow:0 6px 24px var(--color-bg-backdrop);font-size:13px;width:min(92vw,400px)}
 .keys-help h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:18px;margin:0 0 8px}
 .keys-help h2:focus{outline:none}
 .keys-help dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}
 .keys-help dt{white-space:nowrap}
 .keys-help dd{margin:0}
-kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--soft);color:var(--ink)}
+kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--color-border-subtle);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--color-bg-surface-soft);color:var(--color-text-primary)}
 @media (hover:none),(max-width:599px){.top .kb{display:none}}
 /* « Original » (avant / après, maintenu) : dans l'en-tête, au-dessus de l'aperçu, sans rien cacher de la photo */
-.top .orig{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;min-height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.top .orig{flex:none;display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--color-border-control);background:var(--color-bg-surface);color:var(--color-text-primary);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;min-height:32px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .top .orig svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top .orig[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
+.top .orig[aria-pressed="true"]{background:var(--color-bg-fill-accent);color:var(--color-text-on-accent);border-color:var(--color-border-on-accent)}
 /* téléphone : un seul « + » (celui de la pellicule, toujours visible au bord droit) */
 @media (max-width:599px){.top #addBtn{display:none}}
 @media (max-width:420px){.top{gap:6px;padding:0 8px}.top .ib{min-width:36px;padding:4px}.top .orig svg{display:none}}
@@ -82,76 +95,75 @@ kbd{font:600 12px Montserrat,"Segoe UI",Arial,sans-serif;border:1px solid var(--
 @media (pointer:coarse) and (max-width:420px){.top{gap:8px}.top .ib{min-width:44px;padding:6px}body.edit .ver:not(.maj){display:none}}
 
 /* ---------- boutons, champs, puces ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);background:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
-.btn.primary{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
-.btn.ghost{border-color:var(--line)}
-.btn.small{min-height:36px;padding:6px 10px;font-size:13px;border-width:1.5px}
-.btn.danger{color:var(--redtxt)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--color-border-control);background:var(--color-bg-surface);border-radius:10px;padding:10px 14px;font-weight:600;min-height:44px;text-align:center}
+.btn.primary{background:var(--color-bg-fill-primary);color:var(--color-text-on-primary);border-color:var(--color-border-on-primary);border-width:2px}
+.btn.small{min-height:36px;padding:6px 10px;font-size:13px;}
+.btn.danger{color:var(--color-text-danger)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .ib{border:0;background:none;padding:6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px}
 .ib[disabled]{opacity:.35;cursor:not-allowed}
 .ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #dirIn,#modeleIn{position:fixed;top:0;left:0}   /* hors du flux : pas de défilement parasite en bas de page */
-.field{width:100%;border:2px solid var(--fline);border-radius:10px;padding:10px 12px;font:inherit;background:var(--bg);color:var(--ink)}
-.field:focus{border-color:var(--focus);outline:none;box-shadow:0 0 0 1px var(--focus)}
+.field{width:100%;border:2px solid var(--color-border-control);border-radius:10px;padding:10px 12px;font:inherit;background:var(--color-bg-surface);color:var(--color-text-primary)}
+.field:focus{border-color:var(--color-focus-ring);outline:none;box-shadow:0 0 0 1px var(--color-focus-ring)}
 textarea.field{min-height:64px;resize:vertical}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.5rem,100%),1fr));gap:8px}
 .grp{margin:14px 0}
 .grp:first-child{margin-top:4px}
 .grp>.lbl{font-weight:700;font-size:13px;margin-bottom:8px;display:block}
-.grp>.lbl .val{font-weight:600;color:var(--muted);float:right;font-variant-numeric:tabular-nums}
+.grp>.lbl .val{font-weight:600;color:var(--color-text-secondary);float:right;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:600;min-height:38px}
+.chip{border:1.5px solid transparent;background:var(--color-bg-surface-tint);border-radius:20px;padding:8px 12px;font-size:13px;font-weight:600;min-height:38px}
 .chip[disabled]{opacity:.45;cursor:not-allowed}
-.chip[aria-pressed="true"]{background:var(--blue);color:var(--onblue);border-color:var(--onblue)}
-.chip.s[aria-pressed="true"]{background:var(--yellow);color:#171618;border-color:#171618}
-.chip.add{border-style:dashed}
+.chip[aria-pressed="true"]{background:var(--color-bg-fill-selected);color:var(--color-text-on-primary);border-color:var(--color-border-on-primary)}
+.chip.s[aria-pressed="true"]{background:var(--color-bg-fill-accent);color:var(--color-text-on-accent);border-color:var(--color-border-on-accent)}
+.chip.add{border-color:var(--color-border-control);background:var(--color-bg-surface);border-radius:10px}
 /* bascule de mode (pinceau) : bordure pleine et icône, enfoncée en bleu comme les autres choix */
 .chip.mode{display:inline-flex;align-items:center;gap:6px}
 .chip svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* formats (onglet Cadre) : grille régulière à deux colonnes, lisible d'un coup d'œil */
 .chips.fmts{display:grid;grid-template-columns:1fr 1fr}
-.chips.fmts .chip{text-align:left;border-radius:12px;padding:8px 12px}
+.chips.fmts .chip{text-align:left;border-radius:12px;min-width:0;padding:8px 12px}
 /* mise en garde courte (intensité « Légère ») : fond jaune pâle, bordure complète */
-.hint.warn{color:var(--ink);background:var(--paleyellow);border:1.5px solid var(--yellow);border-radius:8px;padding:6px 10px;margin:8px 0 0}
-.chip .pastille{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.hint.warn{color:var(--color-text-primary);background:var(--color-bg-fill-accent-soft);border-radius:8px;padding:6px 10px;margin:8px 0 0}
+.chip .pastille{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid var(--color-border-control)}
 .chip small{display:block;font-weight:500;font-size:12px;color:inherit;opacity:.8}
 .chip.ck{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
-.chip.ck input,.ckl input{width:18px;height:18px;margin:0;accent-color:var(--blue);flex:none}
-.chip.ck:has(input:checked){border-color:var(--ink)}
+.chip.ck input,.ckl input{width:18px;height:18px;margin:0;accent-color:var(--color-border-brand);flex:none}
+.chip.ck:has(input:checked){border-color:var(--color-border-strong)}
 .ckl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:10px 0 0;cursor:pointer;min-height:36px}
 .chip.pic{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px}
-.chip.pic img{width:32px;height:32px;border-radius:16px;object-fit:cover;display:block;background:var(--soft)}
+.chip.pic img{width:32px;height:32px;border-radius:16px;object-fit:cover;display:block;background:var(--color-bg-surface-soft)}
 .chip.pic span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--fline);padding:0}
-.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--color-border-control);padding:0}
+.sw[aria-pressed="true"]{border-color:var(--color-border-strong);box-shadow:0 0 0 2px var(--color-bg-surface),0 0 0 4px var(--color-border-strong)}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1;min-width:0}
 /* curseurs dessinés : piste fine et claire, partie remplie en bleu ESAM (--p, posée par fillRange), bouton bleu cerclé */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;min-height:36px;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--blue) var(--p,50%),var(--track) var(--p,50%))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
-input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--blue);border:2px solid var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--color-bg-fill-range) var(--p,50%),var(--color-bg-track) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--color-bg-fill-primary);border:2px solid var(--color-border-strong)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--color-bg-track)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--color-bg-fill-range)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--color-bg-fill-primary);border:2px solid var(--color-border-strong)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 /* retours (toast) : posé en haut de l'aperçu, sous ses étiquettes, quand une photo est ouverte (il ne couvre ni le panneau, ni « Original »,
    ni les boutons d'export), en bas de l'écran sur l'accueil, dans le dialogue vidéo quand il est ouvert ; information sur
    fond sombre, qui part seule (durée selon la longueur) ; erreur sur fond clair bordé de rouge, qui reste jusqu'à « Fermer » */
-.toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:min(calc(100% - 24px),560px);background:var(--ink);color:var(--bg);padding:9px 10px 9px 14px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.4;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:0 auto;width:max-content;max-width:min(calc(100% - 24px),560px);background:var(--color-bg-fill-inverse);color:var(--color-text-inverse);padding:9px 10px 9px 14px;border-radius:10px;font-weight:600;font-size:14px;line-height:1.4;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px var(--color-bg-backdrop)}
 .stage>.toast,.vd>.toast{position:absolute;top:48px;bottom:auto;left:8px;right:8px;max-width:calc(100% - 16px);z-index:3}
 @media (min-width:600px){.stage>.toast{top:40px}}   /* sous les étiquettes de la scène (format, consigne), qui restent lisibles */
 .vd>.toast{position:sticky;top:0;margin-bottom:8px}
 .toast .tm{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .toast .td{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
-.toast button{flex:none;background:var(--blue);color:#171618;border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:32px}
+.toast button{flex:none;background:var(--color-bg-fill-primary);color:var(--color-text-on-primary);border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;min-height:32px}
 .toast .tclose{background:none;color:inherit;padding:0;width:32px;display:inline-flex;align-items:center;justify-content:center}
-.toast .tclose:hover{background:rgba(127,127,127,.22)}
+.toast .tclose:hover{background:var(--color-bg-veil)}
 .toast svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.toast.err{background:var(--bg);color:var(--ink);border:2px solid var(--red);align-items:flex-start;padding-top:8px;padding-bottom:8px}
-.toast.err>svg{color:var(--red);margin-top:1px}
-.toast.err .td{color:var(--muted);opacity:1}
+.toast.err{background:var(--color-bg-surface);color:var(--color-text-primary);border:2px solid var(--color-border-danger);align-items:flex-start;padding-top:8px;padding-bottom:8px}
+.toast.err>svg{color:var(--color-icon-danger);margin-top:1px}
+.toast.err .td{color:var(--color-text-secondary);opacity:1}
 @media (prefers-reduced-motion:no-preference){.toast{animation:pop .2s ease-out}@keyframes pop{from{opacity:0;transform:translateY(-6px)}}}
 /* sr : texte lu par les lecteurs d'écran seulement (annonce des retours, role status ou alert) */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -165,14 +177,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .empty .priv svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .empty .actions+.hint{margin:10px 0 14px}
 /* second plan : dossier de travail, fiche importée, détail à la demande */
-.empty .alt{margin-top:26px;padding-top:14px;border-top:1px solid var(--line)}
+.empty .alt{margin-top:26px;padding-top:14px;border-top:1px solid var(--color-border-subtle)}
 .empty .altl{margin:0 0 14px}
-.empty .alt .actions{flex-direction:row}
-.empty .alt .actions .btn{width:auto}
 .empty .alt .hint{margin:6px 0 0}
 .empty .alt details .hint{margin:4px 0 8px}
-.empty .actions{flex-direction:column;align-items:stretch}
-.empty .actions .btn{width:100%}
+.empty .actions{grid-template-columns:1fr}
 .empty ul{padding-left:18px;margin:0 0 16px;font-size:14px}
 .empty ul li{margin:4px 0}
 .progress{margin-top:16px;font-weight:600}
@@ -180,108 +189,111 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
 .empty .install .hint{margin:0}
 /* nouvelle version de l'appli prête (service worker en attente) : « Mise à jour » à la place du numéro de version dans
    l'en-tête ; un appui ouvre la note (#majPop) qui dit ce que le rechargement garde, avant de recharger */
-.ver.maj{background:var(--yellow);color:#171618;border:1.5px solid #171618;font-size:12px;padding:4px 10px;min-height:32px;cursor:pointer}
-.ver.maj[aria-expanded="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #171618}
+.ver.maj{background:var(--color-bg-fill-accent);border-radius:12px;color:var(--color-text-on-accent);border:1.5px solid var(--color-border-on-accent);font-size:12px;padding:4px 10px;min-height:32px;cursor:pointer}
+.ver.maj[aria-expanded="true"]{box-shadow:0 0 0 2px var(--color-bg-surface),0 0 0 4px var(--color-border-strong)}
 .keys-help p{margin:0 0 10px}
-.keys-help .actions .btn{flex:1 1 140px}
 
 /* ---------- pellicule (vignettes) ---------- */
-.film{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);scrollbar-width:thin;scroll-snap-type:x proximity}
-.film .th{flex:none;width:72px;height:72px;border:2px solid var(--line);border-radius:8px;padding:0;background:var(--soft);position:relative;overflow:hidden;scroll-snap-align:start}
+.film{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.film .th{flex:none;width:72px;height:72px;border:2px solid transparent;border-radius:8px;padding:0;background:var(--color-bg-surface-soft);position:relative;overflow:hidden;scroll-snap-align:start}
 .film .th img{width:100%;height:100%;object-fit:cover;display:block}
-.film .th[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--blue)}
-.film .th .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--yellow);border:1.5px solid #171618}
-.film .th .ok{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#2fa75a;border:1.5px solid #fff}
-.film .th.vid .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;text-shadow:0 1px 4px rgba(0,0,0,.8);background:rgba(0,0,0,.25)}
-.film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--yellow);color:#171618;font-size:12px;font-weight:700;border-radius:8px;padding:0 5px}
-.film .th .role{position:absolute;left:0;right:0;bottom:0;background:rgba(23,22,24,.82);color:var(--yellow);font-size:12px;font-weight:700;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+.film .th[aria-pressed="true"]{border-color:var(--color-border-strong);box-shadow:0 0 0 2px var(--color-border-brand)}
+.film .th .dot{position:absolute;right:4px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--color-bg-fill-accent);border:1.5px solid var(--color-border-on-accent)}
+.film .th .ok{position:absolute;left:4px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--color-bg-fill-success);border:1.5px solid var(--color-border-on-image)}
+.film .th.vid .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-on-image);font-size:22px;background:var(--color-bg-backdrop)}
+.film .th.vid .n{position:absolute;right:3px;bottom:3px;background:var(--color-bg-fill-accent);color:var(--color-text-on-accent);font-size:12px;font-weight:700;border-radius:8px;padding:0 5px}
+.film .th .role{position:absolute;left:0;right:0;bottom:0;background:var(--color-bg-scrim);color:var(--color-text-accent);font-size:12px;font-weight:700;text-align:center;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .pair{display:flex;gap:8px;flex-wrap:wrap}
-.slot{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.slot{flex:1;min-width:150px;display:flex;align-items:center;gap:10px;background:var(--color-bg-surface-tint);border-radius:12px;padding:6px 10px}
 .slot>div{min-width:0}
-.slot img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--soft);flex:none}
+.slot img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:var(--color-bg-surface-soft);flex:none}
 .slot b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .slot span{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot small{display:block;font-size:12px;color:var(--muted)}
-.slot.dessus{border-color:var(--yellow);background:var(--paleyellow)}
-.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--muted);border-style:dashed;position:sticky;right:0;z-index:1;background:var(--bg);box-shadow:-8px 0 0 var(--bg)}
+.slot small{display:block;font-size:12px;color:var(--color-text-secondary)}
+.slot.dessus{background:var(--color-bg-fill-accent-soft)}
+.film .th.add{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:300;color:var(--color-text-secondary);border:1.5px dashed var(--color-border-control);position:sticky;right:0;z-index:1;background:var(--color-bg-surface);box-shadow:-8px 0 0 var(--color-bg-surface)}
 /* légende des pastilles (jaune : modifiée, verte : exportée), en fin de bande */
-.film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);padding:0 2px;white-space:nowrap}
+.film .flg{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--color-text-secondary);padding:0 2px;white-space:nowrap}
 .film .flg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-.film .flg .dot{background:var(--yellow);border:1.5px solid #171618}
-.film .flg .ok{background:#2fa75a;border:1.5px solid var(--bg)}
+.film .flg .dot{background:var(--color-bg-fill-accent);border:1.5px solid var(--color-border-on-accent)}
+.film .flg .ok{background:var(--color-bg-fill-success);border:1.5px solid var(--color-bg-surface)}
 
 /* ---------- scène (aperçu) ---------- */
 /* sur téléphone, la scène reste collée sous l'en-tête pour rester visible pendant les réglages */
-.left{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top));z-index:12;background:var(--bg)}
-.stage{position:relative;background:#101012;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;max-height:46vh;min-height:160px}
+.left{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top));z-index:12;background:var(--color-bg-surface)}
+.stage{position:relative;background:var(--color-bg-stage);display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;max-height:46vh;min-height:160px}
 .stage canvas{display:block;max-width:100%;max-height:46vh}
-.stage .tag{position:absolute;left:8px;top:8px;background:rgba(23,22,24,.72);color:#fff;font-size:12px;font-weight:700;line-height:1.35;padding:3px 8px;border-radius:6px;pointer-events:none;max-width:calc(50% - 12px)}
+.stage .tag{position:absolute;left:8px;top:8px;background:var(--color-bg-scrim);color:var(--color-text-on-image);font-size:12px;font-weight:700;line-height:1.35;padding:3px 8px;border-radius:6px;pointer-events:none;max-width:calc(50% - 12px)}
 .stage .tag.r{left:auto;right:8px;text-align:right}
 /* téléphone : étiquettes plus petites, dimensions sous le nom du format, consigne sur deux lignes (sans chevauchement) */
 @media (max-width:599px){.stage .tag{font-size:12px;padding:2px 6px}.stage .tag .sep{display:none}.stage .tag .dim{display:block;font-weight:600;opacity:.85}}
-.stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;background:rgba(0,0,0,.45);pointer-events:none}
-.stage .busy span{background:rgba(16,16,18,.9);border-radius:10px;padding:8px 16px}   /* texte lisible sur une photo claire */
-.pname{padding:8px 12px 0;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--color-text-on-image);font-weight:700;background:var(--color-bg-backdrop);pointer-events:none}
+.stage .busy span{background:var(--color-bg-scrim);border-radius:10px;padding:8px 16px}   /* texte lisible sur une photo claire */
+.pname{padding:8px 12px 0;font-size:13px;font-weight:600;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- onglets et panneaux ---------- */
-.tabs{display:flex;border-bottom:2px solid var(--line);background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;border-bottom:1px solid var(--color-border-subtle);background:var(--color-bg-surface);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;color:var(--muted);min-height:44px}
+.tab{flex:1;border:0;background:none;padding:10px 4px;font-size:13px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;color:var(--color-text-secondary);min-height:44px}
 .tab:focus-visible{outline-offset:-3px}
 @media (max-width:359px){.tab{font-size:12px;padding:10px 2px}}   /* 320 px : les six onglets tiennent sans défilement */
-.tab[aria-selected="true"]{border-bottom-color:var(--ink);color:var(--ink)}
+.tab[aria-selected="true"]{border-bottom-color:var(--color-border-strong);color:var(--color-text-primary)}
 .tab[disabled]{opacity:.4;cursor:not-allowed}
 /* écran principal sans photo (vidéo fermée sans capture) : ni aperçu ni nom, le panneau dit quoi faire */
 .main.vide .stage,.main.vide .pname{display:none}
-.main.vide .tab[aria-selected="true"]{border-bottom-color:transparent;color:var(--muted)}
+.main.vide .tab[aria-selected="true"]{border-bottom-color:transparent;color:var(--color-text-secondary)}
 .vempty{max-width:560px;padding:18px 0 10px}
 .vempty p{margin:0 0 16px}
 .panel{padding:8px 14px 120px}
 .panel h2,.panel h3{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:10px 0 4px}
-.sub{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin:10px 0}
-.sub>.lbl,.sub>.row>.lbl{font-weight:700;font-size:13px;margin:8px 0}
+.sub{margin:24px 0 0}
+.sub>.lbl,.sub>.row>.lbl{font-weight:700;font-size:15px;margin:0 0 10px}
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
-.list li button.sel{flex:1;text-align:left;border:0;background:none;padding:8px 4px;font-weight:600;border-radius:8px}
-.list li[aria-current="true"] button.sel{background:var(--band);box-shadow:inset 0 0 0 2px var(--ink)}   /* choisi : fond et contour, lisible sans la couleur seule */
-.list li .meta{font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
-.card{border:2px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-.card.ok{border-color:#2fa75a}
-.kv{font-size:13px;color:var(--muted);margin:6px 0}
-.kv b{color:var(--ink)}
+.list li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--color-border-subtle);padding:4px 0}
+.list li button.sel{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;border:0;background:none;padding:8px 4px;font-weight:600;border-radius:8px}
+.list li[aria-current="true"] button.sel{background:var(--color-bg-fill-selected-soft);box-shadow:inset 0 0 0 2px var(--color-border-strong)}   /* choisi : fond et contour, lisible sans la couleur seule */
+.list li .meta{font-weight:500;font-size:12px;color:var(--color-text-secondary);margin-left:6px}
+.card{margin:8px 0 0}
+.card.ok{background:var(--color-bg-surface-tint);border-radius:12px;padding:12px;margin:14px 0 0}
+.kv{font-size:13px;color:var(--color-text-secondary);margin:6px 0}
+.kv b{color:var(--color-text-primary)}
 /* bloc repliable (Carrousel de l'onglet Export) et modèles de mise en page (onglet Calques) */
-details.sub>summary{font-weight:700;font-size:13px;margin:6px 0;min-height:36px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+details.sub{margin:0;border-top:1px solid var(--color-border-subtle)}
+:not(details.sub)+details.sub{margin-top:24px}
+details.sub:last-child,details.sub:has(+:not(details.sub)){border-bottom:1px solid var(--color-border-subtle)}
+details.sub[open]{padding-bottom:16px}
+details.sub[open]>summary{margin-bottom:8px}
+details.sub>summary{font-weight:700;font-size:13px;margin:4px 0;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
 details.sub>summary::-webkit-details-marker{display:none}
 details.sub>summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
 @media (prefers-reduced-motion:no-preference){details.sub>summary::before{transition:transform .15s}}
 details.sub[open]>summary::before{transform:rotate(90deg)}
 details.sub>summary::before{flex:none}
 details.sub>summary>span:first-child{flex:none;white-space:nowrap}
-details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.sub>summary .sv{font-weight:600;color:var(--color-text-secondary);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- onglet Export ----------
    carte récapitulative (nom du fichier, contrôles avant publication), actions, confirmation (.card.ok), puis blocs repliables */
 .card .fname{font-weight:700;font-size:14px;overflow-wrap:anywhere;margin:2px 0 6px}
-.chk{list-style:none;margin:10px 0 0;padding:6px 0 0;border-top:1px solid var(--line)}
+.chk{list-style:none;margin:10px 0 0;padding:0}
 .chk li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;min-height:36px;padding:2px 0}
 .chk li .t{flex:1 1 180px;min-width:0}
 .chk li .t b{font-weight:700}
-.chk li.ok{color:var(--muted)}
-.chk li .btn{color:var(--ink);font-weight:600}
-.chk li.ok .t b{color:var(--ink)}
+.chk li.ok{color:var(--color-text-secondary)}
+.chk li .btn{color:var(--color-text-primary);font-weight:600}
+.chk li.ok .t b{color:var(--color-text-primary)}
 .chk svg,.done-h svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.chk li.ok svg,.done-h svg{color:#2fa75a}
-.chk li.focus{border:2px solid var(--yellow);background:var(--paleyellow);color:var(--ink);border-radius:10px;padding:8px 10px;margin:6px 0}
-.chk li.focus .actions{flex-basis:100%}
-.xact{margin-top:14px}
-.xact .btn{flex:1 1 150px}
+.chk li.ok svg,.done-h svg{color:var(--color-text-success)}
+.chk li.focus{background:var(--color-bg-fill-accent-soft);color:var(--color-text-primary);border-radius:10px;padding:8px 10px;margin:6px 0}
+.chk li.focus .actions{flex-basis:100%;grid-template-columns:1fr}
+.xact{margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(8.5rem,100%),1fr))}
 .xact+.hint{margin:8px 0 0}
 .done-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
 .card.ok .actions{margin-top:8px}
 .card.ok:focus{outline:none}
-.panel .sep{border:0;border-top:2px solid var(--line);margin:28px 0 6px}
+.panel .sep{border:0;margin:24px 0 0}
 /* réglage d'un calque : l'ordre (monter, descendre) en une commande à deux boutons, Supprimer à droite */
-.lacts{align-items:center;margin-top:10px}
+.lacts{display:flex;flex-wrap:wrap;align-items:center;margin-top:10px}
 .lacts .danger{margin-left:auto}
 .seg{display:inline-flex;align-items:center}
 .seg-l{font-size:13px;font-weight:700;margin-right:6px}
@@ -290,40 +302,39 @@ details.sub>summary .sv{font-weight:600;color:var(--muted);min-width:0;overflow:
 .seg .btn:last-of-type{border-radius:0 10px 10px 0;margin-left:-1.5px}
 .seg .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* modèles en tête du panneau quand la photo n'a encore aucun calque */
-.sub.mlead{border:2px solid var(--blue)}
-.sub.mlead>.lbl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:8px 0 2px}
+.sub.mlead>.lbl{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
 .sub.mlead>.hint{margin:0 0 4px}
 .mods{list-style:none;margin:8px 0 0;padding:0}
-.mod{border-top:1px solid var(--line);padding:8px 0 2px}
+.mod{border-top:1px solid var(--color-border-subtle);padding:8px 0 2px}
 .mod .mhead b{display:block;font-size:14px}
-.mod .mhead small{display:block;font-size:12px;color:var(--muted)}
-.mod .actions{margin-top:8px;gap:8px}
+.mod .mhead small{display:block;font-size:12px;color:var(--color-text-secondary)}
+.mod .actions{margin-top:8px}
+.mod>.actions{grid-template-columns:repeat(3,minmax(0,1fr))}
 .mod .ckl{margin-top:8px}
 /* saisie du nom et confirmation de suppression, dans le bloc Modèles (à la place des dialogues du navigateur) */
-.modform{margin:10px 0 4px;padding:10px 12px;border:2px solid var(--blue);border-radius:10px}
+.modform{margin:10px 0 4px;padding:10px 12px;background:var(--color-bg-surface-tint);border-radius:10px}
 .modform .lbl{display:block;font-weight:700;font-size:13px;margin:0 0 6px}
 .modform .hint{margin:4px 0 8px}
-.modform .field[aria-invalid="true"]{border-color:var(--red)}
-.ferr{color:var(--redtxt);font-size:13px;font-weight:600;margin:4px 0 8px}   /* rouge éclairci sur fond sombre (--redtxt, 4,5:1 au moins) */
-.modconf{margin:6px 0 2px;padding:10px 12px;border:2px solid var(--red);border-radius:10px}
+.modform .field[aria-invalid="true"]{border-color:var(--color-border-danger)}
+.ferr{color:var(--color-text-danger);font-size:13px;font-weight:600;margin:4px 0 8px}   /* rouge éclairci sur fond sombre (--redtxt, 4,5:1 au moins) */
+.modconf{margin:6px 0 2px;padding:10px 12px;background:var(--color-bg-surface-tint);border-radius:10px}
 .modconf p{margin:0 0 8px;font-size:13px}
 
 /* ---------- dialogue vidéo (extraction d'images) ---------- */
-dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(96vw,760px);max-height:94vh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog{border:0;border-radius:14px;padding:0;background:var(--color-bg-surface);color:var(--color-text-primary);width:min(96vw,760px);max-height:94vh;overflow:auto}
+dialog::backdrop{background:var(--color-bg-backdrop)}
 .vd{padding:12px 14px 14px}
 .vd h2{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;margin:0 0 2px}
 .vd .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .vd .vht{min-width:0}
-.vd .vmain{margin-top:10px}
-.vd .vn{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
-.vd video{width:100%;max-height:42vh;background:#000;border-radius:8px;display:block}
-.vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);margin:6px 0 2px}
-.vd .steps{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
-.vd .steps .btn{flex:1;min-width:0;padding:6px 4px}
+.vd .vmain{margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+.vd .vn{font-size:12px;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:8px}
+.vd video{width:100%;max-height:42vh;background:var(--color-bg-stage);border-radius:8px;display:block}
+.vd .vt{display:flex;justify-content:space-between;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-text-secondary);margin:6px 0 2px}
+.vd .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.vd .steps .btn{min-width:0;padding:6px 4px}
 .vd .actions{margin-top:10px}
-.vd .actions .btn{flex:1}
-.vd .err{color:var(--redtxt);font-size:13px;font-weight:600;margin:8px 0 0}
+.vd .err{color:var(--color-text-danger);font-size:13px;font-weight:600;margin:8px 0 0}
 /* rafale : début, fin, pas, progression */
 .vd .burst{margin:12px 0 0}
 .vd .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -340,35 +351,34 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
    enfoncement) ; survol seulement là où il existe (hover:hover). */
 @media (pointer:coarse){
   .chip,.chip.pic,.ckl,.btn.small,.list li button.sel,details.sub>summary,input[type=range]{min-height:44px}
-  details.sub>summary{margin:6px 0 8px}
   .grp>.lbl:has(+input[type=range]){margin-bottom:0}   /* la cible du curseur (44 px) porte déjà l'espace au-dessus de la piste */
   .chk li{padding:4px 0}
-  .ib,.top .ib{min-width:44px;min-height:44px}
+  .ib,.top .ib,.seg .btn,.row>.btn.small{min-width:44px;min-height:44px}
   .top .orig,.ver.maj{min-height:44px}
   .toast button{min-height:44px}
   .toast .tclose{width:44px}
   .field{font-size:16px}
   /* pastille de couleur : disque de 32 px dans une cible de 44 px, contour à 3:1 sur le fond (jaune et bleu sur blanc, noir sur sombre) */
-  .sw{width:44px;height:44px;padding:6px;border:0;background-clip:content-box;box-shadow:inset 0 0 0 6px var(--bg),inset 0 0 0 8px var(--fline)}
-  .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 6px var(--bg),inset 0 0 0 8px var(--ink),0 0 0 2px var(--ink)}
+  .sw{width:44px;height:44px;padding:6px;border:0;background-clip:content-box;box-shadow:inset 0 0 0 6px var(--color-bg-surface),inset 0 0 0 8px var(--color-border-control)}
+  .sw[aria-pressed="true"]{box-shadow:inset 0 0 0 6px var(--color-bg-surface),inset 0 0 0 8px var(--color-border-strong),0 0 0 2px var(--color-border-strong)}
 }
 @media (hover:hover){
-  .btn:not([disabled]):hover,.chip:not([disabled]):hover,.tab:not([disabled]):hover,.list li button.sel:hover,details.sub>summary:hover,.ver.maj:hover,.top .orig:hover,.toast button:hover{background-image:linear-gradient(rgba(127,127,127,.12),rgba(127,127,127,.12))}
-  .ib:not([disabled]):hover{background:var(--soft)}
-  .film .th:hover{border-color:var(--fline)}
+  .btn:not([disabled]):hover,.chip:not([disabled]):hover,.tab:not([disabled]):hover,.list li button.sel:hover,details.sub>summary:hover,.ver.maj:hover,.top .orig:hover,.toast button:hover{background-image:linear-gradient(var(--color-bg-veil),var(--color-bg-veil))}
+  .ib:not([disabled]):hover{background:var(--color-bg-surface-soft)}
+  .film .th:hover{border-color:var(--color-border-control)}
   .sw:not([disabled]):hover{transform:scale(1.08)}
 }
-.btn:not([disabled]):active,.chip:not([disabled]):active,.tab:not([disabled]):active,.list li button.sel:active,details.sub>summary:active,.ver.maj:active,.toast button:active{background-image:linear-gradient(rgba(127,127,127,.26),rgba(127,127,127,.26))}
+.btn:not([disabled]):active,.chip:not([disabled]):active,.tab:not([disabled]):active,.list li button.sel:active,details.sub>summary:active,.ver.maj:active,.toast button:active{background-image:linear-gradient(var(--color-bg-veil),var(--color-bg-veil)),linear-gradient(var(--color-bg-veil),var(--color-bg-veil))}
 .btn:not([disabled]):active,.chip:not([disabled]):active,.ib:not([disabled]):active,.sw:not([disabled]):active,.film .th:active,.toast button:active{transform:scale(.96)}
-.ib:not([disabled]):active{background:var(--line)}
+.ib:not([disabled]):active{background:var(--color-bg-fill-pressed)}
 
 /* ---------- écran large ---------- */
 @media (min-width:1100px),(orientation:landscape) and (max-height:520px) and (min-width:640px){
   .main{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"film film" "stage name" "stage tabs" "stage panel";height:calc(100vh - var(--top) - env(safe-area-inset-top,0px))}
   .left,.right{display:contents}
-  .film{grid-area:film;border-bottom:2px solid var(--line)}
+  .film{grid-area:film}
   .film .th{width:84px;height:84px}
-  .stage{grid-area:stage;max-height:none;min-height:0;border-right:2px solid var(--line)}
+  .stage{grid-area:stage;max-height:none;min-height:0;}
   .stage canvas{max-height:100%}
   .pname{grid-area:name}
   .tabs{grid-area:tabs}
@@ -376,8 +386,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   .panel{padding-bottom:40px}
   .main.vide{grid-template-columns:minmax(0,1fr);grid-template-areas:"film" "tabs" "panel"}
   .empty{padding-top:70px}
-  .empty .actions{flex-direction:row}
-  .empty .actions .btn{width:auto}
 }
 /* téléphone en paysage : pellicule basse, panneau plus étroit, accueil sans grande marge */
 @media (orientation:landscape) and (max-height:520px) and (min-width:640px) and (max-width:1099px){
@@ -429,16 +437,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
   <div class="actions">
     <label class="btn primary" id="filesLbl" tabindex="0">Choisir des photos ou vidéos<input type="file" id="fileIn" accept="image/*,video/*" multiple tabindex="-1"></label>
   </div>
-  <p class="hint">Vos réglages restent dans ce navigateur : en rechoisissant le même fichier, vous les retrouvez.</p>
+  <p class="hint">Vos réglages reviennent en rechoisissant le même fichier.</p>
   <div class="install"><button type="button" class="btn small" id="installBtn" hidden>Installer l'appli</button><p class="hint" id="iosHint" hidden>Sur iPhone : Partager puis Sur l'écran d'accueil.</p></div>
   <div class="progress" id="prog" hidden></div>
   <!-- second plan : dossier de travail et fiche importée, une ligne chacun ; le détail à la demande -->
   <div class="alt">
-    <div class="altl" id="dirRow" hidden><div class="actions"><button type="button" class="btn small ghost" id="dirOpen">Ouvrir un dossier de travail</button><button type="button" class="btn small" id="dirResume" hidden>Reprendre</button></div><p class="hint" id="dirHint">Chrome ou Edge sur ordinateur : la fiche de chaque photo est écrite à côté d'elle, les exports dans « publication ».</p></div>
+    <div class="altl" id="dirRow" hidden><div class="actions"><button type="button" class="btn small ghost" id="dirOpen">Ouvrir un dossier de travail</button><button type="button" class="btn small" id="dirResume" hidden>Reprendre</button></div><p class="hint" id="dirHint">Chrome ou Edge sur ordinateur : fiches à côté des photos, exports dans « publication ».</p></div>
     <div class="altl"><div class="actions"><label class="btn small ghost" tabindex="0">Importer une fiche de réglages<input type="file" id="ficheIn" accept=".json,application/json" multiple tabindex="-1"></label></div><p class="hint">Pour reprendre une photo préparée sur un autre appareil.</p></div>
     <details class="sub"><summary><span>Où sont gardés les réglages ?</span></summary>
-      <p class="hint">Chaque photo a sa fiche de réglages (format, cadre, couleurs, flous, calques). Elle est gardée dans ce navigateur pendant 90 jours et revient quand vous rechoisissez la même photo : même nom, même taille, même date de fichier. Une copie renommée ou modifiée repart de zéro, comme une photo que la galerie du téléphone recopie à chaque choix.</p>
-      <p class="hint">Pour continuer sur un autre appareil : onglet Export, bloc « Fiche de réglages », puis « Importer une fiche de réglages » ici, avant de choisir la photo. Avec un dossier de travail, la fiche (.esam.json) est enregistrée à côté de chaque photo et reprise à l'ouverture suivante.</p>
+      <p class="hint">Chaque photo garde sa fiche de réglages 90 jours dans ce navigateur. Elle revient avec le même fichier (nom, taille, date) ; une copie renommée repart de zéro.</p>
+      <p class="hint">Autre appareil : exportez la fiche (onglet Export), puis importez-la ici avant de choisir la photo. Un dossier de travail la garde à côté de la photo.</p>
     </details>
   </div>
 </section>
@@ -510,7 +518,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 /* Photos ESAM : préparation d'images pour les réseaux sociaux. Un seul fichier, pas de build, ES2017.
    Sections : utils, modèle, formats, chargement, dossier de travail, rendu (base, couleur, flous, calques),
    aperçu et interactions, panneaux, export, démarrage. Voir docs/ARCHITECTURE.md. */
-const APP_VERSION = "0.22";   // à garder égale à VERSION de sw.js (vérifié par le test)
+const APP_VERSION = "0.23";   // à garder égale à VERSION de sw.js (vérifié par le test)
 /* pied standard du texte de publication proposé (onglet Export, bouton « Proposer ») : à modifier ici */
 const PUB_PIED = "Équipe de Secours Animalier en Montagne\n#ESAM #SecoursAnimalier #Montagne";
 const $ = id => document.getElementById(id);
@@ -2747,7 +2755,7 @@ function swatches(cur, attr){ return `<div class="chips">${COULEURS.map(c => `<b
 function range(lbl, attr, val, min, max, unit, step){ return `<div class="grp"><span class="lbl">${lbl}<span class="val">${val}${unit || ""}</span></span><input type="range" data-${attr} data-unit="${unit || ""}" min="${min}" max="${max}" step="${step || 1}" value="${val}"></div>`; }
 function photoChips(p, cur, attr, exclSelf){
   const list = S.photos.filter(x => !exclSelf || x !== p);
-  if(!list.length) return `<p class="hint">Chargez la photo à superposer (infrarouge) avec le bouton « + » de la pellicule.</p>`;
+  if(!list.length) return `<p class="hint">Ajoutez la photo à superposer avec « + » dans la pellicule.</p>`;
   return `<div class="chips">${list.map(x => `<button type="button" class="chip pic" data-${attr}="${x.id}" aria-pressed="${x === cur}"><img src="${x.thumb}" alt=""><span>${esc(x.name)}</span></button>`).join("")}</div>`;
 }
 function curPane(p){ const m = p.cfg.montage; return m && m.mode === "bandes" && m.bandes.length ? m.bandes[clamp(S.msel, 0, m.bandes.length - 1)] : null; }
@@ -2759,25 +2767,25 @@ function renderPanel(){
   if(S.tab === "cadre"){
     const f = fmtOf(c), m = maxCadre(p), zoom = f.w ? Math.round(c.cadre.w/m.w*100) : 100;
     h += `<div class="grp"><span class="lbl">Format de publication</span>${chips(FORMATS.map(x => { const e = fmtById(x.id, c); return [x.id, x.nom, e.w ? `${x.res} · ${e.w} x ${e.h}` : x.res]; }), c.format, "fmt").replace('class="chips"', 'class="chips fmts"')}</div>`;
-    if(f.n) h += `<div class="sub"><div class="lbl">Carrousel Instagram</div>${carrouselCtl(c)}<p class="hint">Découpée en ${f.n} diapositives aux pointillés jaunes ; « Exporter le carrousel » est dans l'onglet Export.</p></div>`;
+    if(f.n) h += `<div class="sub"><div class="lbl">Carrousel Instagram</div>${carrouselCtl(c)}<p class="hint">${f.n} diapositives, coupées aux pointillés jaunes. Export : onglet Export.</p></div>`;
     h += `<div class="grp"><span class="lbl">Orientation de la photo</span><div class="actions"><button type="button" class="btn small ghost" data-act="rotL">Tourner à gauche</button><button type="button" class="btn small ghost" data-act="rotR">Tourner à droite</button></div></div>`;
     if(!isBandes(p)){
       const ic = readIncl(c.inclinaison);
       h += `<div class="grp"><span class="lbl">Horizon<span class="val">${ic}°</span></span><div class="row"><input type="range" data-incl data-unit="°" min="${-INCL_MAX}" max="${INCL_MAX}" step="0.1" value="${ic}" aria-label="Redressement de l'horizon, en degrés"><button type="button" class="btn small ghost" data-act="incl0" style="flex:none" title="Horizon d'origine (0°)">0</button></div>`
-        + `<p class="hint">Redresse un horizon penché : la photo tourne sous le cadre, agrandie juste assez pour ne laisser aucun coin vide.</p></div>`;
+        + `<p class="hint">Redresse un horizon penché, sans laisser de coin vide.</p></div>`;
     }
-    if(isBandes(p)) h += `<p class="hint">En bandeaux, le cadrage de chaque bande se règle dans l'onglet Montage : glissez la photo dans sa bande, pincez pour zoomer.</p>`;
+    if(isBandes(p)) h += `<p class="hint">En bandeaux, chaque bande se cadre dans l'onglet Montage.</p>`;
     else if(f.w){
       h += range("Zoom du cadre", "zoom", zoom, 10, 100, " %");
       h += `<div class="actions"><button type="button" class="btn small ghost" data-act="center">Centrer le cadre</button><button type="button" class="btn small ghost" data-act="maxc">Cadre maximal</button></div>`;
-      h += `<p class="hint">Sur l'image : glissez le cadre, pincez ou tirez un coin pour le redimensionner. Le cadre garde les proportions du format choisi.</p>`;
-    } else h += `<p class="hint">Format original : la photo est exportée entière (côté long de 2048 px en qualité Réseaux, jusqu'à 4096 px en Presse ou Maximale).</p>`;
+      h += `<p class="hint">Sur l'image : glissez le cadre, pincez ou tirez un coin.</p>`;
+    } else h += `<p class="hint">Photo exportée entière : côté long de 2048 px en Réseaux, 4096 px au plus sinon.</p>`;
   } else if(S.tab === "montage"){
     fixMontage(p);
     const m = c.montage;
     const fq = m.mode === "fusion" && m.fusion ? photoOf(p, m.fusion.src) : null;
     const avap = avapBlock(p);
-    h += `<div class="grp"><span class="lbl">Composition</span>${chips(MODES_MONTAGE, m.mode, "mmode")}<p class="hint">${m.mode === "bandes" ? "Plusieurs photos sur une même image (vue large, zoom, infrarouge), en bandes côte à côte ou empilées." : m.mode === "fusion" ? `Une photo (l'infrarouge${fq ? `, ici ${esc(fq.name)}` : ""}) posée en transparence sur ${esc(p.name)} et alignée dessus.` : "Cette photo avec d'autres : en bandes, ou l'infrarouge superposé. Une loupe dans un coin : « Zoom incrusté », onglet Calques."}</p></div>`;
+    h += `<div class="grp"><span class="lbl">Composition</span>${chips(MODES_MONTAGE, m.mode, "mmode")}<p class="hint">${m.mode === "bandes" ? "Plusieurs photos sur une image, côte à côte ou empilées." : m.mode === "fusion" ? `${fq ? esc(fq.name) : "Une photo (l'infrarouge)"} en transparence sur ${esc(p.name)}.` : "En bandes ou superposée à une autre. Loupe : « Zoom incrusté », onglet Calques."}</p></div>`;
     if(m.mode === "aucun") h += avap;   // en montage, le préréglage passe après les réglages en cours
     if(m.mode === "bandes"){
       const i = clamp(S.msel, 0, m.bandes.length - 1), b = m.bandes[i], q = photoOf(p, b.src), o = outSize(p), rect = paneRects(m, m.bandes.length, o.W, o.H, p)[i];
@@ -2786,21 +2794,21 @@ function renderPanel(){
       h += `<div class="sub"><div class="lbl">Bande ${i + 1}</div><div class="grp"><span class="lbl">Photo</span>${photoChips(p, q, "mpick")}</div>`;
       h += `<div class="grp"><span class="lbl">Étiquette</span><input class="field" data-metq="1" value="${esc(b.etiquette)}" maxlength="40" placeholder="Ex. : Vue large, Zoom, Infrarouge"></div>`;
       if(q && b.cadre){ const mx = maxCadreFor(srcW(q), srcH(q), rect.ratio); h += range("Zoom", "mzoom", Math.round(b.cadre.w/mx.w*100), 10, 100, " %"); }
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mmax">Cadre maximal</button>${q ? `<button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs de cette photo</button>` : ""}${m.bandes.length > 2 ? `<button type="button" class="btn small ghost danger" data-act="mdel">Supprimer</button>` : ""}</div>`;
-      h += `<p class="hint">Sur l'image : touchez une bande pour la choisir, glissez la photo pour la cadrer, pincez pour zoomer.</p></div>`;
+      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mmax">Cadre maximal</button>${q ? `<button type="button" class="btn small ghost" data-ctab="${q.id}">Ses couleurs</button>` : ""}${m.bandes.length > 2 ? `<button type="button" class="btn small ghost danger" data-act="mdel">Supprimer</button>` : ""}</div>`;
+      h += `<p class="hint">Sur l'image : touchez une bande, glissez pour cadrer, pincez pour zoomer.</p></div>`;
       h += range("Séparateur", "msep", m.sep, 0, 40) + `<div class="grp"><span class="lbl">Couleur du séparateur</span>${swatches(m.sepCouleur, "msepc")}</div>`;
     } else if(m.mode === "fusion" && m.fusion){
       const f = m.fusion, q = photoOf(p, f.src), w = f.fenetre;
       h += `<div class="grp"><span class="lbl">Qui est sur qui</span><div class="pair">`
         + `<div class="slot"><img src="${p.thumb}" alt=""><div><b>Dessous</b><span>${esc(p.name)}</span><small>la photo choisie dans la pellicule</small></div></div>`
         + `<div class="slot dessus"><img src="${q ? q.thumb : ""}" alt=""><div><b>Dessus</b><span>${q ? esc(q.name) : `<span class="miss">${esc(f.src || "aucune photo")}</span>`}</span><small>posée en transparence, à aligner</small></div></div></div>`
-        + (q && q !== p ? `<div class="actions" style="margin-top:8px"><button type="button" class="btn small ghost" data-act="mswap">Inverser : ${esc(q.name)} dessous</button><button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs du dessus</button><button type="button" class="btn small ghost" data-ctab="${p.id}">Couleurs du dessous</button></div>` : "") + `</div>`;
+        + (q && q !== p ? `<div class="actions" style="margin-top:8px"><button type="button" class="btn small ghost" data-act="mswap" title="Met ${esc(q.name)} dessous">Inverser</button><button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs du dessus</button><button type="button" class="btn small ghost" data-ctab="${p.id}">Couleurs du dessous</button></div>` : "") + `</div>`;
       h += `<div class="grp"><span class="lbl">Photo du dessus</span>${photoChips(p, q, "mfsrc", true)}</div>`;
-      h += `<div class="grp"><span class="lbl">Voir sur l'aperçu</span>${chips([["deux","Les deux"],["dessous","Le dessous seul"],["dessus","Le dessus seul"]], S.mview, "mview")}<p class="hint">Pour vérifier qui est qui et l'alignement ; l'export contient toujours les deux.</p></div>`;
-      h += `<div class="grp"><span class="lbl">Mode</span>${chips(FUSIONS, f.mode, "mblend")}<p class="hint">${f.mode === "eclaircir" ? "Éclaircir : seules les parties plus claires ressortent (points chauds en blanc)." : f.mode === "ecran" ? "Lumière : ajoute la lumière de l'infrarouge." : f.mode === "chaleur" ? "Chaleur : seules les zones plus claires que le seuil restent visibles." : "Fondu : transparence simple."}</p></div>`;
+      h += `<div class="grp"><span class="lbl">Voir sur l'aperçu</span>${chips([["deux","Les deux"],["dessous","Le dessous seul"],["dessus","Le dessus seul"]], S.mview, "mview")}<p class="hint">Pour vérifier l'alignement ; l'export contient toujours les deux.</p></div>`;
+      h += `<div class="grp"><span class="lbl">Mode</span>${chips(FUSIONS, f.mode, "mblend")}<p class="hint">${f.mode === "eclaircir" ? "Éclaircir : seules les parties claires ressortent (points chauds)." : f.mode === "ecran" ? "Lumière : ajoute la lumière de l'infrarouge." : f.mode === "chaleur" ? "Chaleur : seules les zones au-dessus du seuil restent visibles." : "Fondu : transparence simple."}</p></div>`;
       if(f.mode === "chaleur") h += range("Seuil de chaleur", "mseuil", f.seuil, 0, 100, " %");
       h += range("Opacité", "mop", f.op, 0, 100, " %") + range("Taille", "ms", Math.round(f.s*100), 10, 800, " %") + range("Rotation", "mrot", f.rot, -180, 180, "°", 0.5);
-      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mfcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mfit">Même largeur que l'image</button></div>`;
+      h += `<div class="actions"><button type="button" class="btn small ghost" data-act="mfcenter">Centrer</button><button type="button" class="btn small ghost" data-act="mfit">Pleine largeur</button></div>`;
       h += `<div class="sub"><div class="lbl">Fenêtre</div>${chips([["non","Toute la photo"],["rect","Rectangle"],["ellipse","Ovale"]], w.forme, "mforme")}`;
       if(w.forme !== "non"){
         h += `<div class="grp"><span class="lbl">Régler sur l'image</span>${chips([["calque","L'alignement de la photo"],["fenetre","La fenêtre"]], S.msub, "msub")}</div>`;
@@ -2808,15 +2816,15 @@ function renderPanel(){
         h += `<div class="grp"><span class="lbl">Bords</span>${chips([["1","Fondus"],["0","Nets"]], w.fondu ? "1" : "0", "mfondu")}</div>`;
         h += `<div class="grp"><span class="lbl">Contour</span><div class="chips"><button type="button" class="chip" data-mcont="aucun" aria-pressed="${!w.contour}">Aucun</button>${COULEURS.map(x => `<button type="button" class="sw" style="background:${x[0]}" data-mcont="${x[0]}" aria-pressed="${x[0] === w.contour}" title="${x[1]}" aria-label="${x[1]}"></button>`).join("")}</div></div>`;
       }
-      h += `<p class="hint">La fenêtre suit la photo superposée : elle ne garde que la zone utile (l'animal, le point chaud).</p></div>`;
-      h += `<p class="hint">Sur l'image : glissez la photo du dessus (étiquette jaune) jusqu'à l'aligner ; poignée jaune : taille, bleue : orientation. Baissez l'opacité pour voir les deux.</p>`;
-    } else if(S.photos.length < 2) h += `<p class="hint">Ajoutez d'abord les autres vues du même moment (zoom, infrarouge) avec « + » dans la pellicule. La photo choisie reste la photo de base.</p>`;
+      h += `<p class="hint">Ne garde que la zone utile (l'animal, le point chaud).</p></div>`;
+      h += `<p class="hint">Glissez la photo du dessus pour l'aligner. Poignée jaune : taille, bleue : orientation.</p>`;
+    } else if(S.photos.length < 2) h += `<p class="hint">Ajoutez d'abord les autres vues avec « + » dans la pellicule.</p>`;
     if(m.mode !== "aucun") h += avap;
   } else if(S.tab === "couleur"){
     const comp = composition(p), q = colorTarget(p), cq = q.cfg, u = cq.couleur;
     if(comp.length > 1){
       h += `<div class="grp"><span class="lbl">Image à régler</span><div class="chips">${comp.map(x => `<button type="button" class="chip pic" data-ctarget="${x.q.id}" aria-pressed="${x.q === q}"><img src="${x.q.thumb}" alt=""><span>${esc(x.role ? `${x.role} · ` : "")}${esc(x.q.name)}</span></button>`).join("")}</div>`;
-      h += `<p class="hint">${q === p ? "Les couleurs de la photo de base. Les autres photos du montage gardent leurs propres couleurs : choisissez-en une pour la régler en voyant le résultat dans le montage." : `Vous réglez les couleurs de ${esc(q.name)} telles qu'elles apparaissent dans ce montage (et partout où cette photo est utilisée : elles sont enregistrées dans sa fiche).`}</p></div>`;
+      h += `<p class="hint">${q === p ? "Couleurs de la photo de base. Chaque autre photo du montage garde les siennes." : `Couleurs de ${esc(q.name)}, ici et partout où cette photo sert.`}</p></div>`;
     }
     h += `<div class="grp"><span class="lbl">Filtre</span>${chips(FILTRES.map(x => [x.id, x.nom]), cq.filtre, "filtre")}</div>`;
     const sel = cq.selectif || readSelectif(null);
@@ -2824,25 +2832,25 @@ function renderPanel(){
     if(sel.actif){
       h += `<div class="sub"><div class="grp"><span class="lbl">Couleurs qui restent</span><div class="chips">${TEINTES.map(t => `<button type="button" class="chip" data-steinte="${t[0]}" aria-pressed="${sel.teintes.indexOf(t[0]) >= 0}"><i class="pastille" style="background:${t[4]}"></i>${esc(t[1])}</button>`).join("")}</div></div>`;
       h += range("Tolérance (largeur des teintes)", "sel=\"tolerance\"", sel.tolerance, 0, 100) + range("Seuil (les couleurs ternes passent en gris)", "sel=\"seuil\"", sel.seuil, 0, 100) + range("Renfort des couleurs conservées", "sel=\"renfort\"", sel.renfort, 0, 100);
-      h += `<p class="hint">La peau ou un rocher reste coloré : montez le seuil ou baissez la tolérance. Une tenue vire au gris : faites l'inverse.</p>`;
+      h += `<p class="hint">Peau ou rocher coloré : montez le seuil ou baissez la tolérance. Tenue grise : l'inverse.</p>`;
       const can = lassoOn(p), zs = can ? sel.zones : [], z = zs.find(x => x.id === S.zsel);
       h += `<div class="grp"><span class="lbl">Zones au lasso</span><div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-zsel="${x.id}" aria-pressed="${x === z}">Zone ${i + 1}${x.sens === "exclure" ? "<small>tout en gris</small>" : ""}</button>`).join("")}`;
       if(can) h += `<button type="button" class="chip add" data-act="lasso" aria-pressed="${S.lasso}">${S.lasso ? "Tracez sur l'aperçu (annuler)" : "+ Tracer une zone au lasso"}</button>`;
       h += `</div>`;
-      if(S.lasso) h += `<div class="grp"><span class="lbl">Cette zone</span>${chips([["garder","Garde les couleurs dedans"],["exclure","Tout en gris dedans"]], S.lassoSens || "garder", "lsens")}</div><p class="hint">Entourez la zone au doigt ou à la souris, d'un seul trait ; le contour se ferme tout seul.</p>`;
-      else if(!can) h += `<p class="hint">Pour tracer une zone, choisissez cette photo dans la pellicule (hors bandeaux) : les zones sont propres à chaque photo.</p>`;
-      else h += `<p class="hint">${zs.length ? "Les couleurs ne restent que dans les zones « garder » ; une zone « tout en gris » efface la couleur dedans (végétation, panneau). Touchez une zone sur l'aperçu pour la choisir." : "Si la végétation ou un détail reste coloré, entourez les secouristes au lasso : les couleurs ne resteront que là. Ou entourez le détail gênant avec une zone « tout en gris »."}</p>`;
+      if(S.lasso) h += `<div class="grp"><span class="lbl">Cette zone</span>${chips([["garder","Garde les couleurs dedans"],["exclure","Tout en gris dedans"]], S.lassoSens || "garder", "lsens")}</div><p class="hint">Entourez la zone d'un seul trait ; le contour se ferme seul.</p>`;
+      else if(!can) h += `<p class="hint">Pour tracer une zone, choisissez cette photo dans la pellicule (hors bandeaux).</p>`;
+      else h += `<p class="hint">${zs.length ? "« Garder » : la couleur ne reste que là. « Tout en gris » : elle s'efface dedans." : "Un détail reste coloré : entourez les secouristes au lasso, la couleur ne restera que là."}</p>`;
       if(z) h += `<div class="sub"><div class="grp"><span class="lbl">Zone ${zs.indexOf(z) + 1}</span>${chips([["garder","Garde les couleurs dedans"],["exclure","Tout en gris dedans"]], z.sens, "zsens")}</div><div class="actions"><button type="button" class="btn small ghost danger" data-act="delLasso">Supprimer</button></div></div>`;
       h += `</div></div>`;
     }
     h += `</div>`;
     h += range("Luminosité", "col=\"lum\"", u.lum, -100, 100) + range("Contraste", "col=\"contraste\"", u.contraste, -100, 100) + range("Saturation", "col=\"sat\"", u.sat, -100, 100)
       + range("Température (froid à chaud)", "col=\"temp\"", u.temp, -100, 100) + range("Vignettage", "col=\"vignette\"", u.vignette, 0, 100);
-    h += `<div class="actions"><button type="button" class="btn small ghost" data-act="colReset">Réinitialiser</button><button type="button" class="btn small ghost" data-act="colAll"${S.photos.length > 1 ? "" : " disabled"}>Appliquer à toutes les photos</button>${q !== p ? `<button type="button" class="btn small ghost" data-act="colSame">Mêmes réglages que la photo de base</button>` : ""}</div>`;
+    h += `<div class="actions"><button type="button" class="btn small ghost" data-act="colReset">Réinitialiser</button><button type="button" class="btn small ghost" data-act="colAll"${S.photos.length > 1 ? "" : " disabled"}>Appliquer à toutes</button>${q !== p ? `<button type="button" class="btn small ghost" data-act="colSame">Comme la photo de base</button>` : ""}</div>`;
   } else if(S.tab === "flous"){
     const zs = c.flous || [], z = zs.find(x => x.id === S.fsel), b = S.brush;
     h += `<div class="grp"><span class="lbl">Zones floutées (visages, plaques, lieux)</span><div class="chips">${zs.map((x, i) => `<button type="button" class="chip" data-fsel="${x.id}" aria-pressed="${x === z}">${x.forme === "trace" ? "Trait" : "Flou"} ${i + 1}</button>`).join("")}<button type="button" class="chip add" data-act="addZone">+ Ajouter une zone</button><button type="button" class="chip mode" data-act="pinceau" aria-pressed="${S.pinceau}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c2.5 0 4-1.3 4-3.5 0-1.2-.9-2-2-2S4 15.8 4 17v3z"/><path d="M9 14.5L19.5 4l.5.5L9.5 15"/></svg>Pinceau</button></div>`;
-    h += `<p class="hint">${S.pinceau ? "Pinceau actif : peignez d'un seul trait sur ce qu'il faut flouter. Touchez « Pinceau » pour en sortir." : zs.length ? "Glissez la zone sur ce qu'il faut cacher ; poignée jaune : taille, bleue : orientation." : "Ajoutez une zone et glissez-la sur ce qu'il faut cacher, ou peignez-la au pinceau."}</p></div>`;
+    h += `<p class="hint">${S.pinceau ? "Pinceau actif : peignez d'un trait ce qu'il faut flouter. « Pinceau » pour en sortir." : zs.length ? "Poignée jaune : taille. Poignée bleue : orientation." : "Posez une zone sur ce qu'il faut cacher, ou peignez-la au pinceau."}</p></div>`;
     if(S.pinceau){
       h += `<div class="sub"><div class="grp"><span class="lbl">Pinceau : type de flou</span>${chips(MODES_FLOU, b.mode, "bmode")}</div>`;
       h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(b.force), "bforce")}${b.force === 1 ? LEGERE : ""}</div>`;
@@ -2850,13 +2858,13 @@ function renderPanel(){
     }
     if(typeof window.FaceDetector === "function"){
       h += `<div class="grp"><span class="lbl">Visages</span><div class="actions"><button type="button" class="btn small" data-act="faces"${isBandes(p) ? " disabled" : ""}>Trouver les visages</button></div>`;
-      h += `<p class="hint">${isBandes(p) ? "En bandeaux, floutez les visages à la main (la détection porte sur la photo elle-même)." : "Détection faite dans cet appareil, rien n'est envoyé. Vérifiez, puis complétez à la main (profil, visage caché ou lointain)."}</p></div>`;
-    } else h += `<div class="grp"><span class="lbl">Visages</span><p class="hint" data-nofaces="1">Ce navigateur ne sait pas trouver les visages tout seul (Safari, Firefox) : posez une zone sur chacun avec « + Ajouter une zone ».</p></div>`;
+      h += `<p class="hint">${isBandes(p) ? "En bandeaux, floutez les visages à la main." : "Détection sur cet appareil, rien n'est envoyé. Vérifiez, puis complétez à la main."}</p></div>`;
+    } else h += `<div class="grp"><span class="lbl">Visages</span><p class="hint" data-nofaces="1">Ce navigateur ne détecte pas les visages : posez une zone sur chacun.</p></div>`;
     if(z){
       const tr = z.forme === "trace";
-      h += `<div class="sub"><div class="grp"><span class="lbl">Type de flou</span>${chips(MODES_FLOU, z.mode, "fmode")}<p class="hint">Doux : fondu discret. Pixelisé : mosaïque. Dynamique : filé dans le sens de l'orientation.</p></div>`;
+      h += `<div class="sub"><div class="grp"><span class="lbl">Type de flou</span>${chips(MODES_FLOU, z.mode, "fmode")}<p class="hint">Doux : fondu. Pixelisé : mosaïque. Dynamique : filé selon l'orientation.</p></div>`;
       h += `<div class="grp"><span class="lbl">Intensité</span>${chips([["1","Légère"],["2","Moyenne"],["3","Forte"]], String(z.force), "fforce")}${z.force === 1 ? LEGERE : ""}</div>`;
-      if(tr) h += range("Épaisseur", "fep", Math.round(z.ep*100), Math.round(EP_MIN*100), Math.round(EP_MAX*100), " %") + `<p class="hint">Trait au pinceau : glissez-le pour le déplacer ; pincez ou utilisez la molette pour l'épaissir.</p>`;
+      if(tr) h += range("Épaisseur", "fep", Math.round(z.ep*100), Math.round(EP_MIN*100), Math.round(EP_MAX*100), " %") + `<p class="hint">Trait au pinceau : glissez pour déplacer, pincez ou molette pour épaissir.</p>`;
       else {
         h += `<div class="grp"><span class="lbl">Forme</span>${chips([["ellipse","Ovale"],["rect","Rectangle"]], z.forme, "fforme")}</div>`;
         h += range("Largeur", "fw", Math.round(z.w*100), 2, 100, " %") + range("Hauteur", "fh", Math.round(z.h*100), 2, 100, " %") + range("Orientation", "fa", Math.round(z.angle || 0), -90, 90, "°");
@@ -2884,7 +2892,7 @@ function renderPanel(){
     }
     const g = c.grille || readGrille(null), gv = g.aimant ? String(g.n) : "0", GR = [["0","Désactivée"],["6","Large"],["12","Moyenne"],["24","Fine"]];
     h += xBlock("grille", "Grille magnétique", GR.find(x => x[0] === gv)[1], chips(GR, gv, "grille")
-      + `<p class="hint">Les éléments s'alignent sur la grille et sur le milieu de l'image ; au clavier, une case par appui.</p>`);
+      + `<p class="hint">Les éléments s'alignent sur la grille et le milieu de l'image.</p>`);
     if(ls.length) h += modelesPanel(p, false);
   } else if(S.tab === "export") h += exportPanel(p);
   box.innerHTML = `<h2 class="sr">${esc(TAB_NOMS[S.tab] || "")}</h2>` + h;
@@ -2978,9 +2986,9 @@ function exportPanel(p){
   const loupes = c.calques.filter(l => l.type === "zoom"); if(loupes.length) h += `<div class="kv">Zoom incrusté : <b>${loupes.map(l => l.src ? esc(l.src) : "une zone de la photo").join(", ")}</b></div>`;
   h += `<ul class="chk" aria-label="Contrôles avant publication">${exportChecks(p)}</ul></div>`;
   // actions : sur téléphone, partager est la vraie fin (le fichier va directement dans l'appli de publication)
-  const share = !!navigator.canShare;
-  h += `<div class="actions xact">${share ? `<button type="button" class="btn primary" data-act="share"${dis}>Partager...</button>` : ""}<button type="button" class="btn${share ? "" : " primary"}" data-act="export"${dis}>Exporter la photo</button></div>`
-    + `<p class="hint">${S.dirWritable ? "La photo et son texte vont dans publication/. " : ""}Ni localisation GPS, ni date de prise de vue, ni appareil : le fichier porte seulement les informations ESAM.</p>`;
+  const share = !!navigator.canShare, garde = !!(S.guard && S.guard.pid === p.id && legendeVide(p));   // garde-fou affiché : son bouton est le seul principal
+  h += `<div class="actions xact">${share ? `<button type="button" class="btn${garde ? "" : " primary"}" data-act="share"${dis}>Partager...</button>` : ""}<button type="button" class="btn${share || garde ? "" : " primary"}" data-act="export"${dis}>Exporter la photo</button></div>`
+    + `<p class="hint">${S.dirWritable ? "La photo et son texte vont dans publication/. " : ""}Ni localisation GPS, ni date de prise de vue, ni appareil dans le fichier.</p>`;
   const d = S.done && S.done.pid === p.id ? S.done : null;
   if(d){
     const txt = !d.groupe && readPub(c.pub).texte, nx = !d.groupe && nextToExport(p);
@@ -2994,7 +3002,7 @@ function exportPanel(p){
     + `<div class="lbl">Texte alternatif (accessibilité)</div>`
     + `<div class="grp"><textarea class="field" data-pub="alt" rows="2" maxlength="${ALT_MAX}" aria-label="Texte alternatif" placeholder="Description de l'image pour les personnes aveugles ou malvoyantes">${esc(pb.alt)}</textarea>`
     + `<div class="actions" style="margin-top:6px"><button type="button" class="btn small ghost" data-act="altPropose">Proposer</button><button type="button" class="btn small ghost" data-act="altCopy">Copier</button></div></div>`
-    + `<p class="hint">« Proposer » rédige le texte d'après la légende et le titre, avec le pied ESAM. Relisez-le avant de publier.</p></div>`;
+    + `<p class="hint">« Proposer » part de la légende et du titre. Relisez avant de publier.</p></div>`;
   // nom du fichier
   const np = nomParts(p), nn = readNom(c.nom);
   h += xBlock("nom", "Nom du fichier", `<span data-outname="1">${esc(name)}</span>`,
@@ -3006,29 +3014,29 @@ function exportPanel(p){
   // métadonnées
   const m = c.meta || readMeta(null);
   h += xBlock("meta", "Métadonnées", esc(m.auteur),
-    `<p class="hint">Rien n'est repris de la photo d'origine (lieu, date, appareil) : le fichier porte seulement ces informations.</p>`
+    `<p class="hint">Le fichier ne porte que ces informations, rien de la photo d'origine.</p>`
     + `<div class="grp"><span class="lbl">Auteur</span><input class="field" data-meta="auteur" value="${esc(m.auteur)}"></div>`
     + `<div class="grp"><span class="lbl">Droits</span><input class="field" data-meta="droits" value="${esc(m.droits)}"></div>`
     + `<div class="grp"><span class="lbl">Description (facultative)</span><input class="field" data-meta="description" value="${esc(m.description)}" placeholder="Ex. : Chien secouru par l'ESAM"><p class="hint">Évitez d'y mettre un lieu précis ou une date.</p></div>`);
   // qualité
   h += xBlock("qualite", "Qualité", `${esc(qn)}, ${ox.W} x ${ox.H}`,
-    `<div class="grp">${chips(QUALITES, S.qualite, "qual")}<p class="hint">${ql === "max" ? `Maximale : ${ox.W} x ${ox.H} px, toute la définition de la photo dans le cadre ; fichier terminé par _max.` : pr ? `Presse : ${ox.W} x ${ox.H} px, pour un journal ou l'impression ; fichier terminé par _presse.` : "Réseaux : la taille conseillée par les réseaux, fichier léger."}</p>`
-    + `<p class="hint">Peu de réseau sur le terrain : choisissez Réseaux. Choix gardé dans ce navigateur.</p>${definitionHint(p, ox)}</div>`);
+    `<div class="grp">${chips(QUALITES, S.qualite, "qual")}<p class="hint">${ql === "max" ? `Maximale : ${ox.W} x ${ox.H} px, fichier terminé par _max.` : pr ? `Presse : ${ox.W} x ${ox.H} px, fichier terminé par _presse.` : "Réseaux : la taille conseillée par les réseaux, fichier léger."}</p>`
+    + `<p class="hint">Peu de réseau sur le terrain : choisissez Réseaux.</p>${definitionHint(p, ox)}</div>`);
   // déclinaisons (mot de l'équipe technique ; dans l'interface : « Autres formats »)
   h += xBlock("decl", "Autres formats", `<span data-declval="1">${esc(declVal(p))}</span>`,
-    `<p class="hint">La même photo dans plusieurs formats en une fois, chacun avec son dernier cadre réglé.</p>`
+    `<p class="hint">La même photo en plusieurs formats, chacun avec son dernier cadre.</p>`
     + `<div class="chips">${FORMATS.filter(x => !x.carrousel).map(x => { const cur = x.id === c.format; return `<label class="chip ck"><input type="checkbox" data-decl="${x.id}"${cur || S.decl[x.id] ? " checked" : ""}${cur ? " disabled" : ""}>${esc(x.nom)}${cur ? " (courant)" : ""}</label>`; }).join("")}</div>`
-    + `<div class="actions" style="margin-top:10px"><button type="button" class="btn small" data-act="exportDecl"${dis}>Exporter dans ces formats</button></div>`
+    + `<div class="actions" style="margin-top:10px"><button type="button" class="btn small" data-act="exportDecl"${dis}>Exporter ces formats</button></div>`
     + `<p class="hint">${S.dirWritable ? "Les fichiers vont dans publication/ (avec leur texte .txt)." : `Un fichier ZIP est téléchargé : les photos, leurs textes .txt <span data-zf="1">${zfTxt()}</span>.`}</p>`);
   h += carrouselBlock(p);
   // fiche de configuration (dans l'interface : « fiche de réglages »)
   h += xBlock("fiche", "Fiche de réglages", S.dirWritable ? `enregistrée à côté de la photo${p.ficheOk ? " (à jour)" : ""}` : `${esc(p.name)}.esam.json`,
-    `<div class="actions"><button type="button" class="btn small ghost" data-act="fiche">Exporter la fiche (JSON)</button><label class="btn small ghost" tabindex="0" for="ficheIn">Importer une fiche</label></div><p class="hint">Un petit fichier (.esam.json) qui garde tous les réglages de la photo, pour la reprendre sur un autre appareil.</p>`);
+    `<div class="actions"><button type="button" class="btn small ghost" data-act="fiche">Exporter la fiche</button><label class="btn small ghost" tabindex="0" for="ficheIn">Importer une fiche</label></div><p class="hint">Tous les réglages de la photo (.esam.json), pour la reprendre ailleurs.</p>`);
   // toutes les photos : avertissements des photos modifiées (celles que l'export groupé prendra)
   const mods = S.photos.filter(x => x.modified), warn = mods.filter(x => alertes(x).length);
   h += xBlock("toutes", "Toutes les photos", `${plur(mods.length, "modifiée")}${warn.length ? `, ${warn.length} avec avertissement` : ""}`,
     (warn.length ? `<p class="miss" data-alertes="1">${warn.length === 1 ? "1 photo à vérifier" : `${warn.length} photos à vérifier`} avant l'export groupé :</p><ul class="hint" data-alertes-liste="1">${warn.map(x => `<li><b>${esc(x.name)}</b> : ${esc(alertes(x).join(", "))}</li>`).join("")}</ul>` : "")
-    + `<div class="actions"><button type="button" class="btn small ghost" data-act="exportAll"${dis}>Exporter toutes les photos modifiées</button>${S.dirWritable ? `<button type="button" class="btn small ghost" data-act="exportZip"${dis}>Télécharger un ZIP</button>` : ""}<button type="button" class="btn small ghost" data-act="ficheAll">Exporter toutes les fiches</button><button type="button" class="btn small ghost" data-act="applyAll"${S.photos.length > 1 ? "" : " disabled"}>Copier les réglages de cette photo vers les autres</button></div><label class="ckl"><input type="checkbox" data-zipfiches="1"${S.zipFiches ? " checked" : ""}> Inclure les fiches (.esam.json) dans les ZIP</label><p class="hint">${S.dirWritable ? "Les photos vont dans publication/, avec leur texte (.txt) ; « Télécharger un ZIP » les rassemble en un seul fichier." : `Un seul fichier ZIP (${today().replace(/-/g, "")}_photos-Com-ESAM.zip) : chaque photo, son texte (.txt) et sa fiche si la case ci-dessus est cochée.`}</p><p class="hint">« Copier les réglages » reporte format, couleurs, logo, légende, nom du fichier et auteur ; pas le cadre, les flous ni les flèches.</p>`);
+    + `<div class="actions"><button type="button" class="btn small ghost" data-act="exportAll"${dis}>Exporter les modifiées</button>${S.dirWritable ? `<button type="button" class="btn small ghost" data-act="exportZip"${dis}>Télécharger un ZIP</button>` : ""}<button type="button" class="btn small ghost" data-act="ficheAll">Exporter les fiches</button><button type="button" class="btn small ghost" data-act="applyAll"${S.photos.length > 1 ? "" : " disabled"}>Copier les réglages</button></div><label class="ckl"><input type="checkbox" data-zipfiches="1"${S.zipFiches ? " checked" : ""}> Inclure les fiches (.esam.json) dans les ZIP</label><p class="hint">${S.dirWritable ? "Les photos vont dans publication/, avec leur texte (.txt)." : `Un seul fichier ZIP (${today().replace(/-/g, "")}_photos-Com-ESAM.zip) : photos, textes (.txt), et fiches si la case est cochée.`}</p><p class="hint">« Copier les réglages » : format, couleurs, logo, légende, nom et auteur ; pas le cadre, les flous ni les flèches.</p>`);
   // cette photo : à part, en fin de panneau
   h += `<hr class="sep">` + xBlock("photo", "Cette photo", "réinitialiser, retirer de la liste",
     `<div class="actions"><button type="button" class="btn small ghost" data-act="reset">Tout réinitialiser</button><button type="button" class="btn small ghost danger" data-act="remove">Retirer de la liste</button></div>`);
@@ -3081,10 +3089,10 @@ function carrouselBlock(p){
   let h = `<details class="sub" id="carBlock"${S.carrousel ? " open" : ""}><summary><span>Carrousel Instagram</span><span class="sv">${fk.n} diapositives ${fk.forme === "portrait" ? "portrait 4:5" : "carrées"}</span></summary>`
     + `<p class="hint">${fk.n} diapositives de 1080 x ${fk.h} px, à publier dans l'ordre : le panorama défile de l'une à l'autre.</p>`
     + carrouselCtl(c);
-  if(f.n) h += `<p class="hint">Sur l'aperçu, les pointillés jaunes montrent les coupes entre diapositives. Le cadre de la bande se règle dans l'onglet Cadre ; logo, textes et flous suivent.</p>`;
-  else h += `<p class="hint">La photo est au format ${esc(f.nom)} : le carrousel reprend le dernier cadre réglé au format Carrousel.</p><div class="actions"><button type="button" class="btn small ghost" data-act="carFmt">Régler le cadre du carrousel</button></div>`;
-  h += `<div class="actions" style="margin-top:10px"><button type="button" class="btn small primary" data-act="exportCar"${S.busy ? " disabled" : ""}>Exporter le carrousel</button></div>`
-    + `<p class="hint">${S.dirWritable ? `Les diapositives vont dans publication/ (${esc(stem)}_carrousel-1.jpg...).` : `Un fichier ZIP est téléchargé : ${esc(stem)}_carrousel-1.jpg à _carrousel-${fk.n}.jpg, avec le texte .txt <span data-zf="1">${zfTxt()}</span>.`} Toujours en qualité réseaux (1080 px de large par diapositive).</p></details>`;
+  if(f.n) h += `<p class="hint">Pointillés jaunes : les coupes. Le cadre se règle dans l'onglet Cadre.</p>`;
+  else h += `<p class="hint">La photo est au format ${esc(f.nom)} : le carrousel reprend le dernier cadre réglé au format Carrousel.</p><div class="actions"><button type="button" class="btn small ghost" data-act="carFmt">Régler son cadre</button></div>`;
+  h += `<div class="actions" style="margin-top:10px"><button type="button" class="btn small" data-act="exportCar"${S.busy ? " disabled" : ""}>Exporter le carrousel</button></div>`
+    + `<p class="hint">${S.dirWritable ? `Les diapositives vont dans publication/ (${esc(stem)}_carrousel-1.jpg...).` : `Un fichier ZIP est téléchargé : ${esc(stem)}_carrousel-1.jpg à _carrousel-${fk.n}.jpg, avec le texte .txt <span data-zf="1">${zfTxt()}</span>.`} Toujours en qualité Réseaux.</p></details>`;
   return h;
 }
 /* avant / après : la photo « Après » proposée est celle choisie (S.aaSrc), sinon la suivante dans la pellicule */
@@ -3111,14 +3119,14 @@ function avapBlock(p){
   return `<div class="sub" id="avap"><div class="lbl">Avant / Après</div>`
     + (aq ? `<div class="grp"><span class="lbl">Photo « Après »</span>${photoChips(p, aq, "aapick", true)}</div>` : "")
     + `<div class="actions"><button type="button" class="btn small primary" data-act="avantApres"${aq ? "" : " disabled"}>Avant / Après</button></div>`
-    + `<p class="hint">${aq ? `En un clic : ${esc(p.name)} « Avant » et ${esc(aq.name)} « Après », ${sensFor(p) === "v" ? "côte à côte" : "empilées"}. Chaque bande se recadre ensuite au doigt.` : "Chargez une deuxième photo (la même scène après l'intervention) avec le bouton « + » de la pellicule."}</p></div>`;
+    + `<p class="hint">${aq ? `${esc(p.name)} « Avant », ${esc(aq.name)} « Après », ${sensFor(p) === "v" ? "côte à côte" : "empilées"}.` : "Ajoutez la photo « Après » avec « + » dans la pellicule."}</p></div>`;
 }
 const TAP2 = "Sur la photo, touchez-le deux fois pour le réécrire.";
 function layerEditor(l){
   let h = `<div class="sub" id="leditor"><div class="row"><div class="lbl">${esc(TYPES[l.type])}</div><button type="button" class="btn small ghost" data-act="ldone" style="flex:none">Terminé</button></div>`;
   if(l.type === "titre" || l.type === "texte" || l.type === "carte"){
     h += `<div class="grp"><textarea class="field" data-ltext="1" rows="2" aria-label="Texte" placeholder="${l.type === "titre" ? "Ex. : Chien secouru en Belledonne" : l.type === "carte" ? "Ex. : Drone" : "Ex. : 3 h de marche, 1 200 m de dénivelé"}">${esc(l.texte || "")}</textarea>`;
-    h += `<p class="hint">${l.type === "titre" ? "Nouvelle ligne avec Entrée seulement." : l.type === "texte" ? "Le texte revient à la ligne dans la largeur de la zone (poignée blanche)." : "Le texte revient à la ligne dans la carte."} ${TAP2}</p></div>`;
+    h += `<p class="hint">${l.type === "titre" ? "Nouvelle ligne avec Entrée seulement." : l.type === "texte" ? "Retour à la ligne à la largeur de la zone (poignée blanche)." : "Le texte revient à la ligne dans la carte."} ${TAP2}</p></div>`;
   }
   if(l.type === "signature") h += `<div class="grp"><input class="field" data-ltext="1" aria-label="Texte de la signature" value="${esc(l.texte || "")}"><p class="hint">${TAP2}</p></div>`;
   if(l.type === "logo") h += `<div class="grp"><span class="lbl">Présentation</span>${chips([["cartouche","Cartouche ESAM"],["logo","Logo seul"]], l.mode, "lmode")}</div>`;
@@ -3139,11 +3147,11 @@ function layerEditor(l){
   if(l.type === "zoom"){
     const p = selected(), q = zoomSrc(p, l), others = S.photos.filter(x => x !== p), o = outSize(p), u = unitOf(p, o.W, o.H);
     h += `<div class="grp"><span class="lbl">Contenu de la loupe</span><div class="chips"><button type="button" class="chip pic" data-lsrc="self" aria-pressed="${!l.src}"><img src="${p.thumb}" alt=""><span>Une zone de cette photo</span></button>${others.map(x => `<button type="button" class="chip pic" data-lsrc="${x.id}" aria-pressed="${x === q && !!l.src}"><img src="${x.thumb}" alt=""><span>${esc(x.name)}</span></button>`).join("")}</div>`;
-    h += `<p class="hint">${l.src ? (q ? `La photo ${esc(q.name)} (caméra zoom, thermique) est incrustée dans la loupe.` : `<span class="miss">Photo ${esc(l.src)} non chargée.</span>`) : "La loupe grossit la zone repérée par l'anneau sur la photo."}${others.length ? "" : " Pour incruster la photo de la caméra zoom ou thermique, chargez-la avec le bouton « + » de la pellicule."}</p>`;
-    if(l.src && q) h += `<div class="actions"><button type="button" class="btn small ghost" data-ctab="${q.id}">Couleurs de la photo incrustée</button></div>`;
+    h += `<p class="hint">${l.src ? (q ? `${esc(q.name)} est incrustée dans la loupe.` : `<span class="miss">Photo ${esc(l.src)} non chargée.</span>`) : "La loupe grossit la zone repérée par l'anneau sur la photo."}${others.length ? "" : " Autre photo à incruster : « + » dans la pellicule."}</p>`;
+    if(l.src && q) h += `<div class="actions"><button type="button" class="btn small ghost" data-ctab="${q.id}">Ses couleurs</button></div>`;
     h += `</div>`;
     h += `<div class="grp"><span class="lbl">Régler sur l'image</span>${chips(l.src ? [["calque","La loupe"],["contenu","Le cadrage dans la loupe"]] : [["calque","La loupe"],["zone","La zone grossie"]], S.lsub, "lsub")}`;
-    h += `<p class="hint">${S.lsub === "zone" ? "Glissez l'anneau sur ce qu'il faut grossir, pincez ou tirez la poignée jaune pour sa taille." : S.lsub === "contenu" ? "Glissez la photo dans la loupe pour la cadrer, pincez ou molette pour zoomer." : "Glissez la loupe où elle gêne le moins, pincez ou tirez la poignée jaune pour sa taille."}</p></div>`;
+    h += `<p class="hint">${S.lsub === "zone" ? "Glissez l'anneau sur ce qu'il faut grossir ; poignée jaune : taille." : S.lsub === "contenu" ? "Glissez la photo dans la loupe pour la cadrer, pincez ou molette pour zoomer." : "Glissez la loupe où elle gêne le moins ; poignée jaune : taille."}</p></div>`;
     if(q){
       const dims = zoomDims(p, l, q); fitZone(p, l, dims, u);
       if(l.src) h += range("Zoom dans la loupe", "lzoom", Math.round(l.zone.w/Math.min(1, 1/zoneRatio(dims, l, u))*100), 10, 100, " %");
@@ -3732,14 +3740,14 @@ function modResume(m){ const n = m.calques.length, t = []; m.calques.forEach(l =
    sinon bloc repliable en fin de panneau (S.xopen.modeles, ouvert d'office pendant une saisie) */
 function modelesPanel(p, lead){
   const list = modAll(), def = modDefId(), user = list.some(m => !m.integre), ed = S.modEdit;
-  const acts = `<div class="actions"><button type="button" class="btn small" data-act="modSave"${p.cfg.calques.length ? "" : " disabled"}${ed && ed.act === "save" ? ' aria-expanded="true"' : ""}>Enregistrer comme modèle</button><label class="btn small ghost" tabindex="0" for="modeleIn">Importer un modèle</label></div>`
+  const acts = `<div class="actions"><button type="button" class="btn small" data-act="modSave"${p.cfg.calques.length ? "" : " disabled"}${ed && ed.act === "save" ? ' aria-expanded="true"' : ""}>Créer un modèle</button><label class="btn small ghost" tabindex="0" for="modeleIn">Importer un modèle</label></div>`
     + (ed && ed.act === "save" ? modForm(ed) : "");
   let h = lead ? `<div class="sub mlead" id="modeles"><div class="lbl">Partir d'un modèle</div><p class="hint">La mise en page en un geste ; chaque élément se modifie ensuite.</p>`
     : `<details class="sub" id="modeles" data-x="modeles"${S.xopen.modeles || ed ? " open" : ""}><summary><span>Modèles</span><span class="sv">${esc(list.map(m => m.nom).join(", "))}</span></summary>`
-      + `<p class="hint">Pose en un geste une mise en page enregistrée (éléments, textes, grille). Gardés dans ce navigateur ; « Exporter » les partage avec l'équipe.</p>` + acts;
+      + `<p class="hint">Gardés dans ce navigateur ; « Exporter » les partage avec l'équipe.</p>` + acts;
   h += `<ul class="mods">${list.map(m => { const id = esc(m.id), me = ed && ed.id === m.id ? ed : null; return `<li class="mod" data-mod="${id}"><div class="mhead"><b>${esc(m.nom)}</b><small>${esc(modResume(m))}${m.integre ? " · modèle intégré" : ""}</small></div>`
     + (me && me.act === "rename" ? modForm(me) : me && me.act === "del" ? `<div class="modconf" role="group" aria-labelledby="modConfT"><p id="modConfT"><b>Supprimer ce modèle ?</b> Les photos où il est déjà posé ne changent pas.</p><div class="actions"><button type="button" class="btn small danger" data-modact="delok" data-mid="${id}">Supprimer</button><button type="button" class="btn small ghost" data-modcancel="1">Annuler</button></div></div>` : "")
-    + `<div class="actions"${me ? " hidden" : ""}><button type="button" class="btn small${lead ? " primary" : ""}" data-modact="apply" data-mid="${id}" title="Remplace les éléments de la photo">Appliquer</button><button type="button" class="btn small ghost" data-modact="add" data-mid="${id}" title="Ajoute ses éléments à ceux de la photo">Ajouter</button>`
+    + `<div class="actions"${me ? " hidden" : ""}><button type="button" class="btn small${lead && m === list[0] ? " primary" : ""}" data-modact="apply" data-mid="${id}" title="Remplace les éléments de la photo">Appliquer</button><button type="button" class="btn small ghost" data-modact="add" data-mid="${id}" title="Ajoute ses éléments à ceux de la photo">Ajouter</button>`
     + (m.integre ? "" : `<button type="button" class="btn small ghost" data-modact="rename" data-mid="${id}">Renommer</button><button type="button" class="btn small ghost danger" data-modact="del" data-mid="${id}">Supprimer</button>`)
     + `<button type="button" class="btn small ghost" data-modact="export" data-mid="${id}">Exporter</button></div>`
     + `<label class="ckl"><input type="checkbox" data-moddef="${id}"${m.id === def ? " checked" : ""}> Appliquer aux nouvelles photos</label></li>`; }).join("")}</ul>`;

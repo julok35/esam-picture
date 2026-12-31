@@ -56,7 +56,7 @@ Options :
 
 ```bash
 node tests/test_fumee.mjs --only pwa          # seulement les sections dont le nom contient « pwa »
-node tests/test_fumee.mjs --only fiches       # autres sections : telephone, pc, indexeddb, etiquettes, export, interface, accessibilite, reference
+node tests/test_fumee.mjs --only fiches       # autres sections : telephone, pc, indexeddb, etiquettes, export, interface, sobriete, accessibilite, reference
 node tests/test_fumee.mjs --only reference --maj-reference   # régénère l'export de référence
 ```
 

@@ -799,7 +799,7 @@ for (const [label, vp] of [["telephone", { width: 390, height: 844 }], ["pc", { 
   await npage.click('[data-act="ldone"]');
   await deplier(npage, "modeles");   // 0.21 : avec des calques, les modèles sont repliés en fin de panneau
   await npage.click('[data-act="modSave"]'); await npage.waitForTimeout(200);
-  check(await npage.isVisible("#modeles form.modform #modNom") && (await npage.evaluate(() => document.activeElement.id)) === "modNom" && (await npage.inputValue("#modNom")) === "Modèle 1", "« Enregistrer comme modèle » : champ du nom dans le bloc Modèles, prêt à la saisie, nom proposé");
+  check(await npage.isVisible("#modeles form.modform #modNom") && (await npage.evaluate(() => document.activeElement.id)) === "modNom" && (await npage.inputValue("#modNom")) === "Modèle 1", "« Créer un modèle » : champ du nom dans le bloc Modèles, prêt à la saisie, nom proposé");
   await npage.fill("#modNom", "  "); await npage.click('#modeles form.modform [type="submit"]'); await npage.waitForTimeout(150);
   check((await npage.textContent("#modErr")) === "Donnez un nom au modèle." && (await npage.getAttribute("#modNom", "aria-invalid")) === "true" && (await mods()).length === 0, "nom vide : erreur sous le champ, rien d'enregistré");
   await npage.keyboard.press("Escape"); await npage.waitForTimeout(150);
@@ -1738,6 +1738,49 @@ await section("accessibilite 390x844", async () => {
     await pg.screenshot({ path: path.join(caps, "pc_a11y_sombre.png") });
     await ctx.close();
   }
+});
+
+await section("sobriete 390x844", async () => {
+  // depuis 0.23 : rôles de couleur, un seul niveau de boîte, boutons d'un groupe de même largeur, un seul bouton principal
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const pg = await ctx.newPage();
+  const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+  await pg.goto(base);
+  const durs = await pg.evaluate(() => {
+    const css = [...document.querySelectorAll("style")].map(x => x.textContent).join("\n"), i = css.indexOf("*,*::before");
+    return (css.slice(i).replace(/\/\*[\s\S]*?\*\//g, "").match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) || []).length;
+  });
+  check(durs === 0, `règles de composant sans couleur en dur (${durs}) : elles lisent les rôles --color-...`);
+  await pg.setInputFiles("#fileIn", [await fakePhoto(ctx, 1600, 1200, "SOB_A.jpg"), await fakePhoto(ctx, 1600, 1200, "SOB_B.jpg")]);
+  await pg.waitForFunction(() => document.querySelectorAll("#film .th:not(.add)").length === 2);
+  const etat = () => pg.evaluate(() => {
+    const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; }, panel = document.getElementById("panel");
+    const prim = [...panel.querySelectorAll(".btn.primary")].filter(vis).length;
+    const boites = [...panel.querySelectorAll(".sub,.card,.slot,.modform,.modconf,.chk li")].filter(vis).filter(el => parseFloat(getComputedStyle(el).borderLeftWidth) > 0).length;
+    const inegaux = [...panel.querySelectorAll(".actions:not(.lacts)")].filter(vis).filter(g => { const w = [...g.children].filter(vis).map(b => Math.round(b.getBoundingClientRect().width)); return Math.max(...w) - Math.min(...w) > 1; }).map(g => g.textContent.trim().slice(0, 30));
+    const coupes = [...panel.querySelectorAll(".btn")].filter(vis).filter(b => !b.querySelector("svg") && b.getBoundingClientRect().height > 52).map(b => b.textContent.trim().slice(0, 30));
+    return { prim, boites, inegaux, coupes };
+  });
+  const bilan = [];
+  for (const tab of ["cadre", "montage", "couleur", "flous", "calques", "export"]) {
+    await pg.click(`[data-tab="${tab}"]`);
+    if (tab === "montage") await pg.click('[data-mmode="fusion"]').catch(() => {});
+    if (tab === "flous") await pg.click('[data-act="addZone"]');
+    if (tab === "export") await pg.$$eval("#panel details", ds => ds.forEach(d => { d.open = true; }));
+    const e = await etat();
+    bilan.push(`${tab} ${e.prim}`);
+    check(e.prim <= 1 && e.boites === 0 && !e.inegaux.length && !e.coupes.length, `${tab} : ${e.prim} bouton principal, ${e.boites} boîte bordée, groupes de boutons de même largeur${e.inegaux.length ? ` (inégaux : ${e.inegaux.join(" | ")})` : ""}, libellés sur une ligne${e.coupes.length ? ` (sur deux : ${e.coupes.join(" | ")})` : ""}`);
+  }
+  // garde-fou de la légende : son bouton devient le seul principal
+  await pg.click('[data-tab="calques"]'); await pg.click('[data-addl="legende"]'); await pg.waitForTimeout(300);
+  await pg.click('[data-tab="export"]'); await pg.waitForTimeout(300);
+  await pg.evaluate(() => document.querySelector('[data-act="export"]').click());
+  await pg.waitForSelector(".chk li.focus");
+  const g = await etat();
+  check(g.prim === 1 && !g.coupes.length && !g.inegaux.length, `garde-fou : ${g.prim} bouton principal (« Compléter la légende »), libellés sur une ligne`);
+  await pg.screenshot({ path: path.join(caps, "telephone_sobriete_garde.png") });
+  check(!errs.length, `sobriété : aucune erreur de page (${errs.join(" ; ")})`);
+  await ctx.close();
 });
 
 await section("fiches anciennes", async () => {
